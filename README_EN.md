@@ -8,7 +8,7 @@
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** → details in [§21](#21-legal--copyright--license--commercial-use)
 
-**Document date:** 2026-12-10 · This guide is **based on the `dev-one-click-setting-kit.bat` included with it**. That file contains **features of the next version that have not been released (Release) yet** (such as the installer window), and **the version number will be decided at release time** (that is why the file header still says `v1.8.1`). The latest Release right now is **v1.8.1**, and **the v1.8.1 file has no installer window** (it only has the black-window menu) → [§4](#4-how-to-download). What changed is in [§11](#11-changelog-summary).
+**Document date:** 2026-12-10 · This guide is **based on the `dev-one-click-setting-kit.bat` (v1.9.0) included with it**. The latest Release right now is **v1.9.0**, and the installer window (dashboard) is included **from v1.9.0**. **Files of v1.8.1 or older have no installer window** (they only have the black-window menu) → [§4](#4-how-to-download). What changed is in [§11](#11-changelog-summary).
 
 > **Note:** The kit's screens and menus are in Korean. This guide shows each Korean label with an English translation in parentheses so you can match what you see.
 
@@ -233,13 +233,13 @@ On the repository page, click the green `< > Code` button → **Download ZIP** �
 **Option B — Download from Releases (only versions that have the file attached)**
 On the right side of the repository page, **Releases** → the version you want → click and save `dev-one-click-setting-kit.bat` **only if it is** in the **Assets** list.
 
-> ⚠️ **What we checked (2026-12-10):** The latest Release is **v1.8.1**. **The v1.8.1 file does not have this guide's installer window (dashboard)**; when you double-click it, the black-window menu opens right away. **Next-version features** such as the installer window · automatic handling of administrator rights · the scoop install fix **have not been released as a Release yet**, so for now you must get the file with **Option A (ZIP)**. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
+> ⚠️ **What we checked (2026-12-10):** The latest Release is **v1.9.0**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
 
 > You only need one file (`.bat`). The other files are guides · development records · source files for the people who make the kit.
 >
-> **How to check whether your file includes the installer window:** the version shown in the file header is still `v1.8.1` even in the new file, so **you cannot tell them apart by the header.** Instead: ① if, when you double-click it, you briefly see **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) in the black window, the file includes the installer window; and ② if you right-click the `.bat` → open it with Notepad and there are **lines starting with `::DB:` · `::HT:` near the very bottom**, the file includes the installer window.
+> **How to check whether your file includes the installer window:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.0`**, is **v1.9.0 or later**, the file includes the installer window. Or: ① if, when you double-click it, you briefly see **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) in the black window, the file includes the installer window; and ② if you right-click the `.bat` → open it with Notepad and there are **lines starting with `::DB:` · `::HT:` near the very bottom**, the file includes the installer window.
 >
-> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **the next version (no Release yet)**.
+> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**.
 
 ---
 
@@ -584,7 +584,7 @@ git config --global user.email "your@email.com"
 Click each line to open it.
 
 <details open>
-<summary><b>Next version (not released yet · the version number will be decided at release)</b></summary>
+<summary><b>v1.9.0 (2026-12-10) — current latest Release</b></summary>
 
 - **Added — installer window (dashboard, stage 1)**: double-clicking the file opens **an app-style window, “개발 환경 설치 도우미” (“Dev Environment Setup Helper”)**, in Edge (or Chrome if Edge is missing). With big buttons you can do the Easiest recommended install · Beginner · Intermediate · Advanced · All-in-one installs, Check install and Help, and it shows in advance how many programs are already installed. It is still a single `.bat` file (the screen · screen server · icon are stored at the end of the file). It opens only inside your PC (`127.0.0.1`), can only be reached with a key newly made for each run, and cleans up automatically when you close the window. If neither Edge nor Chrome can open it, or starting takes more than about 30 seconds, it **switches to the black-window menu automatically** ([§8-1](#8-1-using-the-installer-window-dashboard)).
 - **Added — 8 tiles on the first screen**: Direct download · Custom install · Update · Remove · Mobile app dev · Dev environments by field · Install scoop · Version-select install. Pressing one opens a black window and goes **straight** into the first screen of that feature. **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) at the very bottom opens the black-window main menu. **Not a single item of the old black-window menu was left out.**
@@ -610,7 +610,7 @@ Click each line to open it.
 </details>
 
 <details>
-<summary><b>v1.8.1 (2026-11-20) — current latest Release</b></summary>
+<summary><b>v1.8.1 (2026-11-20)</b></summary>
 
 - **Fixed (important)**: replaced 2 winget names that no longer exist — `Python.Python.3` → `Python.Python.3.13`, `PHP.PHP` → `PHP.PHP.8.4`. These two names are no longer in the winget repository (looked up 2026-11-20), so **Python 3 (levels [1]–[4] · [A] · item 2 of [5] · the default of [V] · [D] Data/AI) and PHP (item 16 of [5] · All-in-one) ended as `[실패]` (“failed”)**. The remove and update lists were fixed too. **With a v1.8.0 or older file, these items may fail** (get the file with Option A in [§4](#4-how-to-download)).
 - **Added**: `tools/check-winget-ids.ps1` — a check tool that installs nothing and only **looks up whether** every winget name · download address · npm package used in the `.bat` **still exists** (for maintainers · [§17](#17-build--test--release)).
@@ -680,7 +680,7 @@ Click each line to open it.
 <summary>v1.6.1 (2026-07-22)</summary>
 
 - **Changed**: **scoop automatically included in the Beginner [1]–[4] installs**. When you pick a level install, scoop is installed with it (after the Y confirmation when the level starts). Standalone [S] install is kept too. Counts updated (Beginner 6 · Intermediate 12 · Advanced 17 · All-in-one 19).
-- **Note**: in this version, the [A] recommended install did not include scoop (included from the next version).
+- **Note**: in this version, the [A] recommended install did not include scoop (included from v1.9.0).
 
 </details>
 
@@ -1177,7 +1177,7 @@ Yes. winget downloads the tools from the internet.
 No. It is **Windows only**.
 
 **Q. I downloaded it from Releases, but the installer window does not appear.**
-The current latest Release, **v1.8.1, does not have the installer window** (black-window menu only). The installer window is a next-version feature that has not been released through Releases yet, so you need to get it with **Option A (ZIP)** in [§4](#4-how-to-download). (The v1.8.0 Release has no `.bat` file attached.)
+The installer window is included **from v1.9.0**. **If you got v1.8.1 or older, it has no installer window** (black-window menu only). Download it again from [§4](#4-how-to-download) with **the latest Release (v1.9.0 or later)** or **Option A (ZIP)**. (The v1.8.0 Release has no `.bat` file attached.) If you have v1.9.0 and still only see the black window, Edge · Chrome could not be opened or startup was slow, so it switched to the black-window menu automatically ([§8-1](#8-1-using-the-installer-window-dashboard)).
 
 **Q. Which versions of Python and PHP are installed?**
 Python **3.13** and PHP **8.4**. Choose other Python versions (3.11/3.12) in **[V]**. For details, see [§3](#3-programs-installed-tool-list).

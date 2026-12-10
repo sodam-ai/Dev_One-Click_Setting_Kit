@@ -214,15 +214,12 @@ AI Studio · <strong>Commercial use allowed (with conditions)</strong> →
 details in <a
 href="#21-legal--copyright--license--commercial-use">§21</a></p>
 <p><strong>Document date:</strong> 2026-12-10 · This guide is
-<strong>based on the <code>dev-one-click-setting-kit.bat</code> included
-with it</strong>. That file contains <strong>features of the next
-version that have not been released (Release) yet</strong> (such as the
-installer window), and <strong>the version number will be decided at
-release time</strong> (that is why the file header still says
-<code>v1.8.1</code>). The latest Release right now is
-<strong>v1.8.1</strong>, and <strong>the v1.8.1 file has no installer
-window</strong> (it only has the black-window menu) → <a
-href="#4-how-to-download">§4</a>. What changed is in <a
+<strong>based on the <code>dev-one-click-setting-kit.bat</code> (v1.9.0)
+included with it</strong>. The latest Release right now is
+<strong>v1.9.0</strong>, and the installer window (dashboard) is
+included <strong>from v1.9.0</strong>. <strong>Files of v1.8.1 or older
+have no installer window</strong> (they only have the black-window menu)
+→ <a href="#4-how-to-download">§4</a>. What changed is in <a
 href="#11-changelog-summary">§11</a>.</p>
 <blockquote>
 <p><strong>Note:</strong> The kit's screens and menus are in Korean.
@@ -953,32 +950,32 @@ the file attached)</strong> On the right side of the repository page,
 is</strong> in the <strong>Assets</strong> list.</p>
 <blockquote>
 <p>⚠️ <strong>What we checked (2026-12-10):</strong> The latest Release
-is <strong>v1.8.1</strong>. <strong>The v1.8.1 file does not have this
-guide's installer window (dashboard)</strong>; when you double-click it,
-the black-window menu opens right away. <strong>Next-version
-features</strong> such as the installer window · automatic handling of
-administrator rights · the scoop install fix <strong>have not been
-released as a Release yet</strong>, so for now you must get the file
-with <strong>Option A (ZIP)</strong>. Also, <strong>the v1.8.0 Release
-has no <code>.bat</code> file attached</strong>, and the code at the
-v1.8.0 point still has the problem where installing Python 3 · PHP
-fails. If you get v1.7.1 or older with Option B, there is no [D]
-menu.</p>
+is <strong>v1.9.0</strong>, and it has the <code>.bat</code> file
+attached. This guide's installer window (dashboard) · automatic handling
+of administrator rights · the scoop install fix are included
+<strong>from v1.9.0</strong>, so when you use Option B, choose
+<strong>v1.9.0 or later</strong>. <strong>Files of v1.8.1 or older do
+not have the installer window</strong>; when you double-click them, the
+black-window menu opens right away. Also, <strong>the v1.8.0 Release has
+no <code>.bat</code> file attached</strong>, and the code at the v1.8.0
+point still has the problem where installing Python 3 · PHP fails. If
+you get v1.7.1 or older with Option B, there is no [D] menu.</p>
 </blockquote>
 <blockquote>
 <p>You only need one file (<code>.bat</code>). The other files are
 guides · development records · source files for the people who make the
 kit.</p>
 <p><strong>How to check whether your file includes the installer
-window:</strong> the version shown in the file header is still
-<code>v1.8.1</code> even in the new file, so <strong>you cannot tell
-them apart by the header.</strong> Instead: ① if, when you double-click
-it, you briefly see <strong>“대시보드 창을 여는 중입니다”</strong>
-(“Opening the dashboard window”) in the black window, the file includes
-the installer window; and ② if you right-click the <code>.bat</code> →
-open it with Notepad and there are <strong>lines starting with
-<code>::DB:</code> · <code>::HT:</code> near the very bottom</strong>,
-the file includes the installer window.</p>
+window:</strong> right-click the <code>.bat</code> → open it with
+Notepad; if the version written <strong>near the top, like
+<code>DEV-KIT.bat v1.9.0</code></strong>, is <strong>v1.9.0 or
+later</strong>, the file includes the installer window. Or: ① if, when
+you double-click it, you briefly see <strong>“대시보드 창을 여는
+중입니다”</strong> (“Opening the dashboard window”) in the black window,
+the file includes the installer window; and ② if you right-click the
+<code>.bat</code> → open it with Notepad and there are <strong>lines
+starting with <code>::DB:</code> · <code>::HT:</code> near the very
+bottom</strong>, the file includes the installer window.</p>
 <p><strong>Which version each feature arrived in:</strong> the
 <strong>[M] mobile menu</strong> is in v1.7.0 or later; <strong>number
 (1/2) choices · number validation · prevention of repeated
@@ -988,7 +985,7 @@ later; <strong>the Python 3 · PHP install fix and the elapsed-time
 display fix</strong> are in v1.8.1 or later; and <strong>the installer
 window · automatic handling of administrator rights · the scoop install
 fix · scoop included in the Easiest recommended install</strong> are in
-<strong>the next version (no Release yet)</strong>.</p>
+<strong>v1.9.0 or later</strong>.</p>
 </blockquote>
 <hr />
 <h2 id="5-how-to-install">5. How to install</h2>
@@ -1928,7 +1925,7 @@ git config --global user.email &quot;your@email.com&quot;</code></pre>
 <h2 id="11-changelog-summary">11. Changelog summary</h2>
 <p>Click each line to open it.</p>
 <details open>
-<summary><b>Next version (not released yet · the version number will be decided at release)</b></summary>
+<summary><b>v1.9.0 (2026-12-10) — current latest Release</b></summary>
 
 <ul>
 <li><strong>Added — installer window (dashboard, stage 1)</strong>:
@@ -2044,7 +2041,7 @@ spaces · Korean letters · <code>(1)</code> · a real browser screen
 </details>
 
 <details>
-<summary><b>v1.8.1 (2026-11-20) — current latest Release</b></summary>
+<summary><b>v1.8.1 (2026-11-20)</b></summary>
 
 <ul>
 <li><strong>Fixed (important)</strong>: replaced 2 winget names that no
@@ -2255,7 +2252,7 @@ scoop is installed with it (after the Y confirmation when the level
 starts). Standalone [S] install is kept too. Counts updated (Beginner 6
 · Intermediate 12 · Advanced 17 · All-in-one 19).</li>
 <li><strong>Note</strong>: in this version, the [A] recommended install
-did not include scoop (included from the next version).</li>
+did not include scoop (included from v1.9.0).</li>
 </ul>
 </details>
 
@@ -3630,12 +3627,15 @@ downloads the tools from the internet.</p>
 <p><strong>Q. Does it work on macOS/Linux?</strong> No. It is
 <strong>Windows only</strong>.</p>
 <p><strong>Q. I downloaded it from Releases, but the installer window
-does not appear.</strong> The current latest Release, <strong>v1.8.1,
-does not have the installer window</strong> (black-window menu only).
-The installer window is a next-version feature that has not been
-released through Releases yet, so you need to get it with <strong>Option
-A (ZIP)</strong> in <a href="#4-how-to-download">§4</a>. (The v1.8.0
-Release has no <code>.bat</code> file attached.)</p>
+does not appear.</strong> The installer window is included <strong>from
+v1.9.0</strong>. <strong>If you got v1.8.1 or older, it has no installer
+window</strong> (black-window menu only). Download it again from <a
+href="#4-how-to-download">§4</a> with <strong>the latest Release (v1.9.0
+or later)</strong> or <strong>Option A (ZIP)</strong>. (The v1.8.0
+Release has no <code>.bat</code> file attached.) If you have v1.9.0 and
+still only see the black window, Edge · Chrome could not be opened or
+startup was slow, so it switched to the black-window menu automatically
+(<a href="#8-1-using-the-installer-window-dashboard">§8-1</a>).</p>
 <p><strong>Q. Which versions of Python and PHP are installed?</strong>
 Python <strong>3.13</strong> and PHP <strong>8.4</strong>. Choose other
 Python versions (3.11/3.12) in <strong>[V]</strong>. For details, see <a

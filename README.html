@@ -211,14 +211,11 @@ HTML(README_EN.html)</a></p>
 AI Studio · <strong>상업적 사용 가능(조건 있음)</strong> → 자세히는 <a
 href="#21-법률--저작권--라이선스--상업적-용도">§21</a></p>
 <p><strong>문서 기준일:</strong> 2026-12-10 · 이 설명서는 <strong>함께
-들어 있는 <code>dev-one-click-setting-kit.bat</code>
-기준</strong>입니다. 이 파일에는 <strong>아직 배포(Release)되지 않은
-다음 버전의 기능</strong>(설치 창 등)이 들어 있고, <strong>버전 번호는
-배포할 때 정합니다</strong>(그래서 파일 머리말은 아직
-<code>v1.8.1</code>로 적혀 있습니다). 지금 최신 Release는
-<strong>v1.8.1</strong>이며, <strong>v1.8.1 파일에는 설치 창이
-없습니다</strong>(검은 창 메뉴만 있음) → <a
-href="#4-다운로드-방법">§4</a>. 바뀐 점은 <a
+들어 있는 <code>dev-one-click-setting-kit.bat</code>(v1.9.0)
+기준</strong>입니다. 지금 최신 Release는 <strong>v1.9.0</strong>이며,
+설치 창(대시보드)은 <strong>v1.9.0부터</strong> 들어 있습니다.
+<strong>v1.8.1 이하 파일에는 설치 창이 없습니다</strong>(검은 창 메뉴만
+있음) → <a href="#4-다운로드-방법">§4</a>. 바뀐 점은 <a
 href="#11-업데이트-내용-요약">§11</a>에 있습니다.</p>
 <hr />
 <h2 id="목차">목차</h2>
@@ -866,21 +863,23 @@ Visual Studio Installer에서 업데이트합니다.</li>
 클릭해 저장.</p>
 <blockquote>
 <p>⚠️ <strong>확인 결과(2026-12-10):</strong> 최신 Release는
-<strong>v1.8.1</strong>입니다. <strong>v1.8.1 파일에는 이 설명서의 설치
-창(대시보드)이 없고</strong>, 더블클릭하면 검은 창 메뉴가 바로 열립니다.
-설치 창 · 관리자 권한 자동 처리 · scoop 설치 수정 등 <strong>다음 버전
-기능은 아직 Release로 배포되지 않았으므로</strong>, 지금은 <strong>방법
-A(ZIP)</strong> 로 받아야 합니다. 또 <strong>v1.8.0 Release에는
-<code>.bat</code> 파일이 첨부되어 있지 않고</strong>, v1.8.0 시점의
-코드에는 Python 3·PHP 설치가 실패하는 문제가 남아 있습니다. 방법 B로
-v1.7.1 이하를 받으면 [D] 메뉴가 없습니다.</p>
+<strong>v1.9.0</strong>이며 <code>.bat</code> 파일이 첨부되어 있습니다.
+이 설명서의 설치 창(대시보드) · 관리자 권한 자동 처리 · scoop 설치
+수정은 <strong>v1.9.0부터</strong> 들어 있으므로, 방법 B로 받을 때는
+<strong>v1.9.0 이상</strong>을 고르세요. <strong>v1.8.1 이하 파일에는
+설치 창이 없고</strong>, 더블클릭하면 검은 창 메뉴가 바로 열립니다. 또
+<strong>v1.8.0 Release에는 <code>.bat</code> 파일이 첨부되어 있지
+않고</strong>, v1.8.0 시점의 코드에는 Python 3·PHP 설치가 실패하는
+문제가 남아 있습니다. 방법 B로 v1.7.1 이하를 받으면 [D] 메뉴가
+없습니다.</p>
 </blockquote>
 <blockquote>
 <p>파일 하나(<code>.bat</code>)만 있으면 됩니다. 다른 파일은 설명서 ·
 개발 기록 · 만드는 사람용 원본입니다.</p>
-<p><strong>내 파일에 설치 창이 들어 있는지 확인하는 법:</strong> 파일
-머리말의 버전 표기는 새 파일도 아직 <code>v1.8.1</code>이라서
-<strong>머리말로는 구별할 수 없습니다.</strong> 대신 ① 더블클릭했을 때
+<p><strong>내 파일에 설치 창이 들어 있는지 확인하는 법:</strong>
+<code>.bat</code>을 우클릭 → 메모장으로 열었을 때 <strong>맨 위쪽의
+<code>DEV-KIT.bat v1.9.0</code></strong> 처럼 적힌 버전이 <strong>v1.9.0
+이상</strong>이면 설치 창이 들어 있는 파일입니다. 또는 ① 더블클릭했을 때
 검은 창에 <strong>“대시보드 창을 여는 중입니다”</strong> 가 잠깐 보이면
 설치 창이 들어 있는 파일이고, ② <code>.bat</code>을 우클릭 → 메모장으로
 열어 <strong>맨 아래쪽에 <code>::DB:</code> · <code>::HT:</code> 로
@@ -891,8 +890,7 @@ v1.7.1 이하를 받으면 [D] 메뉴가 없습니다.</p>
 마크다운 뷰어 · 화살표 선택</strong>은 v1.8.0 이상, <strong>Python 3·PHP
 설치 수정과 소요 시간 표시 수정</strong>은 v1.8.1 이상, <strong>설치 창
 · 관리자 권한 자동 처리 · scoop 설치 수정 · 가장 쉬운 추천 설치의 scoop
-포함</strong>은 <strong>다음 버전(아직 Release 없음)</strong> 에 들어
-있습니다.</p>
+포함</strong>은 <strong>v1.9.0 이상</strong>입니다.</p>
 </blockquote>
 <hr />
 <h2 id="5-설치-방법">5. 설치 방법</h2>
@@ -1673,7 +1671,7 @@ git config --global user.email &quot;your@email.com&quot;</code></pre>
 <h2 id="11-업데이트-내용-요약">11. 업데이트 내용 요약</h2>
 <p>각 줄을 누르면 펼쳐집니다.</p>
 <details open>
-<summary><b>다음 버전 (아직 배포 전 · 버전 번호는 배포할 때 정함)</b></summary>
+<summary><b>v1.9.0 (2026-12-10) — 현재 최신 Release</b></summary>
 
 <ul>
 <li><strong>Added — 설치 창(대시보드, 1단계)</strong>: 파일을
@@ -1768,7 +1766,7 @@ winget · 가짜 npm · 가짜 Edge · 가짜 사용자 폴더로 <strong>실제
 </details>
 
 <details>
-<summary><b>v1.8.1 (2026-11-20) — 현재 최신 Release</b></summary>
+<summary><b>v1.8.1 (2026-11-20)</b></summary>
 
 <ul>
 <li><strong>Fixed(중요)</strong>: 없는 winget 이름 2개를 바꿨습니다 —
@@ -1949,7 +1947,7 @@ stable을 받아 설치하고, 첫 실행까지 확인한 뒤 성공/실패를 �
 확인 후). [S] 단독 설치도 유지. 개수 갱신(왕초보 6·중급 12·고급
 17·올인원 19).</li>
 <li><strong>참고</strong>: 이 버전의 [A] 추천 설치에는 scoop이 들어 있지
-않았습니다(다음 버전부터 포함).</li>
+않았습니다(v1.9.0부터 포함).</li>
 </ul>
 </details>
 
@@ -3147,12 +3145,15 @@ Studio의 <strong>가상 폰(에뮬레이터)</strong> 으로 시험할 수 있�
 도구를 내려받습니다.</p>
 <p><strong>Q. macOS/Linux에서 되나요?</strong> 아니요. <strong>Windows
 전용</strong>입니다.</p>
-<p><strong>Q. Releases에서 받았는데 설치 창이 안 나와요.</strong> 지금
-최신 Release <strong>v1.8.1에는 설치 창이 없습니다</strong>(검은 창
-메뉴만). 설치 창은 아직 Release로 배포되지 않은 다음 버전 기능이라, <a
-href="#4-다운로드-방법">§4</a>의 <strong>방법 A(ZIP)</strong> 로 받아야
-합니다. (v1.8.0 Release에는 <code>.bat</code> 파일이 첨부되어 있지
-않습니다)</p>
+<p><strong>Q. Releases에서 받았는데 설치 창이 안 나와요.</strong> 설치
+창은 <strong>v1.9.0부터</strong> 들어 있습니다. <strong>v1.8.1 이하를
+받았다면 설치 창이 없습니다</strong>(검은 창 메뉴만). <a
+href="#4-다운로드-방법">§4</a>에서 <strong>최신 Release(v1.9.0
+이상)</strong> 또는 <strong>방법 A(ZIP)</strong> 로 다시 받으세요.
+(v1.8.0 Release에는 <code>.bat</code> 파일이 첨부되어 있지 않습니다)
+v1.9.0인데도 검은 창만 나오면 Edge · Chrome을 열지 못했거나 시작이 늦어
+검은 창 메뉴로 자동 전환된 것입니다(<a
+href="#8-1-설치-창대시보드-사용법">§8-1</a>).</p>
 <p><strong>Q. Python과 PHP는 어떤 버전이 설치되나요?</strong> Python은
 <strong>3.13</strong>, PHP는 <strong>8.4</strong>입니다. 다른 Python
 버전(3.11/3.12)은 <strong>[V]</strong> 에서 고릅니다. 자세한 내용은 <a
