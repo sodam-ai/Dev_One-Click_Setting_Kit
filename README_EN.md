@@ -4,6 +4,8 @@
 > When you double-click it, **an app-like window called “개발 환경 설치 도우미” (“Dev Environment Setup Helper”)** opens. If this is your first time, you only need to press **one big blue button**.
 > **Even people who are new to computers and AI** can just follow along.
 
+**New to computers?** There is a separate, very easy guide for first-time users (in Korean) → [처음_쓰는_분을_위한_설명서.html](./처음_쓰는_분을_위한_설명서.html) · **How to open it:** on GitHub the link shows only text (code), so press the **down-arrow button** next to **Raw** at the top right (hover text: “Download raw file”), then **double-click** the downloaded file. It opens in your web browser with pictures (no internet connection needed). If you downloaded the ZIP in [§4](#4-how-to-download), it is already in the unzipped folder.
+
 **Other formats / languages:** [한국어 (README.md)](./README.md) · [Korean HTML (README.html)](./README.html) · [English HTML (README_EN.html)](./README_EN.html)
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** → details in [§21](#21-legal--copyright--license--commercial-use)
@@ -745,6 +747,7 @@ All documents are in the **project's top-level folder**.
 dev-one-click-setting-kit.bat   ← main executable (this is all you need · the installer window is inside it too)
 README.md / README.html          ← Korean guide (same content)
 README_EN.md / README_EN.html    ← English guide (same content)
+처음_쓰는_분을_위한_설명서.html  ← Very easy guide for first-time users (Korean only · download and double-click to open in a browser)
 CHANGELOG.md                     ← change history by version
 LICENSE                          ← license (Apache License 2.0)
 NOTICE                           ← copyright and third-party (installed tools) notice
