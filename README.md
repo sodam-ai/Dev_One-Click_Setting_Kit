@@ -4,6 +4,8 @@
 > 더블클릭하면 **“개발 환경 설치 도우미”라는 앱 모양의 창**이 열리고, 처음이라면 **큰 파란 버튼 하나**만 누르면 됩니다.
 > **컴퓨터·AI를 처음 다루는 분**도 그대로 따라 하면 됩니다.
 
+**처음이신가요?** 컴퓨터·AI를 처음 다루는 분을 위한 **아주 쉬운 설명서**가 따로 있습니다 → [처음_쓰는_분을_위한_설명서.html](./처음_쓰는_분을_위한_설명서.html) · **여는 법:** 링크를 누르면 GitHub에서는 글자(코드)로만 보이니, 화면 오른쪽 위 **Raw** 옆의 **아래 화살표 버튼**(마우스를 올리면 “Download raw file”)을 눌러 받은 뒤 받은 파일을 **더블클릭**하세요. 인터넷 창에서 그림과 함께 열립니다(인터넷 연결 없이도 열림). [§4](#4-다운로드-방법)의 ZIP으로 받았다면 압축을 푼 폴더 안에 이미 들어 있습니다.
+
 **다른 형식 / 언어:** [English (README_EN.md)](./README_EN.md) · [한국어 HTML(README.html)](./README.html) · [English HTML(README_EN.html)](./README_EN.html)
 
 **라이선스:** Apache License 2.0 · 저작권 © 2026 SoDam AI Studio · **상업적 사용 가능(조건 있음)** → 자세히는 [§21](#21-법률--저작권--라이선스--상업적-용도)
@@ -743,6 +745,7 @@ git config --global user.email "your@email.com"
 dev-one-click-setting-kit.bat   ← 메인 실행 파일 (이것만 있으면 됩니다 · 설치 창도 이 안에 들어 있음)
 README.md / README.html          ← 한국어 설명서 (내용 동일)
 README_EN.md / README_EN.html    ← 영어 설명서 (내용 동일)
+처음_쓰는_분을_위한_설명서.html  ← 처음 쓰는 분을 위한 아주 쉬운 설명서 (한국어 · 내려받아 더블클릭하면 인터넷 창에서 열림)
 CHANGELOG.md                     ← 버전별 변경 이력
 LICENSE                          ← 라이선스 (Apache License 2.0)
 NOTICE                           ← 저작권·제3자(설치 도구) 안내
