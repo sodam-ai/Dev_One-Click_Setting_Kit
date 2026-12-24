@@ -223,10 +223,9 @@ href="./README_EN.html">English HTML (README_EN.html)</a></p>
 AI Studio · <strong>Commercial use allowed (with conditions)</strong> →
 details in <a
 href="#21-legal--copyright--license--commercial-use">§21</a></p>
-<p><strong>Document date:</strong> 2026-12-10 · This guide is
-<strong>based on the <code>dev-one-click-setting-kit.bat</code> (v1.9.0)
-included with it</strong>. The latest Release right now is
-<strong>v1.9.0</strong>, and the installer window (dashboard) is
+<p><strong>Document date:</strong> 2026-12-25 · This guide is
+<strong>based on the <code>dev-one-click-setting-kit.bat</code> (v1.9.1)
+included with it</strong>. The latest Release right now is <strong>v1.9.1</strong>, and the installer window (dashboard) is
 included <strong>from v1.9.0</strong>. <strong>Files of v1.8.1 or older
 have no installer window</strong> (they only have the black-window menu)
 → <a href="#4-how-to-download">§4</a>. What changed is in <a
@@ -615,8 +614,7 @@ installer window, you can switch with the <strong>[관리자 권한으로 다시
 href="#8-1-using-the-installer-window-dashboard">§8-1</a>).</li>
 <li>⚠️ <strong>If Node.js is skipped, the tools that need Node.js are
 not installed either.</strong> If Node.js was not on this PC to begin
-with, the <strong>Claude Code CLI at the end of a level install is not
-installed, with no message on screen</strong>, and in Advanced ·
+with, the <strong>Claude Code CLI at the end of a level install is not installed</strong> (the screen now says why; files of v1.9.0 or older say nothing), and in Advanced ·
 All-in-one the <strong>Railway CLI shows as <code>[실패]</code></strong>
 (“Failed”). In this case, <strong>run it again with administrator
 rights</strong> (tools that are already installed are skipped).</li>
@@ -927,7 +925,7 @@ Easiest recommended install)</strong></p>
 automatically</li>
 <li>Git name and email are <strong>not saved automatically; only
 guidance is shown</strong> (to protect your personal information)</li>
-<li>Updates Python <code>pip</code> to the latest, turns off Node's ad
+<li>Updates Python <code>pip</code> to the latest (when Python was newly installed or you chose “최신 버전으로 올리기” (“Update to the latest version”)), turns off Node's ad
 messages (<code>npm config set fund false</code>)</li>
 <li><strong>Claude Code CLI is installed automatically — levels [1]–[4]
 only</strong> (success/failure is shown honestly). <strong>It is not
@@ -959,8 +957,7 @@ the file attached)</strong> On the right side of the repository page,
 <code>dev-one-click-setting-kit.bat</code> <strong>only if it
 is</strong> in the <strong>Assets</strong> list.</p>
 <blockquote>
-<p>⚠️ <strong>What we checked (2026-12-10):</strong> The latest Release
-is <strong>v1.9.0</strong>, and it has the <code>.bat</code> file
+<p>⚠️ <strong>What we checked (2026-12-25):</strong> The latest Release is <strong>v1.9.1</strong>, and it has the <code>.bat</code> file
 attached. This guide's installer window (dashboard) · automatic handling
 of administrator rights · the scoop install fix are included
 <strong>from v1.9.0</strong>, so when you use Option B, choose
@@ -994,8 +991,7 @@ field · Markdown viewer · arrow-key selection</strong> are in v1.8.0 or
 later; <strong>the Python 3 · PHP install fix and the elapsed-time
 display fix</strong> are in v1.8.1 or later; and <strong>the installer
 window · automatic handling of administrator rights · the scoop install
-fix · scoop included in the Easiest recommended install</strong> are in
-<strong>v1.9.0 or later</strong>.</p>
+fix · scoop included in the Easiest recommended install</strong> are in <strong>v1.9.0 or later</strong>; and <strong>the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display</strong> are in <strong>v1.9.1 or later</strong>.</p>
 </blockquote>
 <hr />
 <h2 id="5-how-to-install">5. How to install</h2>
@@ -1651,10 +1647,7 @@ list · time needed and asks <strong>1=설치 시작 / 2=메인 메뉴로</stron
 (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된
 도구 처리 방법” (“How to handle tools already installed”) from
 <strong>[1] 건너뜀 / [2] 업그레이드 / [3] 제거</strong> (“[1] Skip / [2]
-Upgrade / [3] Remove”) (Enter = 1 Skip). ⚠️ If you choose <strong>[3]
-제거</strong> (“Remove”) here, it tries to install first, so
-<strong>tools that are not installed get newly installed</strong> (known
-issue). To delete tools, use <strong>[7]</strong> in the main menu</td>
+Upgrade / [3] Remove”) (Enter = 1 Skip). <strong>[3] 제거</strong> (“Remove”) removes only the tools that are installed and installs nothing. ⚠️ <strong>In files of v1.9.0 or older, tools that are not installed get newly installed</strong>, so if you use such a file, delete with main menu <strong>[7]</strong></td>
 </tr>
 <tr>
 <td><strong>[A]</strong></td>
@@ -1815,10 +1808,8 @@ if it still fails, it is marked <strong><code>[실패]</code></strong>
 <li>scoop is installed with its official installer, Flutter from its
 official repository (git), and npm tools with npm.</li>
 </ul></li>
-<li><strong>After-install settings</strong>: Git line endings · pip
-upgrade · turn off npm ads · (levels [1]–[4]) Claude Code CLI ·
-(Intermediate and up) Ollama model guide · (Advanced and up) Rust update
-and Railway CLI.</li>
+<li><strong>After-install settings</strong>: Git line endings · pip upgrade (new Python, or update chosen) · turn off npm ads · (levels [1]–[4]) Claude Code CLI ·
+(Intermediate and up) Ollama model guide · (Advanced and up) Rust update (when you chose “최신 버전으로 올리기” (“Update to the latest version”), or Rust does not work yet) and Railway CLI.</li>
 <li><strong>Result record</strong>: in the same folder as the
 <code>.bat</code>, it leaves <code>install-report-DATE.txt</code>
 (summary) and <code>install-log-DATE.txt</code> (details), and shows a
@@ -1935,7 +1926,21 @@ git config --global user.email &quot;your@email.com&quot;</code></pre>
 <h2 id="11-changelog-summary">11. Changelog summary</h2>
 <p>Click each line to open it.</p>
 <details open>
-<summary><b>v1.9.0 (2026-12-10) — current latest Release</b></summary>
+<summary><b>v1.9.1 (2026-12-25) — current latest Release</b></summary>
+
+<ul>
+<li><strong>Fixed — the npm step stopping partway</strong>: the Claude Code CLI · Railway CLI installs might not run. A failed npm command could also be shown as success.</li>
+<li><strong>Fixed — programs just installed on a new PC not being found</strong>: new PATH entries are used in the same run. Windows’ own tools (System32) always run first.</li>
+<li><strong>Fixed — versions going up although you chose “keep as is”</strong>, and <strong>[3] 제거</strong> (“Remove”) in a level install installing things.</li>
+<li><strong>Fixed — upgrade result display</strong>: updated · already latest · failed (current version kept) are shown apart. [다시 시도] (“Try again”) in the installer window repeats the run the way you chose it.</li>
+<li><strong>Fixed — stopping before the final screen when the folder name has <code>)</code></strong>, and the installed check treating a similarly named program as “installed”.</li>
+<li><strong>Known issues · not checked</strong>: a real install on a new PC, an end-to-end run of [5] select install · [7] remove all in the black window, and a visual check of the changed installer window were not done. npm failures are not counted in the report’s <code>실패 N개</code>, and a failed removal is still shown as <code>[제거]</code>.</li>
+</ul>
+
+</details>
+
+<details>
+<summary><b>v1.9.0 (2026-12-10)</b></summary>
 
 <ul>
 <li><strong>Added — installer window (dashboard, stage 1)</strong>:
@@ -3285,7 +3290,7 @@ are installed</td>
 <td>The <code>claude</code> command is not found in a new terminal</td>
 <td>① The Easiest recommended install does not install Claude Code CLI ②
 Without administrator rights, Node.js was skipped, so there is no npm
-(in this case it is skipped without any notice on screen)</td>
+(files of v1.9.0 or older skip it without any notice on screen)</td>
 <td>① Install a level [1]~[4] ② Reopen with administrator rights and do
 the same level install</td>
 </tr>
@@ -3395,8 +3400,7 @@ still does not work, install it with <strong>[8] 직접 다운로드</strong>
 <tr>
 <td>In a level install you chose “[3] 제거” (“Remove”), but it installed
 instead</td>
-<td>[3] in the level menu is an old behavior that tries to install first
-(known issue)</td>
+<td>In files of v1.9.0 or older, [3] in the level menu tries to install first (fixed in v1.9.1)</td>
 <td>To remove, use main menu <strong>[7] 제거</strong> (“Remove”) (the
 <strong>“제거”</strong> (“Remove”) tile in the installer window)</td>
 </tr>

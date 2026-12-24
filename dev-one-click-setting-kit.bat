@@ -3,7 +3,7 @@ chcp 949 >nul
 setlocal enabledelayedexpansion
 
 :: ============================================================
-:: ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® -- DEV-KIT.bat v1.9.0
+:: ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® -- DEV-KIT.bat v1.9.1
 :: AI ¹ÙÀÌºêÄÚµù ÀÔ¹®ÀÚ¸¦ À§ÇÑ ¿øÅ¬¸¯ °³¹ß È¯°æ ¼¼ÆÃ µµ±¸
 :: ============================================================
 
@@ -481,7 +481,7 @@ call :INSTALL "Go" "GoLang.Go"
 call :INSTALL "Rust" "Rustlang.Rustup"
 :: Flutter: winget ÆÐÅ°Áö ¾øÀ½ -> git °ø½Ä stable ¼³Ä¡ (Git ¼±Çà ÇÊ¿ä, Java ºÒÇÊ¿ä)
 call :INSTALL_FLUTTER
-call :INSTALL "Stripe CLI" "Stripe.StripeCLI"
+call :INSTALL "Stripe CLI" "Stripe.StripeCli"
 
 call :INSTALL_SCOOP
 call :POST_BEGINNER
@@ -518,7 +518,7 @@ call :INSTALL "Java 21 LTS" "EclipseAdoptium.Temurin.21.JDK"
 call :INSTALL "Go" "GoLang.Go"
 call :INSTALL "Rust" "Rustlang.Rustup"
 call :INSTALL_FLUTTER
-call :INSTALL "Stripe CLI" "Stripe.StripeCLI"
+call :INSTALL "Stripe CLI" "Stripe.StripeCli"
 call :INSTALL "Ruby" "RubyInstallerTeam.RubyWithDevKit.3.3"
 call :INSTALL "PHP" "PHP.PHP.8.4"
 
@@ -544,28 +544,53 @@ goto MAIN_MENU
 echo  [npm] %~1 ¼³Ä¡ Áß...
 >> "%LOG_FILE%" echo [npm] %~2 ½ÃÀÛ: %TIME%
 
-npm list -g %~2 >nul 2>&1
-if not errorlevel 1 (
-    if "!UPGRADE_MODE!"=="upgrade" (
-        npm update -g %~2 >nul 2>&1
-        echo         [¾÷±×·¹ÀÌµå] %~1 [npm]
-        >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå [npm]
-        >> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1 [npm]
-    ) else if "!UPGRADE_MODE!"=="remove" (
-        npm uninstall -g %~2 >nul 2>&1
-        echo         [Á¦°Å] %~1 [npm]
-        >> "%LOG_FILE%" echo   °á°ú: Á¦°Å [npm]
-        >> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1 [npm]
-    ) else (
-        echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
-        >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
-        >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm]
-    )
+:: ¹æ±Ý Node.js ¸¦ ¼³Ä¡Çß´Ù¸é ÀÌ Ã¢ÀÇ PATH ¿¡´Â ¾ÆÁ÷ npm ÀÌ ¾øÀ½
+where npm >nul 2>&1
+if errorlevel 1 call :REFRESH_PATH
+
+:: npm Àº npm.cmd [¹èÄ¡ ÆÄÀÏ] ÀÌ¶ó ¹Ýµå½Ã call ·Î ºÒ·¯¾ß ÇÔ [call ÀÌ ¾øÀ¸¸é ±× µÚ ÁÙÀÌ ½ÇÇàµÇÁö ¾ÊÀ½]
+call npm list -g %~2 >nul 2>&1
+if not "!errorlevel!"=="0" goto NPM_ABSENT
+if "!UPGRADE_MODE!"=="upgrade" goto NPM_UPGRADE
+if "!UPGRADE_MODE!"=="remove" goto NPM_REMOVE
+echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm]
+goto :eof
+
+:NPM_UPGRADE
+call npm update -g %~2 >nul 2>&1
+if not "!errorlevel!"=="0" (
+    echo         [½ÇÆÐ] %~1 ¾÷±×·¹ÀÌµå ½ÇÆÐ [npm] - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä.
+    >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå ½ÇÆÐ [npm]
+    >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1 [npm ¾÷±×·¹ÀÌµå]
+    goto :eof
+)
+echo         [¾÷±×·¹ÀÌµå] %~1 [npm]
+>> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå [npm]
+>> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1 [npm]
+goto :eof
+
+:NPM_REMOVE
+call npm uninstall -g %~2 >nul 2>&1
+echo         [Á¦°Å] %~1 [npm]
+>> "%LOG_FILE%" echo   °á°ú: Á¦°Å [npm]
+>> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1 [npm]
+goto :eof
+
+:NPM_ABSENT
+if "!UPGRADE_MODE!"=="remove" (
+    set "NPM_WHY=¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½"
+    where npm >nul 2>&1
+    if errorlevel 1 set "NPM_WHY=npm À» Ã£Áö ¸øÇØ È®ÀÎÇÏÁö ¸øÇÔ"
+    echo         [°Ç³Ê¶Ü] %~1 [!NPM_WHY!]
+    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [!NPM_WHY!]
+    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm]
     goto :eof
 )
 
-npm install -g %~2 >nul 2>&1
-if not errorlevel 1 (
+call npm install -g %~2 >nul 2>&1
+if "!errorlevel!"=="0" (
     echo         [¿Ï·á] %~1
     >> "%LOG_FILE%" echo   °á°ú: ¼º°ø [npm]
     >> "%REPORT_FILE%.tmp" echo   [¼³Ä¡] %~1 [npm]
@@ -574,8 +599,8 @@ if not errorlevel 1 (
 
 echo         [Àç½Ãµµ] %~1...
 ping -n 6 127.0.0.1 >nul
-npm install -g %~2 >nul 2>&1
-if not errorlevel 1 (
+call npm install -g %~2 >nul 2>&1
+if "!errorlevel!"=="0" (
     echo         [¿Ï·á] %~1 [Àç½Ãµµ ¼º°ø]
     >> "%REPORT_FILE%.tmp" echo   [¼³Ä¡] %~1 [npm]
     goto :eof
@@ -591,116 +616,146 @@ set /a CURRENT+=1
 echo  [!CURRENT!/!TOTAL!] %~1 ¼³Ä¡ Áß...
 >> "%LOG_FILE%" echo [!CURRENT!/!TOTAL!] %~2 ½ÃÀÛ: %TIME%
 
-:: °ü¸®ÀÚ ±ÇÇÑÀÌ ¾ø´Âµ¥ ÀÌ µµ±¸°¡ ¼³Ä¡ Áß 'È®ÀÎ' Ã¢À» ¶ç¿ì´Â Á¾·ù¸é, ´©¸£Áö ¾Ê°í °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸´Â °Çµå¸®Áö ¾ÊÀ½]
-set "ADMIN_SKIP="
-set "ADMIN_TOOL="
-if not defined IS_ELEV if /i "!UPGRADE_MODE!" NEQ "remove" call :IS_ADMIN_TOOL "%~2"
-if defined ADMIN_TOOL (
-    set "ADMIN_SKIP=1"
-    if /i "!UPGRADE_MODE!" NEQ "upgrade" (
-        winget list --id %~2 --source winget --accept-source-agreements >nul 2>&1
-        if "!errorlevel!"=="0" set "ADMIN_SKIP=installed"
-    )
-)
-if "!ADMIN_SKIP!"=="installed" (
-    echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
-    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ, °ü¸®ÀÚ ±ÇÇÑÀÌ ¾ø¾î ¾÷µ¥ÀÌÆ® È®ÀÎÀº »ý·«]
+:: ÀÖ´ÂÁöºÎÅÍ È®ÀÎ [winget install Àº ÀÌ¹Ì ÀÖ´Â ÇÁ·Î±×·¥À» ½º½º·Î ¿Ã·Á ¹ö·Á¼­, ±×³É ºÎ¸£¸é '±×´ë·Î µÎ±â'¿¡¼­µµ ¹öÀüÀÌ ¹Ù²ñ]
+:: -e = ID °¡ ¶È°°Àº °Í¸¸ [¾øÀ¸¸é 'VS Code Insiders' ¸¸ ÀÖ¾îµµ VS Code °¡ ÀÖ´Ù°í º½]
+winget list --id %~2 -e --source winget --accept-source-agreements >nul 2>&1
+if "!errorlevel!"=="0" goto INSTALL_PRESENT
+
+if "!UPGRADE_MODE!"=="remove" (
+    echo         [°Ç³Ê¶Ü] %~1 [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
+    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ, ¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
     set /a SKIP_COUNT+=1
     >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
     goto :eof
 )
-if "!ADMIN_SKIP!"=="1" (
-    echo         [°Ç³Ê¶Ü] %~1 [°ü¸®ÀÚ ±ÇÇÑÀÌ ÇÊ¿äÇØ¼­ °Ç³Ê¶Ü - È®ÀÎ Ã¢À» ´©¸£Áö ¾Ê±â À§ÇØ]
-    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [°ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
-    set /a SKIP_COUNT+=1
-    set ADMIN_SKIPPED=1
-    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [°ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
-    goto :eof
-)
+
+:: °ü¸®ÀÚ ±ÇÇÑÀÌ ¾ø´Âµ¥ ÀÌ µµ±¸°¡ ¼³Ä¡ Áß 'È®ÀÎ' Ã¢À» ¶ç¿ì´Â Á¾·ù¸é, ´©¸£Áö ¾Ê°í °Ç³Ê¶Ü
+set "ADMIN_TOOL="
+if not defined IS_ELEV call :IS_ADMIN_TOOL "%~2"
+if defined ADMIN_TOOL goto INSTALL_NEED_ADMIN
 
 winget install --id %~2 --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
 set INST_ERR=!errorlevel!
+if !INST_ERR! EQU 0 goto INSTALL_DONE
 
-if !INST_ERR! EQU 0 (
-echo         [92m[¿Ï·á][0m %~1
-    >> "%LOG_FILE%" echo   °á°ú: ¼º°ø [errorlevel=0]
-    set /a INSTALL_COUNT+=1
-    >> "%REPORT_FILE%.tmp" echo   [¼º°ø] %~1
-    goto :eof
-)
+:: 0 ÀÌ ¾Æ´Ï¾îµµ ¼³Ä¡´Â µÈ °æ¿ì [¿¹: ´Ù½Ã ÄÑ¾ß ¸¶¹«¸®]
+winget list --id %~2 -e --source winget --accept-source-agreements >nul 2>&1
+if "!errorlevel!"=="0" goto INSTALL_DONE_CHECK
 
-:: errorlevel 0ÀÌ ¾Æ´Ñ °æ¿ì ? winget list·Î ÀÌ¹Ì ¼³Ä¡µÊ ¿©ºÎ È®ÀÎ
-winget list --id %~2 --source winget --accept-source-agreements >nul 2>&1
-if "!errorlevel!"=="0" (
-    if "!UPGRADE_MODE!"=="upgrade" (
-        winget upgrade --id %~2 --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
-        echo         [¾÷±×·¹ÀÌµå] %~1
-        >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå [errorlevel=!INST_ERR!]
-        set /a INSTALL_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1
-    ) else if "!UPGRADE_MODE!"=="remove" (
-        winget uninstall --id %~2 --source winget --silent >nul 2>&1
-        echo         [Á¦°Å] %~1
-        >> "%LOG_FILE%" echo   °á°ú: Á¦°Å
-        set /a SKIP_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1
-    ) else (
-        echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
-        >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ, errorlevel=!INST_ERR!]
-        set /a SKIP_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
-    )
-    goto :eof
-)
-
-:: ½ÇÁ¦ ½ÇÆÐ ? 5ÃÊ ÈÄ 1È¸ ÀÚµ¿ Àç½Ãµµ
-echo         [Àç½Ãµµ] %~1 ½ÇÆÐ ? 5ÃÊ ÈÄ Àç½Ãµµ...
+:: ½ÇÁ¦ ½ÇÆÐ - 5ÃÊ ÈÄ 1È¸ ÀÚµ¿ Àç½Ãµµ
+echo         [Àç½Ãµµ] %~1 ½ÇÆÐ - 5ÃÊ ÈÄ Àç½Ãµµ...
 >> "%LOG_FILE%" echo   1Â÷ ½ÇÆÐ (errorlevel=!INST_ERR!), Àç½Ãµµ: %TIME%
 ping -n 6 127.0.0.1 >nul
 
 winget install --id %~2 --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
-set RETRY_ERR=!errorlevel!
+set INST_ERR=!errorlevel!
+if !INST_ERR! EQU 0 goto INSTALL_DONE
 
-if !RETRY_ERR! EQU 0 (
-echo         [92m[¿Ï·á][0m %~1 [Àç½Ãµµ ¼º°ø]
-    >> "%LOG_FILE%" echo   Àç½Ãµµ ¼º°ø [errorlevel=0]: %TIME%
-    set /a INSTALL_COUNT+=1
-    >> "%REPORT_FILE%.tmp" echo   [¼º°ø] %~1 [Àç½Ãµµ]
-    goto :eof
-)
+winget list --id %~2 -e --source winget --accept-source-agreements >nul 2>&1
+if "!errorlevel!"=="0" goto INSTALL_DONE_CHECK
 
-winget list --id %~2 --source winget --accept-source-agreements >nul 2>&1
-if "!errorlevel!"=="0" (
-    if "!UPGRADE_MODE!"=="upgrade" (
-        winget upgrade --id %~2 --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
-        echo         [¾÷±×·¹ÀÌµå] %~1
-        >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå
-        set /a INSTALL_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1
-    ) else if "!UPGRADE_MODE!"=="remove" (
-        winget uninstall --id %~2 --source winget --silent >nul 2>&1
-        echo         [Á¦°Å] %~1
-        >> "%LOG_FILE%" echo   °á°ú: Á¦°Å
-        set /a SKIP_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1
-    ) else (
-        echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
-        >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü
-        set /a SKIP_COUNT+=1
-        >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
-    )
-) else (
 echo         [91m[½ÇÆÐ][0m %~1 ¼³Ä¡ ½ÇÆÐ - °ÆÁ¤¸¶¼¼¿ä! ¸Þ´º [8] Á÷Á¢ ´Ù¿î·Îµå¿¡¼­ ¹ÞÀ» ¼ö ÀÖ¾î¿ä.
-    >> "%LOG_FILE%" echo   Àç½Ãµµ ½ÇÆÐ [errorlevel=!RETRY_ERR!]: %TIME%
-    set /a FAIL_COUNT+=1
-    >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1
-)
+>> "%LOG_FILE%" echo   Àç½Ãµµ ½ÇÆÐ [errorlevel=!INST_ERR!]: %TIME%
+set /a FAIL_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1
+goto :eof
+
+:INSTALL_DONE_CHECK
+echo         [92m[¿Ï·á][0m %~1 [¼³Ä¡ È®ÀÎµÊ - ÄÄÇ»ÅÍ¸¦ ´Ù½Ã ÄÑ¾ß ¸¶¹«¸®µÉ ¼ö ÀÖ¾î¿ä]
+goto INSTALL_DONE_COUNT
+:INSTALL_DONE
+echo         [92m[¿Ï·á][0m %~1
+:INSTALL_DONE_COUNT
+if /i "%~2"=="Python.Python.3.13" set "PY_NEW=1"
+>> "%LOG_FILE%" echo   °á°ú: ¼º°ø [errorlevel=!INST_ERR!]
+set /a INSTALL_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [¼º°ø] %~1
+call :REFRESH_PATH
+goto :eof
+
+:INSTALL_PRESENT
+if "!UPGRADE_MODE!"=="upgrade" goto INSTALL_UPGRADE
+if "!UPGRADE_MODE!"=="remove" goto INSTALL_REMOVE
+echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
+set /a SKIP_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
+goto :eof
+
+:INSTALL_REMOVE
+winget uninstall --id %~2 -e --source winget --silent >nul 2>&1
+echo         [Á¦°Å] %~1
+>> "%LOG_FILE%" echo   °á°ú: Á¦°Å
+set /a SKIP_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1
+goto :eof
+
+:INSTALL_UPGRADE
+set "ADMIN_TOOL="
+if not defined IS_ELEV call :IS_ADMIN_TOOL "%~2"
+if defined ADMIN_TOOL goto INSTALL_NEED_ADMIN
+winget upgrade --id %~2 -e --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
+set INST_ERR=!errorlevel!
+if "!INST_ERR!"=="0" goto INSTALL_UPGRADED
+:: -1978334967 = ¿Ã·È°í ´Ù½Ã ÄÑ¾ß ¸¶¹«¸®
+if "!INST_ERR!"=="-1978334967" goto INSTALL_UPGRADED
+:: -1978335189, -1978335153 = ¿Ã¸± »õ ¹öÀüÀÌ ¾øÀ½
+if "!INST_ERR!"=="-1978335189" goto INSTALL_LATEST
+if "!INST_ERR!"=="-1978335153" goto INSTALL_LATEST
+:: -1978335128 = ¹öÀü °íÁ¤[pin], -1978335152 = Áö±Ý ¹öÀüÀ» ¾Ë ¼ö ¾øÀ½
+if "!INST_ERR!"=="-1978335128" goto INSTALL_HELD
+if "!INST_ERR!"=="-1978335152" goto INSTALL_HELD
+echo         [91m[½ÇÆÐ][0m %~1 ¾÷±×·¹ÀÌµå ½ÇÆÐ - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä. ±× ÇÁ·Î±×·¥À» ´Ý°í ´Ù½Ã ÇØ º¸¼¼¿ä.
+>> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå ½ÇÆÐ [errorlevel=!INST_ERR!]
+set /a FAIL_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1 [¾÷±×·¹ÀÌµå]
+goto :eof
+
+:INSTALL_UPGRADED
+echo         [¾÷±×·¹ÀÌµå] %~1
+>> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå [errorlevel=!INST_ERR!]
+set /a INSTALL_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1
+call :REFRESH_PATH
+goto :eof
+
+:INSTALL_LATEST
+echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ÃÖ½Å ¹öÀü]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ÃÖ½Å ¹öÀü]
+set /a SKIP_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ÃÖ½Å]
+goto :eof
+
+:INSTALL_HELD
+echo         [°Ç³Ê¶Ü] %~1 [¹öÀüÀÌ °íÁ¤µÇ¾ú°Å³ª È®ÀÎÇÒ ¼ö ¾ø¾î ±×´ë·Î µÒ]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [¾÷±×·¹ÀÌµå º¸·ù, errorlevel=!INST_ERR!]
+set /a SKIP_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
+goto :eof
+
+:INSTALL_NEED_ADMIN
+echo         [°Ç³Ê¶Ü] %~1 [°ü¸®ÀÚ ±ÇÇÑÀÌ ÇÊ¿äÇØ¼­ °Ç³Ê¶Ü - È®ÀÎ Ã¢À» ´©¸£Áö ¾Ê±â À§ÇØ]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [°ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
+set /a SKIP_COUNT+=1
+set ADMIN_SKIPPED=1
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [°ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
+goto :eof
+
+:: ¹æ±Ý ¼³Ä¡ÇÑ ÇÁ·Î±×·¥Àº ÀÌ Ã¢ÀÇ PATH ¿¡ ¾ÆÁ÷ ¾øÀ½ -> À©µµ¿ì¿¡ µî·ÏµÈ PATH ¿¡¼­ »õ·Î »ý±ä Ç×¸ñ¸¸ ÀÌ Ã¢¿¡ ´õÇÔ
+:REFRESH_PATH
+set "PATH_NEW="
+for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$c=@($env:Path -split ';'); (([Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')) -split ';' | Where-Object {$_ -and ($c -notcontains $_)} | Select-Object -Unique) -join ';'" 2^>nul`) do set "PATH_NEW=%%p"
+:: »õ Ç×¸ñÀº System32 µÚ¿¡ µÒ: where ¡¤ powershell °°Àº À©µµ¿ì ±âº» µµ±¸¸¦ »õ Æú´õÀÇ °°Àº ÀÌ¸§ ÆÄÀÏÀÌ °¡·ÎÃ¤Áö ¸øÇÏ°Ô
+set "KIT_SYS=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0"
+if defined PATH_NEW set "PATH=!PATH:%KIT_SYS%;=!"
+if defined PATH_NEW set "PATH=%KIT_SYS%;!PATH_NEW!;!PATH!"
 goto :eof
 
 :: ============================================================
 :: Post-install: ¿ÕÃÊº¸ (Git autocrlf, pip ¾÷±×·¹ÀÌµå, npm fund)
 :: ============================================================
 :POST_BEGINNER
+call :REFRESH_PATH
 echo.
 echo  ---------------------------------------------------
 echo  [¼³Ä¡ ÈÄ ÀÚµ¿ ¼³Á¤]
@@ -720,9 +775,13 @@ if not errorlevel 1 (
     echo.
 )
 
-:: pip ¾÷±×·¹ÀÌµå ÀÚµ¿ ½ÇÇà (pip °æ°í Á¦°Å)
+:: pip ¾÷±×·¹ÀÌµå: 'ÃÖ½ÅÀ¸·Î' ¸¦ °ñ¶ú°Å³ª Python À» ÀÌ¹ø¿¡ »õ·Î ¼³Ä¡ÇßÀ» ¶§¸¸ [±×´ë·Î µÎ±â´Â ¹öÀüÀ» ¿Ã¸®Áö ¾Ê°í, Á¦°Å ¼±ÅÃ¿¡¼­´Â ¼³Ä¡ÇÏÁö ¾ÊÀ½]
+set "PIP_UPD="
+if "!UPGRADE_MODE!"=="upgrade" set "PIP_UPD=1"
+if "!UPGRADE_MODE!"=="skip" if defined PY_NEW set "PIP_UPD=1"
 where python >nul 2>&1
-if not errorlevel 1 (
+if errorlevel 1 set "PIP_UPD="
+if defined PIP_UPD (
     python -m pip install --upgrade pip >nul 2>&1
     >> "%LOG_FILE%" echo POST: pip upgrade ¿Ï·á
     echo  [ÀÚµ¿] pip ¾÷±×·¹ÀÌµå ¿Ï·á
@@ -731,24 +790,67 @@ if not errorlevel 1 (
 :: npm ±¤°í ¸Þ½ÃÁö Á¦°Å (ÃÊº¸ÀÚ È¥¶õ ¹æÁö)
 where npm >nul 2>&1
 if not errorlevel 1 (
-    npm config set fund false >nul 2>&1
+    call npm config set fund false >nul 2>&1
     >> "%LOG_FILE%" echo POST: npm config set fund false ¿Ï·á
     echo  [ÀÚµ¿] npm ±¤°í ¸Þ½ÃÁö Á¦°Å ¿Ï·á
-    if defined SKIP_CLAUDE_CLI (
-        >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [ÃßÃµ ¼³Ä¡´Â ¼³Ä¡ÇÏÁö ¾ÊÀ½]
-    ) else (
-        echo  [AI ÇÊ¼öµµ±¸] Claude Code CLI ¼³Ä¡ Áß...
-        npm install -g @anthropic-ai/claude-code >nul 2>&1
-        if not errorlevel 1 (
-            >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ¼º°ø
-            echo  [¿Ï·á] Claude Code CLI ¼³Ä¡ ¿Ï·á - »õ ÅÍ¹Ì³Î¿¡¼­ claude --version
-        ) else (
-            >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ½ÇÆÐ
-            echo  [½ÇÆÐ] Claude Code CLI ¼³Ä¡ ½ÇÆÐ - ÀÎÅÍ³Ý È®ÀÎ ÈÄ npm install -g @anthropic-ai/claude-code ·Î Àç½Ãµµ
-        )
-    )
 )
+call :POST_CLAUDE
 echo.
+goto :eof
+
+:: Claude Code CLI [AI ÇÊ¼öµµ±¸]. ÃßÃµ ¼³Ä¡¿Í 'Á¦°Å' ¼±ÅÃ¿¡¼­´Â ¼Õ´ëÁö ¾ÊÀ½
+:POST_CLAUDE
+if defined SKIP_CLAUDE_CLI (
+    >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [ÃßÃµ ¼³Ä¡´Â ¼³Ä¡ÇÏÁö ¾ÊÀ½]
+    goto :eof
+)
+if "!UPGRADE_MODE!"=="remove" (
+    >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
+    goto :eof
+)
+echo  [AI ÇÊ¼öµµ±¸] Claude Code CLI ¼³Ä¡ Áß...
+where npm >nul 2>&1
+if errorlevel 1 goto POST_CLAUDE_NONPM
+call npm list -g @anthropic-ai/claude-code >nul 2>&1
+if "!errorlevel!"=="0" goto POST_CLAUDE_NPMHAVE
+:: npm ÀÌ ¾Æ´Ñ ¹æ¹ýÀ¸·Î ¼³Ä¡ÇÑ claude °¡ ÀÖÀ¸¸é µ¡¼³Ä¡ÇÏÁö ¾ÊÀ½ [WindowsApps ÀÇ claude.exe ´Â µ¥½ºÅ©Åé ¾ÛÀÌ¶ó Á¦¿Ü]
+where claude 2>nul | findstr /v /i /c:"WindowsApps" >nul 2>&1
+if not errorlevel 1 goto POST_CLAUDE_HAVE
+call npm install -g @anthropic-ai/claude-code >nul 2>&1
+if not "!errorlevel!"=="0" (
+    >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ½ÇÆÐ
+    echo  [½ÇÆÐ] Claude Code CLI ¼³Ä¡ ½ÇÆÐ - ÀÎÅÍ³Ý È®ÀÎ ÈÄ npm install -g @anthropic-ai/claude-code ·Î Àç½Ãµµ
+    goto :eof
+)
+>> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ¼º°ø
+echo  [¿Ï·á] Claude Code CLI ¼³Ä¡ ¿Ï·á - »õ ÅÍ¹Ì³Î¿¡¼­ claude --version
+goto :eof
+
+:POST_CLAUDE_NPMHAVE
+if not "!UPGRADE_MODE!"=="upgrade" goto POST_CLAUDE_HAVE
+call npm update -g @anthropic-ai/claude-code >nul 2>&1
+if not "!errorlevel!"=="0" (
+    >> "%LOG_FILE%" echo POST: Claude Code CLI ¾÷±×·¹ÀÌµå ½ÇÆÐ
+    echo  [½ÇÆÐ] Claude Code CLI ¾÷±×·¹ÀÌµå ½ÇÆÐ - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä.
+    goto :eof
+)
+>> "%LOG_FILE%" echo POST: Claude Code CLI ¾÷±×·¹ÀÌµå
+echo  [¾÷±×·¹ÀÌµå] Claude Code CLI
+goto :eof
+
+:POST_CLAUDE_HAVE
+>> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
+echo  [°Ç³Ê¶Ü] Claude Code CLI [ÀÌ¹Ì ¼³Ä¡µÊ]
+goto :eof
+
+:POST_CLAUDE_NONPM
+if not defined IS_ELEV (
+    >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [Node.js ¾øÀ½, °ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
+    echo  [°Ç³Ê¶Ü] Claude Code CLI [Node.js °¡ ¾øÀ½ - Node.js ¸¦ ¼³Ä¡ÇÏ·Á¸é °ü¸®ÀÚ ±ÇÇÑÀÌ ÇÊ¿äÇÕ´Ï´Ù]
+    goto :eof
+)
+>> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ½ÇÆÐ [npm ¾øÀ½]
+echo  [½ÇÆÐ] Claude Code CLI - Node.js[npm] ¸¦ Ã£Áö ¸øÇß¾î¿ä. Ã¢À» »õ·Î ¿­¾î °°Àº ¼³Ä¡¸¦ ÇÑ ¹ø ´õ ÇØ ÁÖ¼¼¿ä.
 goto :eof
 
 :: ============================================================
@@ -787,8 +889,16 @@ goto :eof
 :: Post-install: °í±Þ (Rust toolchain, VS Code È®Àå URL ¾È³»)
 :: ============================================================
 :POST_ADVANCED
+:: rustup update ´Â ¹öÀüÀ» ¿Ã¸®¹Ç·Î 'ÃÖ½ÅÀ¸·Î' ¸¦ °ñ¶úÀ» ¶§, ¶Ç´Â rustc °¡ ¾ÆÁ÷ µ¿ÀÛÇÏÁö ¾ÊÀ» ¶§¸¸
+set "RUST_UPD="
+if "!UPGRADE_MODE!"=="upgrade" set "RUST_UPD=1"
+if "!UPGRADE_MODE!"=="skip" (
+    rustc --version >nul 2>&1
+    if errorlevel 1 set "RUST_UPD=1"
+)
 where rustup >nul 2>&1
-if not errorlevel 1 (
+if errorlevel 1 set "RUST_UPD="
+if defined RUST_UPD (
     rustup update stable >nul 2>&1
     >> "%LOG_FILE%" echo POST: rustup update stable ¿Ï·á
     echo  [ÀÚµ¿] Rust toolchain ¾÷µ¥ÀÌÆ® ¿Ï·á
@@ -874,7 +984,7 @@ goto :eof
 echo  ---------------------------------------------------
 if !FAIL_COUNT! GTR 0 (
     echo  [ÁÖÀÇ] ÀÏºÎ µµ±¸ ¼³Ä¡ ½ÇÆÐ: !FAIL_COUNT!°³
-    echo         %LOG_FILE% ¸¦ °­»ç ¶Ç´Â µµ¿ÍÁÖ´Â ºÐ²² Àü´ÞÇÏ¼¼¿ä.
+    echo         !LOG_FILE! ¸¦ °­»ç ¶Ç´Â µµ¿ÍÁÖ´Â ºÐ²² Àü´ÞÇÏ¼¼¿ä.
     echo.
 )
 if defined ADMIN_SKIPPED (
@@ -1135,7 +1245,7 @@ for %%n in (%SEL:,= %) do (
     if "%%n"=="15" call :INSTALL "Ruby" "RubyInstallerTeam.RubyWithDevKit.3.3"
     if "%%n"=="16" call :INSTALL "PHP" "PHP.PHP.8.4"
     if "%%n"=="17" call :INSTALL "Git LFS" "GitHub.GitLFS"
-    if "%%n"=="18" call :INSTALL "Stripe CLI" "Stripe.StripeCLI"
+    if "%%n"=="18" call :INSTALL "Stripe CLI" "Stripe.StripeCli"
     if "%%n"=="19" call :NPM_INSTALL "Vercel CLI" "vercel"
     if "%%n"=="20" call :NPM_INSTALL "Supabase CLI" "supabase"
     if "%%n"=="21" call :NPM_INSTALL "Stripe SDK" "stripe"
@@ -1427,7 +1537,7 @@ echo         ÇÊ¿äÇÏ¸é °³º° Á¦°ÅÀÇ 27¹ø 28¹øÀ» ¾²¼¼¿ä.
 echo.
 echo  [npm] npm ÆÐÅ°Áö Á¦°Å Áß...
 for %%p in (vercel supabase stripe resend @railway/cli @clerk/clerk-sdk-node prisma uploadthing) do (
-    npm uninstall -g %%p >nul 2>&1
+    call npm uninstall -g %%p >nul 2>&1
     echo    [npm] Á¦°Å: %%p
 )
 echo.
@@ -1659,6 +1769,7 @@ set "FL_BIN=%USERPROFILE%\develop\flutter\bin"
 where flutter >nul 2>&1
 if not errorlevel 1 goto FLUTTER_SKIP
 if exist "!FL_BIN!\flutter.bat" goto FLUTTER_SKIP_ADDPATH
+if "!UPGRADE_MODE!"=="remove" goto FLUTTER_NOT_HERE
 if exist "!FL_DIR!" goto FLUTTER_FAIL_EXISTS
 call :FIND_GIT
 if not defined FL_GIT goto FLUTTER_FAIL_NOGIT
@@ -1687,6 +1798,13 @@ echo         [92m[¿Ï·á][0m Flutter+Dart
 >> "%LOG_FILE%" echo   °á°ú: ¼º°ø [git clone stable, Ã¹ ½ÇÇà È®ÀÎ]
 set /a INSTALL_COUNT+=1
 >> "%REPORT_FILE%.tmp" echo   [¼º°ø] Flutter+Dart
+goto :eof
+
+:FLUTTER_NOT_HERE
+echo         [°Ç³Ê¶Ü] Flutter+Dart [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
+>> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
+set /a SKIP_COUNT+=1
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] Flutter+Dart
 goto :eof
 
 :FLUTTER_SKIP_ADDPATH
@@ -2764,6 +2882,13 @@ if not errorlevel 1 (
     >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] scoop
     goto :eof
 )
+if "!UPGRADE_MODE!"=="remove" (
+    echo         [°Ç³Ê¶Ü] scoop [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
+    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
+    set /a SKIP_COUNT+=1
+    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] scoop
+    goto :eof
+)
 call :SCOOP_RUN
 if "!SCOOP_RC!"=="0" (
     echo         [¿Ï·á] scoop
@@ -3707,7 +3832,7 @@ goto DASH_BACK
 ::HT:'Go':{d:'\uc11c\ubc84 \ud504\ub85c\uadf8\ub7a8\uc744 \ub9cc\ub4dc\ub294 \ud504\ub85c\uadf8\ub798\ubc0d \uc5b8\uc5b4',id:'GoLang.Go',url:'https://go.dev/dl/',admin:1},
 ::HT:'Rust':{d:'\ube60\ub974\uace0 \uc548\uc804\ud55c \ud504\ub85c\uadf8\ub7a8\uc744 \ub9cc\ub4dc\ub294 \uc5b8\uc5b4',id:'Rustlang.Rustup',url:'https://rustup.rs/'},
 ::HT:'Flutter+Dart':{d:'\ud3f0 \uc571\uc744 \ub9cc\ub4dc\ub294 \ub3c4\uad6c',cmd:'flutter',url:'https://docs.flutter.dev/get-started/install/windows'},
-::HT:'Stripe CLI':{d:'\uacb0\uc81c \uae30\ub2a5\uc744 \uc2dc\ud5d8\ud558\ub294 \ub3c4\uad6c',id:'Stripe.StripeCLI',url:'https://docs.stripe.com/stripe-cli'},
+::HT:'Stripe CLI':{d:'\uacb0\uc81c \uae30\ub2a5\uc744 \uc2dc\ud5d8\ud558\ub294 \ub3c4\uad6c',id:'Stripe.StripeCli',url:'https://docs.stripe.com/stripe-cli'},
 ::HT:'Ruby':{d:'\uc2a4\ud06c\ub9bd\ud2b8\u00b7\uc6f9\uc6a9 \ud504\ub85c\uadf8\ub798\ubc0d \uc5b8\uc5b4',id:'RubyInstallerTeam.RubyWithDevKit.3.3',url:'https://rubyinstaller.org/downloads/'},
 ::HT:'PHP':{d:'\uc6f9 \uc11c\ubc84\uc6a9 \ud504\ub85c\uadf8\ub798\ubc0d \uc5b8\uc5b4',id:'PHP.PHP.8.4',url:'https://windows.php.net/download/'},
 ::HT:'scoop':{d:'\ud504\ub85c\uadf8\ub7a8 \uc124\uce58\ub97c \ub3c4\uc640\uc8fc\ub294 \ub3c4\uad6c',cmd:'scoop',url:'https://scoop.sh'}
@@ -3874,8 +3999,11 @@ goto DASH_BACK
 ::HT:}
 ::HT:
 ::HT:function newRun(act){
-::HT:  return {act:act,key:S.key,order:(LV[S.key]&&act!=='check')?LV[S.key].tools.slice():[],st:{},why:{},cur:null,total:0,lines:[],off:0,done:false,rc:null,t0:Date.now(),err:'',extra:[],resolved:{},text:''};
+::HT:  return {act:act,upg:S.upg,key:S.key,order:(LV[S.key]&&act!=='check')?LV[S.key].tools.slice():[],st:{},why:{},cur:null,total:0,lines:[],off:0,done:false,rc:null,t0:Date.now(),err:'',extra:[],resolved:{},text:''};
 ::HT:}
+::HT:var ST={done:['\uc124\uce58 \uc644\ub8cc','done'],up:['\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucda4','done'],latest:['\uc774\ubbf8 \ucd5c\uc2e0 \ubc84\uc804','skip'],skip:['\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700','skip'],admin:['\uad00\ub9ac\uc790 \uad8c\ud55c \ud544\uc694 \u00b7 \uac74\ub108\ub700','admin'],fail:['\uc124\uce58\ud558\uc9c0 \ubabb\ud568','fail']};
+::HT:function isUpFail(R,name){return R.st[name]==='fail'&&/\uc5c5\uadf8\ub808\uc774\ub4dc/.test(R.why[name]||'');}
+::HT:function stTag(R,name){return isUpFail(R,name)?'\uc0c8 \ubc84\uc804\uc73c\ub85c \uc62c\ub9ac\uc9c0 \ubabb\ud568':ST[R.st[name]][0];}
 ::HT:function ensure(R,name){if(R.order.indexOf(name)<0&&R.extra.indexOf(name)<0){R.extra.push(name);}}
 ::HT:function feed(R,text){
 ::HT:  var parts=text.split(/\r?\n/),i,m;
@@ -3890,15 +4018,17 @@ goto DASH_BACK
 ::HT:    if(/\[\uc624\ub958\]\s*winget/.test(line)){R.err='winget';}
 ::HT:    if(R.cur&&!R.resolved[R.cur]){
 ::HT:      if(/^\s*\[\uc644\ub8cc\]/.test(line)){R.st[R.cur]='done';R.resolved[R.cur]=1;}
+::HT:      else if(/^\s*\[\uc5c5\uadf8\ub808\uc774\ub4dc\]/.test(line)){R.st[R.cur]='up';R.resolved[R.cur]=1;}
 ::HT:      else if(/^\s*\[\uac74\ub108\ub700\].*\uad00\ub9ac\uc790 \uad8c\ud55c/.test(line)){R.st[R.cur]='admin';R.resolved[R.cur]=1;}
+::HT:      else if(/^\s*\[\uac74\ub108\ub700\].*\uc774\ubbf8 \ucd5c\uc2e0/.test(line)){R.st[R.cur]='latest';R.resolved[R.cur]=1;}
 ::HT:      else if(/^\s*\[\uac74\ub108\ub700\]/.test(line)){R.st[R.cur]='skip';R.resolved[R.cur]=1;}
 ::HT:      else if(/^\s*\[\uc2e4\ud328\]/.test(line)){R.st[R.cur]='fail';R.why[R.cur]=line.replace(/^\s*\[\uc2e4\ud328\]\s*/,'');R.resolved[R.cur]=1;}
 ::HT:    }
 ::HT:  }
 ::HT:}
 ::HT:function tally(R){
-::HT:  var c={done:0,skip:0,admin:0,fail:0,run:0},i,s;
-::HT:  for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s&&c.hasOwnProperty(s)){c[s]++;}}
+::HT:  var c={done:0,up:0,skip:0,admin:0,fail:0,run:0},i,s;
+::HT:  for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s==='latest'){s='skip';}if(s&&c.hasOwnProperty(s)){c[s]++;}}
 ::HT:  for(i=0;i<R.extra.length;i++){if(R.st[R.extra[i]]==='fail'){c.fail++;}}
 ::HT:  return c;
 ::HT:}
@@ -3928,14 +4058,11 @@ goto DASH_BACK
 ::HT:  for(i=0;i<all.length;i++){
 ::HT:    var s=R.st[all[i]]||'',tag='\uae30\ub2e4\ub9ac\ub294 \uc911',cls='wait';
 ::HT:    if(s==='run'){tag='\uc9c0\uae08 \uc124\uce58 \uc911';cls='run';}
-::HT:    else if(s==='done'){tag='\uc124\uce58 \uc644\ub8cc';cls='done';}
-::HT:    else if(s==='skip'){tag='\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700';cls='skip';}
-::HT:    else if(s==='admin'){tag='\uad00\ub9ac\uc790 \uad8c\ud55c \ud544\uc694 \u00b7 \uac74\ub108\ub700';cls='admin';}
-::HT:    else if(s==='fail'){tag='\uc124\uce58\ud558\uc9c0 \ubabb\ud568';cls='fail';}
+::HT:    else if(ST[s]){tag=stTag(R,all[i]);cls=ST[s][1];}
 ::HT:    h+=toolRow(all[i],tag,cls);
 ::HT:  }
 ::HT:  $('#r-list').innerHTML=h;
-::HT:  var fin=c.done+c.skip+c.admin+c.fail,pct=Math.min(95,Math.round((fin+(c.run?0.5:0))/n*100));
+::HT:  var fin=c.done+c.up+c.skip+c.admin+c.fail,pct=Math.min(95,Math.round((fin+(c.run?0.5:0))/n*100));
 ::HT:  var est=(LV[R.key]||{min:5}).min,left=Math.max(1,Math.round(est*(1-pct/100)));
 ::HT:  $('#r-pct').innerHTML='<small>\uc804\uccb4 \uc9c4\ud589</small><b>'+pct+'<i>%</i></b>';
 ::HT:  $('#r-left').textContent=pct>=95?'\ub9c8\ubb34\ub9ac\ud558\ub294 \uc911\uc774\uc5d0\uc694':'\ub0a8\uc740 \uc2dc\uac04 \uc57d '+left+'\ubd84';
@@ -3949,15 +4076,15 @@ goto DASH_BACK
 ::HT:  renderRun();
 ::HT:  var c=tally(R),all=R.order.concat(R.extra),v=LV[R.key],mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));
 ::HT:  steps('#st-done',4);
-::HT:  var bad=c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.skip+c.admin+c.fail)===0);
+::HT:  var bad=c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
 ::HT:  var ttl=bad?'\uc124\uce58\uac00 \ub05d\ub0ac\uc9c0\ub9cc \ubabb \ud55c \uac83\uc774 \uc788\uc5b4\uc694':'\uc124\uce58\uac00 \ub05d\ub0ac\uc5b4\uc694!';
 ::HT:  if(R.err==='winget'){ttl='\uc124\uce58\ub97c \uc2dc\uc791\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694';}
 ::HT:  $('#d-seal').className='seal '+(bad?'bad':'ok');
 ::HT:  $('#d-seal').innerHTML=bad?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500v7"/><path d="M12 17.500h.01"/></svg>'
 ::HT:    :'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="draw" d="M5.500 12.500l4.200 4.200L18.500 7.800"/></svg>';
 ::HT:  $('#d-title').textContent=ttl;
-::HT:  $('#d-sub').textContent=R.err==='winget'?'winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \uc2e4\ud589\ud560 \uc218 \uc5c6\uc5c8\uc5b4\uc694. \uc544\ub798 \uc548\ub0b4\ub97c \ub530\ub77c \ud574 \ubcf4\uc138\uc694.':'\uc0c8\ub85c '+c.done+'\uac1c\ub97c \uc124\uce58\ud588\uace0, '+c.skip+'\uac1c\ub294 \uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub6f0\uc5c8\uc5b4\uc694. \uac78\ub9b0 \uc2dc\uac04\uc740 \uc57d '+mins+'\ubd84\uc774\uc5d0\uc694.';
-::HT:  $('#d-counts').innerHTML='<div class="cnt ok"><small>\uc0c8\ub85c \uc124\uce58</small><b>'+c.done+'<i>\uac1c</i></b></div><div class="cnt"><small>\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700</small><b>'+c.skip+'<i>\uac1c</i></b></div>'
+::HT:  $('#d-sub').textContent=R.err==='winget'?'winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \uc2e4\ud589\ud560 \uc218 \uc5c6\uc5c8\uc5b4\uc694. \uc544\ub798 \uc548\ub0b4\ub97c \ub530\ub77c \ud574 \ubcf4\uc138\uc694.':'\uc0c8\ub85c '+c.done+'\uac1c\ub97c \uc124\uce58\ud588\uace0, '+(c.up?c.up+'\uac1c\ub294 \ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucdc4\uace0, ':'')+c.skip+'\uac1c\ub294 \uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub6f0\uc5c8\uc5b4\uc694. \uac78\ub9b0 \uc2dc\uac04\uc740 \uc57d '+mins+'\ubd84\uc774\uc5d0\uc694.';
+::HT:  $('#d-counts').innerHTML='<div class="cnt ok"><small>\uc0c8\ub85c \uc124\uce58</small><b>'+c.done+'<i>\uac1c</i></b></div>'+(c.up?'<div class="cnt ok"><small>\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucda4</small><b>'+c.up+'<i>\uac1c</i></b></div>':'')+'<div class="cnt"><small>\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700</small><b>'+c.skip+'<i>\uac1c</i></b></div>'
 ::HT:    +(c.admin?'<div class="cnt wn"><small>\uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \ud544\uc694\ud574\uc11c \uac74\ub108\ub700</small><b>'+c.admin+'<i>\uac1c</i></b></div>':'')
 ::HT:    +'<div class="cnt '+(c.fail?'bad':'')+'"><small>\uc124\uce58\ud558\uc9c0 \ubabb\ud568</small><b>'+c.fail+'<i>\uac1c</i></b></div>';
 ::HT:  var adm='';
@@ -3972,14 +4099,15 @@ goto DASH_BACK
 ::HT:  }
 ::HT:  var fails=[];for(i=0;i<all.length;i++){if(R.st[all[i]]==='fail'){fails.push(all[i]);}}
 ::HT:  if(fails.length){
-::HT:    fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(fails.length===1?'\uc744(\ub97c) \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694':'\ub97c \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694')+'</h3>'
-::HT:      +'<div class="sub" style="font-size:15px">\uc778\ud130\ub137\uc774 \ub04a\uacbc\uac70\ub098, \ucef4\ud4e8\ud130\uac00 \uc124\uce58\ub97c \ub9c9\uc558\uc744 \uc218 \uc788\uc5b4\uc694. \uc544\ub798 \uc138 \uac00\uc9c0 \uc911 \ud558\ub098\ub97c \ub20c\ub7ec \ubcf4\uc138\uc694.</div><div class="acts">'
+::HT:    var upOnly=fails.every(function(n){return isUpFail(R,n);});
+::HT:    fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(upOnly?'\uc744(\ub97c) \uc0c8 \ubc84\uc804\uc73c\ub85c \uc62c\ub9ac\uc9c0 \ubabb\ud588\uc5b4\uc694':(fails.length===1?'\uc744(\ub97c) \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694':'\ub97c \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694'))+'</h3>'
+::HT:      +'<div class="sub" style="font-size:15px">'+(upOnly?'\uc4f0\ub358 \ubc84\uc804\uc740 \uadf8\ub300\ub85c \ub0a8\uc544 \uc788\uc5b4\uc694. \uadf8 \ud504\ub85c\uadf8\ub7a8\uc774 \ucf1c\uc838 \uc788\uc73c\uba74 \ub2eb\uace0 \ub2e4\uc2dc \ud574 \ubcf4\uc138\uc694.':'\uc778\ud130\ub137\uc774 \ub04a\uacbc\uac70\ub098, \ucef4\ud4e8\ud130\uac00 \uc124\uce58\ub97c \ub9c9\uc558\uc744 \uc218 \uc788\uc5b4\uc694. \uc544\ub798 \uc138 \uac00\uc9c0 \uc911 \ud558\ub098\ub97c \ub20c\ub7ec \ubcf4\uc138\uc694.')+'</div><div class="acts">'
 ::HT:      +'<button class="btn ghost" data-act="retry"><b>\ub2e4\uc2dc \uc2dc\ub3c4</b><small>\uac19\uc740 \ubc29\ubc95\uc73c\ub85c \ud55c \ubc88 \ub354 \uc124\uce58\ud574\uc694</small></button>';
 ::HT:    for(i=0;i<fails.length;i++){var u=(TOOLS[fails[i]]||{}).url;if(u){fx+='<button class="btn ghost" data-act="url" data-u="'+u+'"><b>'+esc(fails[i])+' \uc9c1\uc811 \ubc1b\uae30</b><small>\uacf5\uc2dd \uc0ac\uc774\ud2b8\uc5d0\uc11c \uc9c1\uc811 \ub0b4\ub824\ubc1b\uc544\uc694</small></button>';}}
 ::HT:    fx+='<button class="btn ghost" data-act="copyhelp"><b>\ub3c4\uc6c0 \uc694\uccad \uae00 \ubcf5\uc0ac</b><small>\ubb38\uc81c \ub0b4\uc6a9\uc744 \ubcf5\uc0ac\ud574 \uce5c\uad6c\ub098 AI\uc5d0\uac8c \ubd99\uc5ec\ub123\uc5b4\uc694</small></button></div></div>';
 ::HT:  }
 ::HT:  $('#d-fix').innerHTML=fx;
-::HT:  var vsOk=(R.st['VS Code']==='done'||R.st['VS Code']==='skip');
+::HT:  var vsOk=/^(done|up|latest|skip)$/.test(R.st['VS Code']||'');
 ::HT:  var nx=(vsOk?'<button class="btn pri" data-act="code">VS Code \uc5f4\uc5b4 \ubcf4\uae30</button><button class="btn ghost" data-act="check">\uc798 \uae54\ub838\ub294\uc9c0 \ud655\uc778</button>'
 ::HT:    :'<button class="btn pri" data-act="check">\uc798 \uae54\ub838\ub294\uc9c0 \ud655\uc778</button>')
 ::HT:    +'<button class="btn ghost" data-act="help">\ucc98\uc74c \uc4f0\ub294 \ubc29\ubc95 \ubcf4\uae30</button><button class="btn ghost" data-act="report">\uc124\uce58 \uae30\ub85d \ud30c\uc77c \uc5f4\uae30</button>';
@@ -3988,7 +4116,7 @@ goto DASH_BACK
 ::HT:  var lh='';
 ::HT:  for(i=0;i<all.length;i++){
 ::HT:    var s=R.st[all[i]];
-::HT:    lh+=toolRow(all[i],s==='done'?'\uc124\uce58 \uc644\ub8cc':(s==='skip'?'\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700':(s==='admin'?'\uad00\ub9ac\uc790 \uad8c\ud55c \ud544\uc694 \u00b7 \uac74\ub108\ub700':(s==='fail'?'\uc124\uce58\ud558\uc9c0 \ubabb\ud568':'\ud655\uc778 \ubabb \ud568'))),s==='done'?'done':(s||''));
+::HT:    lh+=toolRow(all[i],ST[s]?stTag(R,all[i]):'\ud655\uc778 \ubabb \ud568',ST[s]?ST[s][1]:(s||''));
 ::HT:  }
 ::HT:  $('#d-list').innerHTML=lh;
 ::HT:  show('done');
@@ -4021,7 +4149,7 @@ goto DASH_BACK
 ::HT:  if(R){
 ::HT:    var c=tally(R),all=R.order.concat(R.extra),f=[],i;
 ::HT:    for(i=0;i<all.length;i++){if(R.st[all[i]]==='fail'){f.push(all[i]+(R.why[all[i]]?' ('+R.why[all[i]]+')':''));}}
-::HT:    t.push('- \ud55c \uc77c: '+(R.act==='check'?'\uc124\uce58 \ud655\uc778':((LV[R.key]||{}).name||'')+' \uc124\uce58')+' / \uc0c8\ub85c '+c.done+'\uac1c, \uac74\ub108\ub700 '+c.skip+'\uac1c, \uad00\ub9ac\uc790 \ud544\uc694 '+c.admin+'\uac1c, \ubabb \ud568 '+c.fail+'\uac1c');
+::HT:    t.push('- \ud55c \uc77c: '+(R.act==='check'?'\uc124\uce58 \ud655\uc778':((LV[R.key]||{}).name||'')+' \uc124\uce58')+' / \uc0c8\ub85c '+c.done+'\uac1c, \ucd5c\uc2e0\uc73c\ub85c \ub9de\ucda4 '+c.up+'\uac1c, \uac74\ub108\ub700 '+c.skip+'\uac1c, \uad00\ub9ac\uc790 \ud544\uc694 '+c.admin+'\uac1c, \ubabb \ud568 '+c.fail+'\uac1c');
 ::HT:    if(f.length){t.push('- \uc124\uce58\ud558\uc9c0 \ubabb\ud55c \uac83: '+f.join(', '));}
 ::HT:    t.push('- \ub9c8\uc9c0\ub9c9 \uae30\ub85d:');t.push(R.lines.slice(-25).join('\n'));
 ::HT:  }
@@ -4056,7 +4184,7 @@ goto DASH_BACK
 ::HT:  else if(a==='home'){show('home');renderHome();}
 ::HT:  else if(a==='pick'){openConfirm(k);}
 ::HT:  else if(a==='start'){startRun(S.key);}
-::HT:  else if(a==='retry'){S.upg='1';startRun(S.run?S.run.key:S.key);}
+::HT:  else if(a==='retry'){S.upg=(S.run&&S.run.upg)||'1';startRun(S.run?S.run.key:S.key);}
 ::HT:  else if(a==='check'){startRun('check');}
 ::HT:  else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
 ::HT:  else if(a==='stop'){

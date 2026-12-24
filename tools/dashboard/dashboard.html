@@ -409,7 +409,7 @@ var TOOLS={
 'Go':{d:'서버 프로그램을 만드는 프로그래밍 언어',id:'GoLang.Go',url:'https://go.dev/dl/',admin:1},
 'Rust':{d:'빠르고 안전한 프로그램을 만드는 언어',id:'Rustlang.Rustup',url:'https://rustup.rs/'},
 'Flutter+Dart':{d:'폰 앱을 만드는 도구',cmd:'flutter',url:'https://docs.flutter.dev/get-started/install/windows'},
-'Stripe CLI':{d:'결제 기능을 시험하는 도구',id:'Stripe.StripeCLI',url:'https://docs.stripe.com/stripe-cli'},
+'Stripe CLI':{d:'결제 기능을 시험하는 도구',id:'Stripe.StripeCli',url:'https://docs.stripe.com/stripe-cli'},
 'Ruby':{d:'스크립트·웹용 프로그래밍 언어',id:'RubyInstallerTeam.RubyWithDevKit.3.3',url:'https://rubyinstaller.org/downloads/'},
 'PHP':{d:'웹 서버용 프로그래밍 언어',id:'PHP.PHP.8.4',url:'https://windows.php.net/download/'},
 'scoop':{d:'프로그램 설치를 도와주는 도구',cmd:'scoop',url:'https://scoop.sh'}
@@ -576,8 +576,11 @@ function fillConfirm(){
 }
 
 function newRun(act){
-  return {act:act,key:S.key,order:(LV[S.key]&&act!=='check')?LV[S.key].tools.slice():[],st:{},why:{},cur:null,total:0,lines:[],off:0,done:false,rc:null,t0:Date.now(),err:'',extra:[],resolved:{},text:''};
+  return {act:act,upg:S.upg,key:S.key,order:(LV[S.key]&&act!=='check')?LV[S.key].tools.slice():[],st:{},why:{},cur:null,total:0,lines:[],off:0,done:false,rc:null,t0:Date.now(),err:'',extra:[],resolved:{},text:''};
 }
+var ST={done:['설치 완료','done'],up:['최신 버전으로 맞춤','done'],latest:['이미 최신 버전','skip'],skip:['이미 있어서 건너뜀','skip'],admin:['관리자 권한 필요 · 건너뜀','admin'],fail:['설치하지 못함','fail']};
+function isUpFail(R,name){return R.st[name]==='fail'&&/업그레이드/.test(R.why[name]||'');}
+function stTag(R,name){return isUpFail(R,name)?'새 버전으로 올리지 못함':ST[R.st[name]][0];}
 function ensure(R,name){if(R.order.indexOf(name)<0&&R.extra.indexOf(name)<0){R.extra.push(name);}}
 function feed(R,text){
   var parts=text.split(/\r?\n/),i,m;
@@ -592,15 +595,17 @@ function feed(R,text){
     if(/\[오류\]\s*winget/.test(line)){R.err='winget';}
     if(R.cur&&!R.resolved[R.cur]){
       if(/^\s*\[완료\]/.test(line)){R.st[R.cur]='done';R.resolved[R.cur]=1;}
+      else if(/^\s*\[업그레이드\]/.test(line)){R.st[R.cur]='up';R.resolved[R.cur]=1;}
       else if(/^\s*\[건너뜀\].*관리자 권한/.test(line)){R.st[R.cur]='admin';R.resolved[R.cur]=1;}
+      else if(/^\s*\[건너뜀\].*이미 최신/.test(line)){R.st[R.cur]='latest';R.resolved[R.cur]=1;}
       else if(/^\s*\[건너뜀\]/.test(line)){R.st[R.cur]='skip';R.resolved[R.cur]=1;}
       else if(/^\s*\[실패\]/.test(line)){R.st[R.cur]='fail';R.why[R.cur]=line.replace(/^\s*\[실패\]\s*/,'');R.resolved[R.cur]=1;}
     }
   }
 }
 function tally(R){
-  var c={done:0,skip:0,admin:0,fail:0,run:0},i,s;
-  for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s&&c.hasOwnProperty(s)){c[s]++;}}
+  var c={done:0,up:0,skip:0,admin:0,fail:0,run:0},i,s;
+  for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s==='latest'){s='skip';}if(s&&c.hasOwnProperty(s)){c[s]++;}}
   for(i=0;i<R.extra.length;i++){if(R.st[R.extra[i]]==='fail'){c.fail++;}}
   return c;
 }
@@ -630,14 +635,11 @@ function renderRun(){
   for(i=0;i<all.length;i++){
     var s=R.st[all[i]]||'',tag='기다리는 중',cls='wait';
     if(s==='run'){tag='지금 설치 중';cls='run';}
-    else if(s==='done'){tag='설치 완료';cls='done';}
-    else if(s==='skip'){tag='이미 있어서 건너뜀';cls='skip';}
-    else if(s==='admin'){tag='관리자 권한 필요 · 건너뜀';cls='admin';}
-    else if(s==='fail'){tag='설치하지 못함';cls='fail';}
+    else if(ST[s]){tag=stTag(R,all[i]);cls=ST[s][1];}
     h+=toolRow(all[i],tag,cls);
   }
   $('#r-list').innerHTML=h;
-  var fin=c.done+c.skip+c.admin+c.fail,pct=Math.min(95,Math.round((fin+(c.run?0.5:0))/n*100));
+  var fin=c.done+c.up+c.skip+c.admin+c.fail,pct=Math.min(95,Math.round((fin+(c.run?0.5:0))/n*100));
   var est=(LV[R.key]||{min:5}).min,left=Math.max(1,Math.round(est*(1-pct/100)));
   $('#r-pct').innerHTML='<small>전체 진행</small><b>'+pct+'<i>%</i></b>';
   $('#r-left').textContent=pct>=95?'마무리하는 중이에요':'남은 시간 약 '+left+'분';
@@ -651,15 +653,15 @@ function finish(){
   renderRun();
   var c=tally(R),all=R.order.concat(R.extra),v=LV[R.key],mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));
   steps('#st-done',4);
-  var bad=c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.skip+c.admin+c.fail)===0);
+  var bad=c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
   var ttl=bad?'설치가 끝났지만 못 한 것이 있어요':'설치가 끝났어요!';
   if(R.err==='winget'){ttl='설치를 시작하지 못했어요';}
   $('#d-seal').className='seal '+(bad?'bad':'ok');
   $('#d-seal').innerHTML=bad?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500v7"/><path d="M12 17.500h.01"/></svg>'
     :'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="draw" d="M5.500 12.500l4.200 4.200L18.500 7.800"/></svg>';
   $('#d-title').textContent=ttl;
-  $('#d-sub').textContent=R.err==='winget'?'winget(앱 설치 관리자)을 실행할 수 없었어요. 아래 안내를 따라 해 보세요.':'새로 '+c.done+'개를 설치했고, '+c.skip+'개는 이미 있어서 건너뛰었어요. 걸린 시간은 약 '+mins+'분이에요.';
-  $('#d-counts').innerHTML='<div class="cnt ok"><small>새로 설치</small><b>'+c.done+'<i>개</i></b></div><div class="cnt"><small>이미 있어서 건너뜀</small><b>'+c.skip+'<i>개</i></b></div>'
+  $('#d-sub').textContent=R.err==='winget'?'winget(앱 설치 관리자)을 실행할 수 없었어요. 아래 안내를 따라 해 보세요.':'새로 '+c.done+'개를 설치했고, '+(c.up?c.up+'개는 최신 버전으로 맞췄고, ':'')+c.skip+'개는 이미 있어서 건너뛰었어요. 걸린 시간은 약 '+mins+'분이에요.';
+  $('#d-counts').innerHTML='<div class="cnt ok"><small>새로 설치</small><b>'+c.done+'<i>개</i></b></div>'+(c.up?'<div class="cnt ok"><small>최신 버전으로 맞춤</small><b>'+c.up+'<i>개</i></b></div>':'')+'<div class="cnt"><small>이미 있어서 건너뜀</small><b>'+c.skip+'<i>개</i></b></div>'
     +(c.admin?'<div class="cnt wn"><small>관리자 권한이 필요해서 건너뜀</small><b>'+c.admin+'<i>개</i></b></div>':'')
     +'<div class="cnt '+(c.fail?'bad':'')+'"><small>설치하지 못함</small><b>'+c.fail+'<i>개</i></b></div>';
   var adm='';
@@ -674,14 +676,15 @@ function finish(){
   }
   var fails=[];for(i=0;i<all.length;i++){if(R.st[all[i]]==='fail'){fails.push(all[i]);}}
   if(fails.length){
-    fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(fails.length===1?'을(를) 설치하지 못했어요':'를 설치하지 못했어요')+'</h3>'
-      +'<div class="sub" style="font-size:15px">인터넷이 끊겼거나, 컴퓨터가 설치를 막았을 수 있어요. 아래 세 가지 중 하나를 눌러 보세요.</div><div class="acts">'
+    var upOnly=fails.every(function(n){return isUpFail(R,n);});
+    fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(upOnly?'을(를) 새 버전으로 올리지 못했어요':(fails.length===1?'을(를) 설치하지 못했어요':'를 설치하지 못했어요'))+'</h3>'
+      +'<div class="sub" style="font-size:15px">'+(upOnly?'쓰던 버전은 그대로 남아 있어요. 그 프로그램이 켜져 있으면 닫고 다시 해 보세요.':'인터넷이 끊겼거나, 컴퓨터가 설치를 막았을 수 있어요. 아래 세 가지 중 하나를 눌러 보세요.')+'</div><div class="acts">'
       +'<button class="btn ghost" data-act="retry"><b>다시 시도</b><small>같은 방법으로 한 번 더 설치해요</small></button>';
     for(i=0;i<fails.length;i++){var u=(TOOLS[fails[i]]||{}).url;if(u){fx+='<button class="btn ghost" data-act="url" data-u="'+u+'"><b>'+esc(fails[i])+' 직접 받기</b><small>공식 사이트에서 직접 내려받아요</small></button>';}}
     fx+='<button class="btn ghost" data-act="copyhelp"><b>도움 요청 글 복사</b><small>문제 내용을 복사해 친구나 AI에게 붙여넣어요</small></button></div></div>';
   }
   $('#d-fix').innerHTML=fx;
-  var vsOk=(R.st['VS Code']==='done'||R.st['VS Code']==='skip');
+  var vsOk=/^(done|up|latest|skip)$/.test(R.st['VS Code']||'');
   var nx=(vsOk?'<button class="btn pri" data-act="code">VS Code 열어 보기</button><button class="btn ghost" data-act="check">잘 깔렸는지 확인</button>'
     :'<button class="btn pri" data-act="check">잘 깔렸는지 확인</button>')
     +'<button class="btn ghost" data-act="help">처음 쓰는 방법 보기</button><button class="btn ghost" data-act="report">설치 기록 파일 열기</button>';
@@ -690,7 +693,7 @@ function finish(){
   var lh='';
   for(i=0;i<all.length;i++){
     var s=R.st[all[i]];
-    lh+=toolRow(all[i],s==='done'?'설치 완료':(s==='skip'?'이미 있어서 건너뜀':(s==='admin'?'관리자 권한 필요 · 건너뜀':(s==='fail'?'설치하지 못함':'확인 못 함'))),s==='done'?'done':(s||''));
+    lh+=toolRow(all[i],ST[s]?stTag(R,all[i]):'확인 못 함',ST[s]?ST[s][1]:(s||''));
   }
   $('#d-list').innerHTML=lh;
   show('done');
@@ -723,7 +726,7 @@ function helpText(){
   if(R){
     var c=tally(R),all=R.order.concat(R.extra),f=[],i;
     for(i=0;i<all.length;i++){if(R.st[all[i]]==='fail'){f.push(all[i]+(R.why[all[i]]?' ('+R.why[all[i]]+')':''));}}
-    t.push('- 한 일: '+(R.act==='check'?'설치 확인':((LV[R.key]||{}).name||'')+' 설치')+' / 새로 '+c.done+'개, 건너뜀 '+c.skip+'개, 관리자 필요 '+c.admin+'개, 못 함 '+c.fail+'개');
+    t.push('- 한 일: '+(R.act==='check'?'설치 확인':((LV[R.key]||{}).name||'')+' 설치')+' / 새로 '+c.done+'개, 최신으로 맞춤 '+c.up+'개, 건너뜀 '+c.skip+'개, 관리자 필요 '+c.admin+'개, 못 함 '+c.fail+'개');
     if(f.length){t.push('- 설치하지 못한 것: '+f.join(', '));}
     t.push('- 마지막 기록:');t.push(R.lines.slice(-25).join('\n'));
   }
@@ -758,7 +761,7 @@ document.addEventListener('click',function(e){
   else if(a==='home'){show('home');renderHome();}
   else if(a==='pick'){openConfirm(k);}
   else if(a==='start'){startRun(S.key);}
-  else if(a==='retry'){S.upg='1';startRun(S.run?S.run.key:S.key);}
+  else if(a==='retry'){S.upg=(S.run&&S.run.upg)||'1';startRun(S.run?S.run.key:S.key);}
   else if(a==='check'){startRun('check');}
   else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
   else if(a==='stop'){
