@@ -219,9 +219,9 @@ HTML(README_EN.html)</a></p>
 <p><strong>라이선스:</strong> Apache License 2.0 · 저작권 © 2026 SoDam
 AI Studio · <strong>상업적 사용 가능(조건 있음)</strong> → 자세히는 <a
 href="#21-법률--저작권--라이선스--상업적-용도">§21</a></p>
-<p><strong>문서 기준일:</strong> 2026-12-10 · 이 설명서는 <strong>함께
-들어 있는 <code>dev-one-click-setting-kit.bat</code>(v1.9.0)
-기준</strong>입니다. 지금 최신 Release는 <strong>v1.9.0</strong>이며,
+<p><strong>문서 기준일:</strong> 2026-12-25 · 이 설명서는 <strong>함께
+들어 있는 <code>dev-one-click-setting-kit.bat</code>(v1.9.1)
+기준</strong>입니다. 지금 최신 Release는 <strong>v1.9.1</strong>이며,
 설치 창(대시보드)은 <strong>v1.9.0부터</strong> 들어 있습니다.
 <strong>v1.8.1 이하 파일에는 설치 창이 없습니다</strong>(검은 창 메뉴만
 있음) → <a href="#4-다운로드-방법">§4</a>. 바뀐 점은 <a
@@ -570,7 +570,7 @@ Desktop</strong>(AI 채팅 앱)은 자동 설치하지 않습니다. 검은 창 
 href="#8-1-설치-창대시보드-사용법">§8-1</a>).</li>
 <li>⚠️ <strong>Node.js를 건너뛰면 Node.js가 필요한 도구도 설치되지
 않습니다.</strong> Node.js가 이 PC에 원래 없었다면, 레벨 설치 끝의
-<strong>Claude Code CLI는 설치되지 않고</strong>(화면에 이유가 나옵니다. v1.9.0 Release 파일은 안내 없이 넘어갑니다), 고급 ·
+<strong>Claude Code CLI는 설치되지 않고</strong>(화면에 이유가 나옵니다. v1.9.0 이하 파일은 안내 없이 넘어갑니다), 고급 ·
 올인원의 <strong>Railway CLI는 <code>[실패]</code></strong> 로 나옵니다.
 이 경우 <strong>관리자 권한으로 다시 실행</strong>하세요(이미 설치된
 도구는 건너뜁니다).</li>
@@ -871,8 +871,7 @@ Visual Studio Installer에서 업데이트합니다.</li>
 <code>dev-one-click-setting-kit.bat</code>이 <strong>있을 때만</strong>
 클릭해 저장.</p>
 <blockquote>
-<p>⚠️ <strong>확인 결과(2026-12-10):</strong> 최신 Release는
-<strong>v1.9.0</strong>이며 <code>.bat</code> 파일이 첨부되어 있습니다.
+<p>⚠️ <strong>확인 결과(2026-12-25):</strong> 최신 Release는 <strong>v1.9.1</strong>이며 <code>.bat</code> 파일이 첨부되어 있습니다.
 이 설명서의 설치 창(대시보드) · 관리자 권한 자동 처리 · scoop 설치
 수정은 <strong>v1.9.0부터</strong> 들어 있으므로, 방법 B로 받을 때는
 <strong>v1.9.0 이상</strong>을 고르세요. <strong>v1.8.1 이하 파일에는
@@ -899,7 +898,7 @@ Visual Studio Installer에서 업데이트합니다.</li>
 마크다운 뷰어 · 화살표 선택</strong>은 v1.8.0 이상, <strong>Python 3·PHP
 설치 수정과 소요 시간 표시 수정</strong>은 v1.8.1 이상, <strong>설치 창
 · 관리자 권한 자동 처리 · scoop 설치 수정 · 가장 쉬운 추천 설치의 scoop
-포함</strong>은 <strong>v1.9.0 이상</strong>입니다.</p>
+포함</strong>은 <strong>v1.9.0 이상</strong>, <strong>npm 단계 · “그대로 두기” · 레벨 [3] 제거 · 업그레이드 결과 표시 수정</strong>은 <strong>v1.9.1 이상</strong>입니다.</p>
 </blockquote>
 <hr />
 <h2 id="5-설치-방법">5. 설치 방법</h2>
@@ -1430,7 +1429,7 @@ href="#7-실행-방법">§7</a>).</p>
 <td>레벨별 일괄 설치. 설치 전 목록 · 소요 시간을 보여 주고
 <strong>1=설치 시작 / 2=메인 메뉴로</strong> 를 묻습니다. 이어서 “이미
 설치된 도구 처리 방법”을 <strong>[1] 건너뜀 / [2] 업그레이드 / [3]
-제거</strong> 중에서 고릅니다(Enter = 1 건너뜀). <strong>[3] 제거</strong>는 설치되어 있는 도구만 지우고 새로 설치하지 않습니다. ⚠️ <strong>v1.9.0 Release 파일에서는 설치되어 있지 않은 도구가 새로 설치되므로</strong>, 그 파일을 쓰신다면 메인 메뉴 <strong>[7]</strong> 로 지우세요</td>
+제거</strong> 중에서 고릅니다(Enter = 1 건너뜀). <strong>[3] 제거</strong>는 설치되어 있는 도구만 지우고 새로 설치하지 않습니다. ⚠️ <strong>v1.9.0 이하 파일에서는 설치되어 있지 않은 도구가 새로 설치되므로</strong>, 그 파일을 쓰신다면 메인 메뉴 <strong>[7]</strong> 로 지우세요</td>
 </tr>
 <tr>
 <td><strong>[A]</strong></td>
@@ -1676,7 +1675,21 @@ git config --global user.email &quot;your@email.com&quot;</code></pre>
 <h2 id="11-업데이트-내용-요약">11. 업데이트 내용 요약</h2>
 <p>각 줄을 누르면 펼쳐집니다.</p>
 <details open>
-<summary><b>v1.9.0 (2026-12-10) — 현재 최신 Release</b></summary>
+<summary><b>v1.9.1 (2026-12-25) — 현재 최신 Release</b></summary>
+
+<ul>
+<li><strong>Fixed — npm 단계가 중간에 끊기던 문제</strong>: Claude Code CLI · Railway CLI 설치가 실행되지 않을 수 있었습니다. 실패한 npm 명령을 성공으로 표시할 수 있던 것도 고쳤습니다.</li>
+<li><strong>Fixed — 새 PC에서 방금 설치한 프로그램을 못 찾던 문제</strong>: 새로 생긴 PATH 항목을 같은 실행에서 씁니다. 윈도우 기본 도구(System32)는 항상 먼저 실행됩니다.</li>
+<li><strong>Fixed — “그대로 두기”를 골라도 버전이 올라가던 문제</strong>, 그리고 레벨 설치의 <strong>[3] 제거</strong>가 새로 설치하던 문제.</li>
+<li><strong>Fixed — 업그레이드 결과 표시</strong>: 올림 · 이미 최신 · 실패(지금 버전 유지)를 구분합니다. 설치 창의 [다시 시도]는 처음 고른 방식 그대로 다시 합니다.</li>
+<li><strong>Fixed — 폴더 이름에 <code>)</code>가 있으면 끝 화면 전에 멈추던 문제</strong>, 설치 확인이 비슷한 이름의 다른 프로그램을 “있음”으로 보던 문제.</li>
+<li><strong>알려진 문제 · 미확인</strong>: 실제 새 PC 설치, 검은 창 [5] 선택 설치 · [7] 전체 제거의 끝까지 시험, 바뀐 설치 창 화면의 눈 확인은 하지 못했습니다. 리포트 <code>실패 N개</code>에는 npm 실패가 들어가지 않고, 제거에 실패해도 <code>[제거]</code>로 표시됩니다.</li>
+</ul>
+
+</details>
+
+<details>
+<summary><b>v1.9.0 (2026-12-10)</b></summary>
 
 <ul>
 <li><strong>Added — 설치 창(대시보드, 1단계)</strong>: 파일을
@@ -2860,7 +2873,7 @@ ping을 막는 곳에서는 인터넷이 되어도 이렇게 보일 수 있음</
 <tr>
 <td>새 터미널에서 <code>claude</code> 명령이 없음</td>
 <td>① 가장 쉬운 추천 설치는 Claude Code CLI를 설치하지 않음 ② 관리자
-권한이 없어 Node.js가 건너뛰어져 npm이 없음(v1.9.0 Release 파일은 화면 안내 없이 건너뜀)</td>
+권한이 없어 Node.js가 건너뛰어져 npm이 없음(v1.9.0 이하 파일은 화면 안내 없이 건너뜀)</td>
 <td>① 레벨 [1]~[4] 설치 ② 관리자 권한으로 다시 열어 같은 레벨 설치</td>
 </tr>
 <tr>
@@ -2946,7 +2959,7 @@ href="#11-업데이트-내용-요약">§11</a>)</td>
 </tr>
 <tr>
 <td>레벨 설치에서 “[3] 제거”를 골랐는데 오히려 설치됨</td>
-<td>v1.9.0 Release 파일의 레벨 메뉴 [3]은 먼저 설치를 시도함(이후 파일에서는 고침)</td>
+<td>v1.9.0 이하 파일의 레벨 메뉴 [3]은 먼저 설치를 시도함(v1.9.1에서 고침)</td>
 <td>지우려면 메인 메뉴 <strong>[7] 제거</strong>(설치 창의
 <strong>“제거”</strong> 칸)</td>
 </tr>

@@ -4,14 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [v1.9.1] - 2026-12-25
 
-> Release에는 아직 반영되지 않았습니다. v1.9.0 Release의 `.bat` 파일에는 아래 문제가 그대로 있습니다.
+> **설치 도중 조용히 빠지거나 결과가 잘못 표시되던 문제를 고친 판입니다.** 메뉴와 설치 목록은 그대로입니다. 이번 Release에는 **`.bat` 파일이 첨부**되어 있습니다. v1.9.0 이하 파일에는 아래 문제가 남아 있습니다.
 
 ### Fixed
 
 - **npm 단계가 중간에 끊기던 문제**: `npm`은 배치 파일(`npm.cmd`)인데 `call` 없이 불러, 첫 npm 줄 뒤의 작업이 실행되지 않을 수 있었습니다(Claude Code CLI · Railway CLI 설치 등). 모든 npm 호출에 `call`을 붙였습니다.
-- **새 PC에서 방금 설치한 프로그램을 못 찾던 문제**: 설치 직후의 창은 PATH가 옛것이라 `git` · `python` · `npm`을 찾지 못했습니다. 설치할 때마다 새로 생긴 PATH 항목을 창에 더합니다.
+- **새 PC에서 방금 설치한 프로그램을 못 찾던 문제**: 설치 직후의 창은 PATH가 옛것이라 `git` · `python` · `npm`을 찾지 못했습니다. 설치할 때마다 새로 생긴 PATH 항목을 창에 더합니다. 윈도우 기본 도구(System32)는 항상 먼저 실행되게 둡니다.
 - **"그대로 두기"를 골라도 버전이 올라가던 문제**: `winget install`은 이미 있는 프로그램을 스스로 업그레이드합니다. 먼저 있는지 확인하고, 있으면 고른 방식대로만 처리합니다. 이미 있는 Claude Code CLI · 동작 중인 Rust · 원래 있던 Python의 pip도 건드리지 않습니다.
 - **[3] 제거를 골랐는데 새로 설치되던 문제**: 제거를 고르면 winget · npm · scoop · Flutter 어느 것도 새로 설치하지 않습니다.
 - **npm 실패를 성공으로 표시할 수 있던 문제**: npm은 실패할 때 음수 코드를 내는데 `if errorlevel 1`은 음수를 성공으로 읽습니다. `!errorlevel!`이 0인지로 판정합니다.
@@ -20,6 +20,18 @@ All notable changes to this project will be documented in this file.
 - **설치 확인 정확도**: `winget list`에 `-e`(정확히 일치)를 붙였습니다. 예를 들어 VS Code Insiders만 있는 PC를 "VS Code 있음"으로 보지 않습니다. Stripe CLI의 ID 표기를 정식 표기(`Stripe.StripeCli`)로 바꿨습니다.
 - **폴더 이름에 `)`가 있으면 끝 화면 전에 멈추던 문제**(예: 압축을 두 번 받아 생긴 `폴더 (1)`).
 - **Node.js가 없어 Claude Code CLI를 건너뛸 때** 아무 말이 없던 것을, 이유를 화면에 보여 주도록 바꿨습니다.
+
+### 알려진 문제 · 미확인
+
+- 실제 새 PC에서의 설치와 실제 `winget upgrade`의 반환 코드는 확인하지 못했습니다(공식 문서 값 기준).
+- 검은 창의 [5] 선택 설치 · [7] 전체 제거는 키 입력으로 끝까지 돌려 보지 못했습니다.
+- 바뀐 설치 창 화면은 실제 브라우저에서 눈으로 보지 않았습니다(화면 코드를 실행해 확인).
+- 설치 결과 리포트 맨 위의 `실패 N개`에 npm 도구의 실패가 들어가지 않는 문제는 그대로입니다.
+- `[3] 제거`에서 제거가 실패해도 `[제거]`로 표시됩니다.
+
+### 확인 방법
+
+- 이 PC에는 아무것도 설치하지 않고, 가짜 winget · git · npm 등으로 `.bat`을 돌려 32개 항목, 설치 창 화면 코드 17개 항목, PATH 순서 4개 항목을 확인했습니다. `tools/check-winget-ids.ps1`은 `RESULT: PASS`였습니다.
 
 ---
 

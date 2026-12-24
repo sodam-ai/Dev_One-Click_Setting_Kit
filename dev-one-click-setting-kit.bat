@@ -3,7 +3,7 @@ chcp 949 >nul
 setlocal enabledelayedexpansion
 
 :: ============================================================
-:: 바이브코딩 환경 키트 -- DEV-KIT.bat v1.9.0
+:: 바이브코딩 환경 키트 -- DEV-KIT.bat v1.9.1
 :: AI 바이브코딩 입문자를 위한 원클릭 개발 환경 세팅 도구
 :: ============================================================
 
@@ -745,7 +745,10 @@ goto :eof
 :REFRESH_PATH
 set "PATH_NEW="
 for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$c=@($env:Path -split ';'); (([Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')) -split ';' | Where-Object {$_ -and ($c -notcontains $_)} | Select-Object -Unique) -join ';'" 2^>nul`) do set "PATH_NEW=%%p"
-if defined PATH_NEW set "PATH=!PATH_NEW!;!PATH!"
+:: 새 항목은 System32 뒤에 둠: where · powershell 같은 윈도우 기본 도구를 새 폴더의 같은 이름 파일이 가로채지 못하게
+set "KIT_SYS=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0"
+if defined PATH_NEW set "PATH=!PATH:%KIT_SYS%;=!"
+if defined PATH_NEW set "PATH=%KIT_SYS%;!PATH_NEW!;!PATH!"
 goto :eof
 
 :: ============================================================

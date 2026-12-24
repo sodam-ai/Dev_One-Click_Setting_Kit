@@ -10,7 +10,7 @@
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** → details in [§21](#21-legal--copyright--license--commercial-use)
 
-**Document date:** 2026-12-10 · This guide is **based on the `dev-one-click-setting-kit.bat` (v1.9.0) included with it**. The latest Release right now is **v1.9.0**, and the installer window (dashboard) is included **from v1.9.0**. **Files of v1.8.1 or older have no installer window** (they only have the black-window menu) → [§4](#4-how-to-download). What changed is in [§11](#11-changelog-summary).
+**Document date:** 2026-12-25 · This guide is **based on the `dev-one-click-setting-kit.bat` (v1.9.1) included with it**. The latest Release right now is **v1.9.1**, and the installer window (dashboard) is included **from v1.9.0**. **Files of v1.8.1 or older have no installer window** (they only have the black-window menu) → [§4](#4-how-to-download). What changed is in [§11](#11-changelog-summary).
 
 > **Note:** The kit's screens and menus are in Korean. This guide shows each Korean label with an English translation in parentheses so you can match what you see.
 
@@ -136,7 +136,7 @@ The tools below are the kind that make Windows show a **Windows permission promp
 
 - **Without administrator rights**, these 10 are **skipped** so that no permission prompt appears. The screen shows `[관리자 권한이 필요해서 건너뜀 - 확인 창을 누르지 않기 위해]` (“Skipped because administrator rights are needed — so you do not have to click the permission prompt”), and the report shows `[관리자 권한 필요]` (“Administrator rights needed”). **If a tool is already installed, it is left untouched.**
 - **If you run with administrator rights**, everything, including these 10, is installed **without asking**. In the installer window, you can switch with the **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) button ([§8-1](#8-1-using-the-installer-window-dashboard)).
-- ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed** (the screen now says why; the v1.9.0 Release file says nothing), and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
+- ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed** (the screen now says why; files of v1.9.0 or older say nothing), and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
 - Git · GitHub CLI · Git LFS · Rust · PHP · uv *may* show a permission prompt according to their install information, but they are not on the list. We could not confirm on a new PC whether a prompt actually appears. If a prompt appears, press **[Yes]** ([예]).
 
 **Extra things you can choose ([5] Custom install)**
@@ -235,13 +235,13 @@ On the repository page, click the green `< > Code` button → **Download ZIP** �
 **Option B — Download from Releases (only versions that have the file attached)**
 On the right side of the repository page, **Releases** → the version you want → click and save `dev-one-click-setting-kit.bat` **only if it is** in the **Assets** list.
 
-> ⚠️ **What we checked (2026-12-10):** The latest Release is **v1.9.0**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
+> ⚠️ **What we checked (2026-12-25):** The latest Release is **v1.9.1**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
 
 > You only need one file (`.bat`). The other files are guides · development records · source files for the people who make the kit.
 >
 > **How to check whether your file includes the installer window:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.0`**, is **v1.9.0 or later**, the file includes the installer window. Or: ① if, when you double-click it, you briefly see **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) in the black window, the file includes the installer window; and ② if you right-click the `.bat` → open it with Notepad and there are **lines starting with `::DB:` · `::HT:` near the very bottom**, the file includes the installer window.
 >
-> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**.
+> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**.
 
 ---
 
@@ -473,7 +473,7 @@ The black-window menu appears **automatically when the installer window does not
 
 | Menu | Description |
 |------|------|
-| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”) from **[1] 건너뜀 / [2] 업그레이드 / [3] 제거** (“[1] Skip / [2] Upgrade / [3] Remove”) (Enter = 1 Skip). **[3] 제거** (“Remove”) removes only the tools that are installed and installs nothing. ⚠️ **In the v1.9.0 Release file, tools that are not installed get newly installed**, so if you use that file, delete with main menu **[7]** |
+| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”) from **[1] 건너뜀 / [2] 업그레이드 / [3] 제거** (“[1] Skip / [2] Upgrade / [3] Remove”) (Enter = 1 Skip). **[3] 제거** (“Remove”) removes only the tools that are installed and installs nothing. ⚠️ **In files of v1.9.0 or older, tools that are not installed get newly installed**, so if you use such a file, delete with main menu **[7]** |
 | **[A]** | Installs the 5 basics + scoop (6 tools). When done, it **opens the official download pages** for Cursor · Claude Desktop. It does not install Claude Code CLI |
 | **[5]** | Type numbers separated by commas (e.g. `1,3,8`). **Pressing just Enter = recommended basic pack (1–5)**. It **shows the names of the tools you picked first**, then installs |
 | **[V]** | Choose a **specific stable version** of Python/Java/Ruby. If you are not sure, just press Enter (recommended value) |
@@ -586,7 +586,19 @@ git config --global user.email "your@email.com"
 Click each line to open it.
 
 <details open>
-<summary><b>v1.9.0 (2026-12-10) — current latest Release</b></summary>
+<summary><b>v1.9.1 (2026-12-25) — current latest Release</b></summary>
+
+- **Fixed — the npm step stopping partway**: the Claude Code CLI · Railway CLI installs might not run. A failed npm command could also be shown as success.
+- **Fixed — programs just installed on a new PC not being found**: new PATH entries are used in the same run. Windows’ own tools (System32) always run first.
+- **Fixed — versions going up although you chose “keep as is”**, and **[3] 제거** (“Remove”) in a level install installing things.
+- **Fixed — upgrade result display**: updated · already latest · failed (current version kept) are shown apart. [다시 시도] (“Try again”) in the installer window repeats the run the way you chose it.
+- **Fixed — stopping before the final screen when the folder name has `)`**, and the installed check treating a similarly named program as “installed”.
+- **Known issues · not checked**: a real install on a new PC, an end-to-end run of [5] select install · [7] remove all in the black window, and a visual check of the changed installer window were not done. npm failures are not counted in the report’s `실패 N개`, and a failed removal is still shown as `[제거]`.
+
+</details>
+
+<details>
+<summary><b>v1.9.0 (2026-12-10)</b></summary>
 
 - **Added — installer window (dashboard, stage 1)**: double-clicking the file opens **an app-style window, “개발 환경 설치 도우미” (“Dev Environment Setup Helper”)**, in Edge (or Chrome if Edge is missing). With big buttons you can do the Easiest recommended install · Beginner · Intermediate · Advanced · All-in-one installs, Check install and Help, and it shows in advance how many programs are already installed. It is still a single `.bat` file (the screen · screen server · icon are stored at the end of the file). It opens only inside your PC (`127.0.0.1`), can only be reached with a key newly made for each run, and cleans up automatically when you close the window. If neither Edge nor Chrome can open it, or starting takes more than about 30 seconds, it **switches to the black-window menu automatically** ([§8-1](#8-1-using-the-installer-window-dashboard)).
 - **Added — 8 tiles on the first screen**: Direct download · Custom install · Update · Remove · Mobile app dev · Dev environments by field · Install scoop · Version-select install. Pressing one opens a black window and goes **straight** into the first screen of that feature. **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) at the very bottom opens the black-window main menu. **Not a single item of the old black-window menu was left out.**
@@ -1083,7 +1095,7 @@ gh release view v<version>
 | Symptom | Cause (possible) | What to do |
 |------|-------------|------|
 | **“관리자 권한 필요 · 건너뜀”** (“Administrator rights needed · skipped”), and `[관리자 권한 필요]` (“administrator rights needed”) in the report | You ran it without administrator rights, so the 10 tools that would show a Windows permission prompt (UAC) were skipped (normal behavior) | In the installer window, **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”), or right-click the file → **“Run as administrator”** (“관리자 권한으로 실행”), then do **the same install** again → only the skipped ones are installed |
-| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (the v1.9.0 Release file skips it without any notice on screen) | ① Install a level [1]\~[4] ② Reopen with administrator rights and do the same level install |
+| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (files of v1.9.0 or older skip it without any notice on screen) | ① Install a level [1]\~[4] ② Reopen with administrator rights and do the same level install |
 | In Advanced · All-in-one, only Railway CLI shows `[실패]` (“failed”) | There is no Node.js (npm) (it was run without administrator rights), or an internet problem | Run it again with administrator rights, or check your internet and run it again |
 | scoop `[실패]` (“failed”) — **“설치 파일을 인터넷에서 받지 못했습니다.”** (“Could not download the install file from the internet.”) | The internet connection · a security program blocks access to `get.scoop.sh` | Check your internet · security program, then run it again |
 | scoop `[실패]` (“failed”) — **“scoop 설치 파일이 설치 없이 끝났습니다.”** (“The scoop install file ended without installing.”) | The official installer stopped on its own | The `[scoop]` lines in the `install-log` file contain the reason the installer left. Official guide: https://scoop.sh |
@@ -1095,7 +1107,7 @@ gh release view v<version>
 | After the install finishes, 2 lines of `연산자 빠짐` (“Missing operator”) appear and the elapsed time shows `0분 0초` (“0 min 0 sec”) | An error in the formula that calculates the elapsed time (v1.8.0 or older) | **You can ignore it.** It does not affect whether installs are judged a success or failure. **It is fixed from v1.8.1**, so if you see this, your file is old — get the latest file from [§4](#4-how-to-download) ([§11](#11-changelog-summary)) |
 | The top of the report says `실패: 0개` (“Failed: 0”), but the list below has a `[실패]` (“failed”) line | Failures of tools installed with npm (Railway CLI, etc.) are not counted in the top number — a known issue | **The `[실패]` lines in the list below are accurate.** Fix the cause, then run the kit again (tools that already succeeded are skipped) |
 | PHP finished installing, but `php -v` does not work in a new terminal | PHP 8.4 is installed as a compressed file (zip), so registering the command may be late or may not happen (not confirmed with a real install) | Open a new terminal again and check → if it does not work, see the status with **[9] 설치 확인** (“Check install”), and if it still does not work, install it with **[8] 직접 다운로드** (“Direct download”) |
-| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In the v1.9.0 Release file, [3] in the level menu tries to install first (fixed in later files) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
+| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In files of v1.9.0 or older, [3] in the level menu tries to install first (fixed in v1.9.1) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
 | You ran it again on the same day and the `install-log` contents disappeared | On the same day the file name is the same, so the file is written anew (normal behavior) | Copy any record you want to keep under a different name |
 
 **Black window · installing in general**
