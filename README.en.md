@@ -8,7 +8,7 @@
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** — some installed programs cost money or are restricted at companies → [§22](#22-legal--copyright--license--commercial-use)
 
-**Document date:** 2026-12-25 · This guide describes **the `dev-one-click-setting-kit.bat` in the latest repository files (main)**. The file contains fixes made after the latest Release **v1.9.1**; those parts are marked **“not yet released”** ([§14](#14-changelog-summary)). The v1.9.1 file you download from Releases today does not have them.
+**Document date:** 2026-12-25 · This guide describes the `dev-one-click-setting-kit.bat` of **the latest Release, v1.9.2**. What changed in v1.9.2 is in [§14](#14-changelog-summary).
 
 **About the diagrams:** the flow diagrams here are written in **Mermaid**. Viewers that support Mermaid, such as GitHub, show them as pictures; other programs show them as text (code). If you see text, read the explanation under the diagram — it says the same thing. Note that the kit's on-screen text is in Korean; this guide quotes it and adds the English meaning.
 
@@ -160,7 +160,7 @@ The tools below are the kind that make Windows show a **Windows permission promp
 - **Without administrator rights**, these 10 are **skipped** so that no permission prompt appears. The screen shows `[관리자 권한이 필요해서 건너뜀 - 확인 창을 누르지 않기 위해]` (“Skipped because administrator rights are needed — so you do not have to click the permission prompt”), and the report shows `[관리자 권한 필요]` (“Administrator rights needed”). **If a tool is already installed, it is left untouched.** The C++ build tools · Docker · PostgreSQL left out in `[D]` are **announced on screen only, not written to the report.**
 - **If you run with administrator rights**, everything, including these 10, is installed **without asking**. In the installer window, you can switch with the **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) button ([§10-1](#10-1-using-the-installer-window-dashboard)). The “known bug” below is the exception.
 
-> ⚠️ **Known bug (confirmed in the code; the published v1.9.1 has it too):** if, right after starting the program, you choose **[5] Custom install · [6] Update · [D] Install by field** in the black window, the kit does not check your rights, so it **skips** the tools that show a permission prompt even when you run as administrator (black windows opened from those tiles in the installer window do the same).
+> ⚠️ **Known bug (confirmed in the code; present in v1.9.2 and v1.9.1):** if, right after starting the program, you choose **[5] Custom install · [6] Update · [D] Install by field** in the black window, the kit does not check your rights, so it **skips** the tools that show a permission prompt even when you run as administrator (black windows opened from those tiles in the installer window do the same).
 > **How to avoid it:** from **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) at the bottom of the installer window (or the black-window menu), **first run [A] Easiest recommended install to the end, then choose** [5] · [6] · [D] **in the same window.** [A] skips what you already have and **installs any basic program that is missing.** This workaround comes from reading the code; it has not been run.
 - ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed** (the screen now says why; files of v1.9.0 or older say nothing), and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
 - Git · GitHub CLI · Git LFS · Rust · PHP · uv *may* show a permission prompt according to their install information, but they are not on the list. We could not confirm on a new PC whether a prompt actually appears. If a prompt appears, press **[Yes]** ([예]).
@@ -261,13 +261,13 @@ On the repository page, click the green `< > Code` button → **Download ZIP** �
 **Option B — Download from Releases (only versions that have the file attached)**
 On the right side of the repository page, **Releases** → the version you want → click and save `dev-one-click-setting-kit.bat` **only if it is** in the **Assets** list.
 
-> ⚠️ **What we checked (2026-12-25):** The latest Release is **v1.9.1**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
+> ⚠️ **What we checked (2026-12-25):** The latest Release is **v1.9.2**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
 
 > You only need one file (`.bat`). The other files are guides · development records · source files for the people who make the kit.
 >
 > **How to check whether your file includes the installer window:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.0`**, is **v1.9.0 or later**, the file includes the installer window. Or: ① if, when you double-click it, you briefly see **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) in the black window, the file includes the installer window; and ② if you right-click the `.bat` → open it with Notepad and there are **lines starting with `::DB:` · `::HT:` near the very bottom**, the file includes the installer window.
 >
-> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**.
+> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**; and **the fixes for the final-screen guide · special-character folders · installer-window states · remove menu, plus the icon license notice** are in **v1.9.2 or later**.
 
 **Official addresses** (if the kit does not work, you can download directly)
 
@@ -294,7 +294,7 @@ This kit is **not a program that you install separately.** When you run the `.ba
 2. **Right-click** the ZIP file → press **“Extract All”** (“압축 풀기” or “모두 압축 풀기”) and **be sure to extract it.** If you run the file directly inside the ZIP without extracting it, the install result files may be created in some unexpected temporary folder.
 3. Put the extracted folder **somewhere you can create files, such as Documents or the Desktop**. This is because the install result files (`install-report-DATE.txt`, `install-log-DATE.txt`) are created **in the same folder as the `.bat` file**.
    - It is fine if the folder name contains **spaces · Korean characters · `(1)`** (we tested 14 paths like these to confirm).
-   - However, if the folder name contains an **exclamation mark (`!`)**, the kit explains and stops (not-yet-released fix). Move it to another folder.
+   - However, if the folder name contains an **exclamation mark (`!`)**, the kit explains and stops (from v1.9.2). Move it to another folder.
 
 **Step 2 — (Optional) Make a Desktop icon**
 
@@ -523,7 +523,7 @@ The installer window is called **“개발 환경 설치 도우미”** (“Dev 
 **② Confirm screen — “○○ 설치를 시작할게요” (“Starting the ○○ install”)**
 
 - In the **“설치할 프로그램 N개”** (“N programs to install”) list, each program gets a tag: **새로 설치** (“New install”) · **이미 있어서 건너뜀** (“Already there, skipped”) · **최신 버전으로 올려요** (“Will update to the latest version”) · **관리자 권한이 필요해요** (“Needs administrator rights”) · **설치 예정** (“Will be installed”).
-- For level installs a **Claude Code CLI** row also appears. Without administrator rights and without Node.js it says Node.js is required (not yet released).
+- For level installs a **Claude Code CLI** row also appears. Without administrator rights and without Node.js it says Node.js is required (from v1.9.2).
 - **“이미 설치된 프로그램은 어떻게 할까요?”** (“What should we do with programs that are already installed?”) — **그대로 두기 (추천)** (“Leave as is (recommended)”; keeps the current version) or **최신 버전으로 올리기** (“Update to the latest version”; takes a little longer).
 - Warnings appear when needed: how many will be skipped because you are not running with administrator rights (+ [관리자 권한으로 다시 열기] (“Reopen with administrator rights”)) · not enough storage · no internet connection · no winget. You can still start even with warnings.
 - It shows **걸리는 시간 · 저장 공간 · 인터넷 · 설치하는 동안 컴퓨터를 켜 두세요** (“Time needed · Storage · Internet · Keep your computer on while installing”), and tells you to press **[Yes]** (Korean: **[예]**) when the Windows permission prompt (UAC) (“Do you want to allow this app to make changes to your device?” — Korean: “이 앱이 디바이스를 변경하도록 허용하시겠습니까?”) appears.
@@ -545,7 +545,7 @@ The installer window is called **“개발 환경 설치 도우미”** (“Dev 
 | **설치가 끝났어요!** (“Install finished!”) | Everything went fine (new installs · skipped) |
 | **설치가 끝났지만 못 한 것이 있어요** (“Install finished, but some things could not be done”) | Some programs could not be installed |
 | **설치를 시작하지 못했어요** (“Could not start the install”) | winget (App Installer) could not be run |
-| **설치를 중간에 멈췄어요** (“Stopped partway”) | You pressed [그만하기]; the rest show “not installed” (not yet released) |
+| **설치를 중간에 멈췄어요** (“Stopped partway”) | You pressed [그만하기]; the rest show “not installed” (from v1.9.2) |
 
 If the only omissions are due to administrator rights, the title is still “Install finished!”.
 
@@ -805,7 +805,7 @@ gh release view v<version>
 Click each line to open it.
 
 <details open>
-<summary><b>Not yet released — not in the Release download, only in the latest repository files (ZIP)</b></summary>
+<summary><b>v1.9.2 (2026-12-25) — current latest Release</b></summary>
 
 - **Fixed — the guide line on the final screen disappearing and an empty file named `Windows` appearing.**
 - **Fixed — no log file when the folder name contains `&` · `^`.** In a folder whose name contains `!`, the kit now explains and stops.
@@ -817,7 +817,7 @@ Click each line to open it.
 </details>
 
 <details>
-<summary><b>v1.9.1 (2026-12-25) — current latest Release</b></summary>
+<summary><b>v1.9.1 (2026-12-25)</b></summary>
 
 - **Fixed — the npm step stopping partway**: the Claude Code CLI · Railway CLI installs might not run. A failed npm command could also be shown as success.
 - **Fixed — programs just installed on a new PC not being found**: new PATH entries are used in the same run. Windows’ own tools (System32) always run first.
@@ -1283,8 +1283,8 @@ In words: you press start → the window sends the request with a key to the ser
 | Instead of the installer window, you see **“대시보드를 열지 못해 예전 방식[검은 창]으로 엽니다.”** (“Could not open the dashboard, so opening the old way [black window].”) | Edge · Chrome is not installed / it was not ready within about 30 seconds / antivirus · company security policy blocks the hidden PowerShell | **You can simply keep using the black-window menu** (the install features are the same). If you want to use the installer window, check that Edge is installed, and check your antivirus history to see whether it blocked something |
 | The installer window shows **“화면을 준비하지 못했어요”** (“Could not get the screen ready”) | A problem while loading the screen | Close the window and double-click the file again. If it keeps failing, use the black-window menu with `dev-one-click-setting-kit.bat --classic` ([§8](#8-how-to-run)) |
 | **“연결이 끊겼어요. 창을 닫고 다시 열어 주세요.”** (“The connection was lost. Please close the window and open it again.”) | The screen server running in the background has ended or stopped | Close the window and double-click the file again |
-| **“설치 도우미와 연결이 끊겼어요”** (“Lost the connection to the helper”; not yet released) | The screen server is off and did not answer 3 times | Close the window and double-click again. The install may not have finished, so run the install check |
-| Stops right away with a notice about the exclamation mark (not yet released) | The folder name contains `!` | Move to another folder and run again |
+| **“설치 도우미와 연결이 끊겼어요”** (“Lost the connection to the helper”; from v1.9.2) | The screen server is off and did not answer 3 times | Close the window and double-click again. The install may not have finished, so run the install check |
+| Stops right away with a notice about the exclamation mark (from v1.9.2) | The folder name contains `!` | Move to another folder and run again |
 | **“이미 다른 작업이 진행 중이에요.”** (“Another task is already in progress.”) | An install · check you started earlier is still running | Wait until it finishes, then press again |
 | The first screen says **“인터넷 연결을 확인해 주세요”** (“Please check your internet connection”), but your internet works | The kit checks by sending a ping to `8.8.8.8`; on networks that block ping, such as company networks, it can look like this even when the internet works | If your internet works, you can go ahead (for the installs, winget connects directly) |
 | The Desktop icon notice bar does not appear | A shortcut with the same name, **“개발 환경 설치 도우미”** (“Dev Environment Setup Helper”), already exists on the Desktop | Use that shortcut. If you moved the `.bat`, delete the shortcut and make it again ([§6](#6-how-to-install)) |
@@ -1309,7 +1309,7 @@ In words: you press start → the window sends the request with a key to the ser
 | PHP finished installing, but `php -v` does not work in a new terminal | PHP 8.4 is installed as a compressed file (zip), so registering the command may be late or may not happen (not confirmed with a real install) | Open a new terminal again and check → if it does not work, see the status with **[9] 설치 확인** (“Check install”), and if it still does not work, install it with **[8] 직접 다운로드** (“Direct download”) |
 | In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In files of v1.9.0 or older, [3] in the level menu tries to install first (fixed in v1.9.1) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
 | You ran it again on the same day and the `install-log` contents disappeared | On the same day the file name is the same, so the file is written anew (normal behavior) | Copy any record you want to keep under a different name |
-| An empty file named `Windows` appears and one guide line is missing on the last screen | A bug in v1.9.1 and older (fixed, not yet released) | You may delete that file |
+| An empty file named `Windows` appears and one guide line is missing on the last screen | A bug in v1.9.1 and older (fixed in v1.9.2) | You may delete that file |
 
 **Black window · installing in general**
 
@@ -1443,7 +1443,7 @@ The program you opened the file with does not support Mermaid. View it on GitHub
 
 - Some of the small icons in the installer window (shield · folder · Wi-Fi · power · drive · question mark · terminal, etc.) are [Lucide](https://lucide.dev) icons (some originally from Feather). **Lucide is under ISC and the Feather-derived parts under MIT**; the copyright notices and full texts are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and near the top of the `.bat`.
 - The **app icon** of the Desktop shortcut and the installer window (`icon_mark.svg` · `icon16~256.png` · `devkit.ico` in `tools/dashboard/`, and the `::IC:` lines inside the `.bat`) was newly drawn for this project.
-- ⚠️ This notice is a **not-yet-released fix**. Files already published as **v1.9.1 or older** lack the Lucide/Feather notice.
+- ⚠️ This notice is included **from v1.9.2**. Release files of **v1.9.1 or older** lack the Lucide/Feather notice.
 
 ### 3) Licenses and costs of the installed programs (important)
 
@@ -1545,7 +1545,7 @@ The program you opened the file with does not support Mermaid. View it on GitHub
 - Scope of liability and warranty wording when this kit is included in contract-bound deliveries or paid services
 - Copyright ownership and scope of protection of AI-assisted output (code · documents · icon)
 - Commercial-use conditions of installed programs (especially Docker Desktop, C++ build tools, Claude Code, Android SDK, Ollama models)
-- How to handle the **already published v1.9.1 and older** files that lack the Lucide/Feather notice (for example, whether to publish a new Release)
+- How to handle the **already published v1.9.1 and older** files that lack the Lucide/Feather notice (v1.9.2 has been published, but the files attached to old Releases remain as they are)
 - Apps and services that handle personal data, and each country's laws for overseas distribution
 
 ---
