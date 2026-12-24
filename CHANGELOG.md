@@ -26,6 +26,15 @@ All notable changes to this project will be documented in this file.
 - Java 항목이 8 · 11 · 17 · 21을 모두 지운다는 것을 표시합니다.
 - 제거를 골랐을 때 질문 문구가 "설치할까요"로 나오던 문제, 제거 중 Flutter PATH를 추가하던 문제, Flutter 삭제를 취소해도 "완료"로 나오던 문제를 고쳤습니다.
 
+### Known issue
+
+- 검은 창의 [5] 선택 설치 · [6] 업데이트 · [D] 분야별 설치를 바로 고르면 관리자 권한을 확인하지 않아, 확인 창이 뜨는 도구를 건너뜁니다(v1.9.1도 같음, 아직 고치지 않음).
+
+### Docs
+
+- 설치 창의 작은 아이콘 일부가 Lucide(ISC) · Feather(MIT) 그림인 것을 확인해 `THIRD_PARTY_NOTICES.md`를 새로 만들고 `NOTICE`와 `.bat` 앞부분 주석에 고지를 넣었습니다(동작 변경 없음).
+- 설명서를 `README.md` · `README.en.md`로 다시 정리했습니다(주요 기능 · 설정 방법 · 흐름도 · 화면 그림 · 라이선스 표 갱신, 코드와 다르던 설명 정정). 예전 `README_EN.md`는 이동 안내만 남기고, 예전 형식의 설명서 2개는 `docs/archive/`로 옮겼습니다.
+
 ---
 
 ## [v1.9.1] - 2026-12-25
