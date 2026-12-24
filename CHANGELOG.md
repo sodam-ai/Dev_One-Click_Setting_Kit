@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [v1.9.2] - 2026-12-25
 
 > 배포 전 전체 점검에서 나온 결함을 고쳤습니다. 메뉴 항목과 설치 목록은 그대로입니다.
 
