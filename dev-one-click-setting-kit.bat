@@ -1,5 +1,16 @@
 @echo off
 chcp 949 >nul
+setlocal disabledelayedexpansion
+set "KIT_HERE=%~dp0"
+if "%KIT_HERE:!=%"=="%KIT_HERE%" goto FOLDER_OK
+echo.
+echo  [안내] 이 파일이 있는 폴더 이름에 느낌표[!]가 있어 실행할 수 없습니다.
+echo         폴더 이름에서 느낌표를 빼거나, 파일을 다른 폴더로 옮긴 뒤 다시 실행해 주세요.
+echo.
+pause
+exit /b 1
+:FOLDER_OK
+endlocal
 setlocal enabledelayedexpansion
 
 :: ============================================================
@@ -20,14 +31,56 @@ setlocal enabledelayedexpansion
 :: their official sources; each installed tool is under its own license and terms.
 :: 이 키트가 설치하는 도구는 각자의 라이선스와 약관을 따릅니다.
 :: LICENSE / NOTICE / README: https://github.com/sodam-ai/Dev_One-Click_Setting_Kit
+::
+:: Third-party notice: some line icons in the installer window are based on
+:: Lucide (https://lucide.dev), parts of which derive from Feather.
+::
+:: ISC License
+::
+:: Copyright (c) 2026 Lucide Icons and Contributors
+::
+:: Permission to use, copy, modify, and/or distribute this software for any
+:: purpose with or without fee is hereby granted, provided that the above
+:: copyright notice and this permission notice appear in all copies.
+::
+:: THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+:: WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+:: MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+:: ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+:: WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+:: ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+:: OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+::
+::
+:: The MIT License (MIT) (for the icons listed above)
+::
+:: Copyright (c) 2013-present Cole Bemis
+::
+:: Permission is hereby granted, free of charge, to any person obtaining a copy
+:: of this software and associated documentation files (the "Software"), to deal
+:: in the Software without restriction, including without limitation the rights
+:: to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+:: copies of the Software, and to permit persons to whom the Software is
+:: furnished to do so, subject to the following conditions:
+::
+:: The above copyright notice and this permission notice shall be included in all
+:: copies or substantial portions of the Software.
+::
+:: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+:: IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+:: FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+:: AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+:: LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+:: OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+:: SOFTWARE.
 :: ============================================================
 
 :: 날짜 변수 (PowerShell로 로케일 독립적 처리)
 for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd" 2^>nul') do set REPORT_DATE=%%d
 if not defined REPORT_DATE set REPORT_DATE=%DATE:~0,4%%DATE:~5,2%%DATE:~8,2%
 
-set REPORT_FILE=%~dp0install-report-%REPORT_DATE%.txt
-set LOG_FILE=%~dp0install-log-%REPORT_DATE%.txt
+set "REPORT_FILE=%~dp0install-report-%REPORT_DATE%.txt"
+set "LOG_FILE=%~dp0install-log-%REPORT_DATE%.txt"
 set START_TIME=%TIME%
 set UPGRADE_MODE=skip
 set "KIT_SELF=%~f0"
@@ -866,21 +919,23 @@ if not errorlevel 1 (
     echo.
 )
 
-echo  [자동] 배포/DB CLI 도구 npm 설치 중...
+set "CLI_ASK=설치"
+if "!UPGRADE_MODE!"=="remove" set "CLI_ASK=제거"
+echo  [자동] 배포/DB CLI 도구 npm !CLI_ASK! 중...
 set INST_VERCEL=
-if defined KIT_GUI (set INST_VERCEL=2) else set /p INST_VERCEL="  Vercel CLI 설치할까요? 1=예 / 2=아니오: "
+if defined KIT_GUI (set INST_VERCEL=2) else set /p INST_VERCEL="  Vercel CLI !CLI_ASK!할까요? 1=예 / 2=아니오: "
 if "!INST_VERCEL!"=="1" set INST_VERCEL=y
 if /i "!INST_VERCEL!"=="y" call :NPM_INSTALL "Vercel CLI" "vercel"
 set INST_SUPABASE=
-if defined KIT_GUI (set INST_SUPABASE=2) else set /p INST_SUPABASE="  Supabase CLI 설치할까요? 1=예 / 2=아니오: "
+if defined KIT_GUI (set INST_SUPABASE=2) else set /p INST_SUPABASE="  Supabase CLI !CLI_ASK!할까요? 1=예 / 2=아니오: "
 if "!INST_SUPABASE!"=="1" set INST_SUPABASE=y
 if /i "!INST_SUPABASE!"=="y" call :NPM_INSTALL "Supabase CLI" "supabase"
 set INST_STRIPE=
-if defined KIT_GUI (set INST_STRIPE=2) else set /p INST_STRIPE="  Stripe SDK 설치할까요? 1=예 / 2=아니오: "
+if defined KIT_GUI (set INST_STRIPE=2) else set /p INST_STRIPE="  Stripe SDK !CLI_ASK!할까요? 1=예 / 2=아니오: "
 if "!INST_STRIPE!"=="1" set INST_STRIPE=y
 if /i "!INST_STRIPE!"=="y" call :NPM_INSTALL "Stripe SDK" "stripe"
 set INST_RESEND=
-if defined KIT_GUI (set INST_RESEND=2) else set /p INST_RESEND="  Resend SDK 설치할까요? 1=예 / 2=아니오: "
+if defined KIT_GUI (set INST_RESEND=2) else set /p INST_RESEND="  Resend SDK !CLI_ASK!할까요? 1=예 / 2=아니오: "
 if "!INST_RESEND!"=="1" set INST_RESEND=y
 if /i "!INST_RESEND!"=="y" call :NPM_INSTALL "Resend SDK" "resend"
 goto :eof
@@ -958,8 +1013,8 @@ del "%REPORT_FILE%.tmp" >nul 2>&1
 
 echo.
 echo  [리포트 저장 완료] 도움이 필요하면 아래 파일을 강사 또는 도와주는 분께 전달해 주세요:
-echo    %REPORT_FILE%  (설치 결과 요약)
-echo    %LOG_FILE%     (문제 확인용 상세)
+echo    !REPORT_FILE!  (설치 결과 요약)
+echo    !LOG_FILE!     (문제 확인용 상세)
 goto :eof
 
 :: ============================================================
@@ -970,7 +1025,8 @@ echo.
 echo  ---------------------------------------------------
 echo  [PATH 검증] 현재 터미널에서 인식되는 도구
 echo  ---------------------------------------------------
-for %%c in (git python node npm pnpm bun go rustc rustup flutter dart java gh pwsh ruby php adb scrcpy) do (
+python --version >nul 2>&1 && echo    [O] python
+for %%c in (git node npm pnpm bun go rustc rustup flutter dart java gh pwsh ruby php adb scrcpy) do (
     where %%c >nul 2>&1
     if not errorlevel 1 echo    [O] %%c
 )
@@ -1001,7 +1057,7 @@ if !FAIL_COUNT! GTR 0 (
 )
 echo.
 echo  [다음 단계 가이드]
-echo   1. 새 터미널 열기 (시작메뉴 -> Windows Terminal 또는 PowerShell)
+echo   1. 새 터미널 열기 (시작메뉴 -^> Windows Terminal 또는 PowerShell)
 echo   2. git --version / python --version / node --version 입력 확인
 echo   3. git config --global user.name "홍길동" 형식으로 이름 설정
 echo   4. git config --global user.email "my@email.com" 형식으로 이메일 설정
@@ -1046,6 +1102,7 @@ if defined KIT_GUI (set CONFIRM_EASY=1) else set /p CONFIRM_EASY="  1=설치 시작 
 if "!CONFIRM_EASY!"=="1" set CONFIRM_EASY=y
 if /i "!CONFIRM_EASY!" NEQ "y" goto MAIN_MENU
 set UPGRADE_MODE=skip
+if defined KIT_GUI if "!GUI_UPG!"=="2" set UPGRADE_MODE=upgrade
 set LEVEL_NAME=추천설치
 set DISK_MIN=3
 set TOTAL=6
@@ -1372,7 +1429,7 @@ set /p DO_UPD="  키트 도구를 안전하게 업데이트할까요? 1=예 / 2=아니오: "
 if "!DO_UPD!"=="1" set DO_UPD=y
 if /i "!DO_UPD!" NEQ "y" goto MAIN_MENU
 echo.
-for %%p in (Git.Git GitHub.GitLFS OpenJS.NodeJS.LTS GitHub.cli Microsoft.PowerShell pnpm.pnpm Oven-sh.Bun Ollama.Ollama Microsoft.VisualStudioCode Microsoft.WindowsTerminal EclipseAdoptium.Temurin.21.JDK GoLang.Go Rustlang.Rustup Stripe.StripeCLI RubyInstallerTeam.RubyWithDevKit.3.3 PHP.PHP.8.4 EclipseAdoptium.Temurin.17.JDK EclipseAdoptium.Temurin.11.JDK EclipseAdoptium.Temurin.8.JDK Python.Python.3.13 Python.Python.3.12 Python.Python.3.11 RubyInstallerTeam.RubyWithDevKit.3.2 Google.AndroidStudio Google.PlatformTools Genymobile.scrcpy astral-sh.uv Obsidian.Obsidian MarkText.MarkText Zettlr.Zettlr) do (
+for %%p in (Git.Git GitHub.GitLFS OpenJS.NodeJS.LTS GitHub.cli Microsoft.PowerShell pnpm.pnpm Oven-sh.Bun Ollama.Ollama Microsoft.VisualStudioCode Microsoft.WindowsTerminal EclipseAdoptium.Temurin.21.JDK GoLang.Go Rustlang.Rustup Stripe.StripeCli RubyInstallerTeam.RubyWithDevKit.3.3 PHP.PHP.8.4 EclipseAdoptium.Temurin.17.JDK EclipseAdoptium.Temurin.11.JDK EclipseAdoptium.Temurin.8.JDK Python.Python.3.13 Python.Python.3.12 Python.Python.3.11 RubyInstallerTeam.RubyWithDevKit.3.2 Google.AndroidStudio Google.PlatformTools Genymobile.scrcpy astral-sh.uv Obsidian.Obsidian MarkText.MarkText Zettlr.Zettlr) do (
     set "ADMIN_TOOL="
     if not defined IS_ELEV call :IS_ADMIN_TOOL "%%p"
     if defined ADMIN_TOOL (
@@ -1423,7 +1480,7 @@ echo  [개별 제거] 제거할 도구 번호를 입력하세요
 echo.
 echo  [1]Git  [2]Python  [3]Node.js  [4]VSCode  [5]WinTerminal
 echo  [6]GitHub CLI  [7]PS7  [8]pnpm  [9]Ollama  [10]Bun
-echo  [11]Java21  [12]Flutter  [13]Go  [14]Rust  [15]Ruby  [16]PHP
+echo  [11]Java 전부[8·11·17·21]  [12]Flutter  [13]Go  [14]Rust  [15]Ruby  [16]PHP
 echo  [17]Git LFS  [18]Stripe CLI
 echo  [19]uv
 echo  [20]Android Studio  [21]adb  [22]scrcpy
@@ -1444,56 +1501,63 @@ if not defined REM_OK (
 )
 
 set REM_CANCEL=
-if "!REM_SEL!"=="1"  winget uninstall --id Git.Git --source winget --silent
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.13 --source winget --silent
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.12 --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.11 --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="3"  winget uninstall --id OpenJS.NodeJS.LTS --source winget --silent
-if "!REM_SEL!"=="4"  winget uninstall --id Microsoft.VisualStudioCode --source winget --silent
-if "!REM_SEL!"=="5"  winget uninstall --id Microsoft.WindowsTerminal --source winget --silent
-if "!REM_SEL!"=="6"  winget uninstall --id GitHub.cli --source winget --silent
-if "!REM_SEL!"=="7"  winget uninstall --id Microsoft.PowerShell --source winget --silent
-if "!REM_SEL!"=="8"  winget uninstall --id pnpm.pnpm --source winget --silent
-if "!REM_SEL!"=="9"  winget uninstall --id Ollama.Ollama --source winget --silent
-if "!REM_SEL!"=="10" winget uninstall --id Oven-sh.Bun --source winget --silent
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.21.JDK --source winget --silent
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.17.JDK --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.11.JDK --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.8.JDK --source winget --silent >nul 2>&1
+set REM_FAIL=
+if "!REM_SEL!"=="1"  winget uninstall --id Git.Git -e --source winget --silent
+if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.13 -e --source winget --silent
+if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.12 -e --source winget --silent >nul 2>&1
+if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.11 -e --source winget --silent >nul 2>&1
+if "!REM_SEL!"=="3"  winget uninstall --id OpenJS.NodeJS.LTS -e --source winget --silent
+if "!REM_SEL!"=="4"  winget uninstall --id Microsoft.VisualStudioCode -e --source winget --silent
+if "!REM_SEL!"=="5"  winget uninstall --id Microsoft.WindowsTerminal -e --source winget --silent
+if "!REM_SEL!"=="6"  winget uninstall --id GitHub.cli -e --source winget --silent
+if "!REM_SEL!"=="7"  winget uninstall --id Microsoft.PowerShell -e --source winget --silent
+if "!REM_SEL!"=="8"  winget uninstall --id pnpm.pnpm -e --source winget --silent
+if "!REM_SEL!"=="9"  winget uninstall --id Ollama.Ollama -e --source winget --silent
+if "!REM_SEL!"=="10" winget uninstall --id Oven-sh.Bun -e --source winget --silent
+if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.21.JDK -e --source winget --silent
+if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.17.JDK -e --source winget --silent >nul 2>&1
+if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.11.JDK -e --source winget --silent >nul 2>&1
+if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.8.JDK -e --source winget --silent >nul 2>&1
 if "!REM_SEL!"=="12" call :REMOVE_FLUTTER
-if "!REM_SEL!"=="13" winget uninstall --id GoLang.Go --source winget --silent
-if "!REM_SEL!"=="14" winget uninstall --id Rustlang.Rustup --source winget --silent
-if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.3 --source winget --silent
-if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.2 --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="16" winget uninstall --id PHP.PHP.8.4 --source winget --silent
-if "!REM_SEL!"=="17" winget uninstall --id GitHub.GitLFS --source winget --silent
-if "!REM_SEL!"=="18" winget uninstall --id Stripe.StripeCLI --source winget --silent
-if "!REM_SEL!"=="19" winget uninstall --id astral-sh.uv --source winget --silent
-if "!REM_SEL!"=="20" winget uninstall --id Google.AndroidStudio --source winget --silent
+if "!REM_SEL!"=="13" winget uninstall --id GoLang.Go -e --source winget --silent
+if "!REM_SEL!"=="14" winget uninstall --id Rustlang.Rustup -e --source winget --silent
+if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.3 -e --source winget --silent
+if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.2 -e --source winget --silent >nul 2>&1
+if "!REM_SEL!"=="16" winget uninstall --id PHP.PHP.8.4 -e --source winget --silent
+if "!REM_SEL!"=="17" winget uninstall --id GitHub.GitLFS -e --source winget --silent
+if "!REM_SEL!"=="18" winget uninstall --id Stripe.StripeCli -e --source winget --silent
+if "!REM_SEL!"=="19" winget uninstall --id astral-sh.uv -e --source winget --silent
+if "!REM_SEL!"=="20" winget uninstall --id Google.AndroidStudio -e --source winget --silent
 if "!REM_SEL!"=="20" echo  [안내] Android SDK 폴더 [%LOCALAPPDATA%\Android\Sdk] 는 지우지 않았습니다. 필요하면 직접 삭제하세요.
-if "!REM_SEL!"=="21" winget uninstall --id Google.PlatformTools --source winget --silent
-if "!REM_SEL!"=="22" winget uninstall --id Genymobile.scrcpy --source winget --silent
-if "!REM_SEL!"=="23" winget uninstall --id Obsidian.Obsidian --source winget --silent
-if "!REM_SEL!"=="24" winget uninstall --id MarkText.MarkText --source winget --silent
-if "!REM_SEL!"=="25" winget uninstall --id Zettlr.Zettlr --source winget --silent
-if "!REM_SEL!"=="26" winget uninstall --id Docker.DockerDesktop --source winget --silent
-if "!REM_SEL!"=="26" echo  [안내] Docker 로 받은 이미지와 컨테이너 데이터는 남아 있을 수 있습니다.
+if "!REM_SEL!"=="21" winget uninstall --id Google.PlatformTools -e --source winget --silent
+if "!REM_SEL!"=="22" winget uninstall --id Genymobile.scrcpy -e --source winget --silent
+if "!REM_SEL!"=="23" winget uninstall --id Obsidian.Obsidian -e --source winget --silent
+if "!REM_SEL!"=="24" winget uninstall --id MarkText.MarkText -e --source winget --silent
+if "!REM_SEL!"=="25" winget uninstall --id Zettlr.Zettlr -e --source winget --silent
+if "!REM_SEL!"=="26" winget uninstall --id Docker.DockerDesktop -e --source winget --silent
+if "!REM_SEL!"=="26" echo  [안내] Docker Desktop 을 지우면 받아 둔 이미지, 컨테이너, 저장 데이터도 함께 지워집니다.
 if "!REM_SEL!"=="27" call :REMOVE_PG
 if "!REM_SEL!"=="28" call :REMOVE_BUILDTOOLS
 echo.
-if defined REM_CANCEL (echo  [안내] 취소했습니다. 아무것도 제거하지 않았습니다.) else echo  [완료] 제거 완료.
+if defined REM_CANCEL (echo  [안내] 취소했습니다. 아무것도 제거하지 않았습니다.) else if not defined REM_FAIL echo  [완료] 제거 완료.
 pause
 goto MAIN_MENU
 
 :REMOVE_ALL
 echo.
-echo  [경고] 이 키트로 설치한 모든 도구를 제거합니다.
+echo  [경고] 이 키트가 다루는 도구를 모두 제거합니다. 직접 설치한 것도 포함됩니다.
+echo  [주의] Docker Desktop 을 지우면 이미지, 컨테이너, 저장 데이터도 함께 지워집니다. 필요하면 먼저 백업하세요.
 set REM_ALL_CONFIRM=
 set /p REM_ALL_CONFIRM="  1=전체 제거 진행 / 2=취소: "
 if "!REM_ALL_CONFIRM!"=="1" set REM_ALL_CONFIRM=y
 if /i "!REM_ALL_CONFIRM!" NEQ "y" goto DO_REMOVE
 
 echo  제거 중... (시간이 걸릴 수 있습니다)
+echo  [npm] npm 패키지 제거 중...
+for %%p in (vercel supabase stripe resend @railway/cli @clerk/clerk-sdk-node prisma uploadthing) do (
+    call npm uninstall -g %%p >nul 2>&1
+    echo    [npm] 제거: %%p
+)
 for %%i in (
     Obsidian.Obsidian
     MarkText.MarkText
@@ -1504,7 +1568,7 @@ for %%i in (
     Google.AndroidStudio
     astral-sh.uv
     GitHub.GitLFS
-    Stripe.StripeCLI
+    Stripe.StripeCli
     PHP.PHP.8.4
     RubyInstallerTeam.RubyWithDevKit.3.3
     RubyInstallerTeam.RubyWithDevKit.3.2
@@ -1527,19 +1591,13 @@ for %%i in (
     Python.Python.3.11
     Git.Git
 ) do (
-    winget uninstall --id %%i --source winget --silent >nul 2>&1
+    winget uninstall --id %%i -e --source winget --silent >nul 2>&1
     echo    제거: %%i
 )
 call :REMOVE_FLUTTER
 echo  [안내] Android SDK 폴더 [%LOCALAPPDATA%\Android\Sdk] 는 지우지 않았습니다. 필요하면 직접 삭제하세요.
 echo  [안내] PostgreSQL 과 C++ 빌드 도구는 데이터와 다른 프로그램에 영향이 있어 전체 제거에 넣지 않았습니다.
 echo         필요하면 개별 제거의 27번 28번을 쓰세요.
-echo.
-echo  [npm] npm 패키지 제거 중...
-for %%p in (vercel supabase stripe resend @railway/cli @clerk/clerk-sdk-node prisma uploadthing) do (
-    call npm uninstall -g %%p >nul 2>&1
-    echo    [npm] 제거: %%p
-)
 echo.
 echo  [완료] 전체 제거 완료.
 pause
@@ -1602,7 +1660,8 @@ echo    [31] Typora [유료]     https://typora.io/
 echo    [32] Docker Desktop    https://www.docker.com/products/docker-desktop/
 echo    [33] PostgreSQL        https://www.postgresql.org/download/windows/
 echo    [34] C++ 빌드 도구     https://visualstudio.microsoft.com/visual-cpp-build-tools/
-echo.echo   --- 개발 확장 CLI ---
+echo.
+echo   --- 개발 확장 CLI ---
 echo    [20] GitHub LFS        https://git-lfs.com/
 echo    [21] Stripe CLI        https://docs.stripe.com/stripe-cli
 echo.
@@ -1741,6 +1800,10 @@ if errorlevel 1 (
 )
 set CHK_VER=
 for /f "tokens=*" %%v in ('%~2 --version 2^>nul') do if not defined CHK_VER set CHK_VER=%%v
+if /i "%~2"=="python" if not defined CHK_VER (
+    echo    [X] %~1
+    goto :eof
+)
 if defined CHK_VER (
     echo    [O] %~1  !CHK_VER!
 ) else (
@@ -1768,6 +1831,7 @@ set "FL_DIR=%USERPROFILE%\develop\flutter"
 set "FL_BIN=%USERPROFILE%\develop\flutter\bin"
 where flutter >nul 2>&1
 if not errorlevel 1 goto FLUTTER_SKIP
+if "!UPGRADE_MODE!"=="remove" if exist "!FL_BIN!\flutter.bat" goto FLUTTER_SKIP
 if exist "!FL_BIN!\flutter.bat" goto FLUTTER_SKIP_ADDPATH
 if "!UPGRADE_MODE!"=="remove" goto FLUTTER_NOT_HERE
 if exist "!FL_DIR!" goto FLUTTER_FAIL_EXISTS
@@ -1887,7 +1951,10 @@ echo  Flutter 폴더를 통째로 삭제합니다: !FL_DIR!
 set FL_DEL=
 set /p FL_DEL="  1=삭제 / 2=취소: "
 if "!FL_DEL!"=="1" set FL_DEL=y
-if /i "!FL_DEL!" NEQ "y" goto :eof
+if /i "!FL_DEL!" NEQ "y" (
+    set "REM_CANCEL=1"
+    goto :eof
+)
 rmdir /s /q "!FL_DIR!" >nul 2>&1
 powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $b=$env:FL_BIN.TrimEnd('\'); $k=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment'); $p=[string]$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); $keep=@(); foreach($e in $p.Split(';')){ if($e.Trim() -ne '' -and [Environment]::ExpandEnvironmentVariables($e.Trim()).TrimEnd('\') -ine $b){ $keep+=$e } }; $k.SetValue('Path',($keep -join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH','1','User'); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH',$null,'User'); $k.Close() } catch { exit 1 }" >nul 2>&1
 echo    제거: Flutter [폴더 삭제 + 사용자 PATH 정리]
@@ -2818,7 +2885,19 @@ if "!PG_RM!"=="2" (
         goto :eof
     )
 )
-winget uninstall --id PostgreSQL.PostgreSQL.17 --source winget --silent
+winget uninstall --id PostgreSQL.PostgreSQL.17 -e --source winget --silent
+set "PG_UN_RC=!errorlevel!"
+set PG_GONE=
+if "!PG_UN_RC!"=="0" set PG_GONE=1
+if not defined PG_GONE (
+    winget list --id PostgreSQL.PostgreSQL.17 -e --source winget >nul 2>&1
+    if "!errorlevel!"=="-1978335212" set PG_GONE=1
+)
+if not defined PG_GONE (
+    echo  [실패] PostgreSQL 을 제거하지 못해 데이터는 지우지 않았습니다.
+    set "REM_FAIL=1"
+    goto :eof
+)
 if "!PG_RM!"=="2" (
     call :PG_DELETE_DATA
 ) else (
@@ -2855,7 +2934,7 @@ if not "!BT_RM!"=="1" (
     set REM_CANCEL=1
     goto :eof
 )
-winget uninstall --id Microsoft.VisualStudio.2022.BuildTools --source winget --silent
+winget uninstall --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --silent
 goto :eof
 
 :: ============================================================
@@ -3088,6 +3167,7 @@ goto DASH_BACK
 ::DB:$script:childLog = $null
 ::DB:$script:runSeq = 0
 ::DB:$script:exportProc = $null
+::DB:$script:exportRun = 0
 ::DB:$script:exportFile = Join-Path $dir 'export.json'
 ::DB:$script:lastPing = Get-Date
 ::DB:$script:byeAt = $null
@@ -3206,7 +3286,10 @@ goto DASH_BACK
 ::DB:}
 ::DB:
 ::DB:function Get-Installed {
+::DB:  if ($script:exportProc -and $script:exportProc.HasExited -and $script:exportRun -ne $script:runSeq -and -not (Child-Running)) { $script:exportProc = $null }
 ::DB:  if (-not $script:exportProc) {
+::DB:    $script:exportRun = $script:runSeq
+::DB:    Remove-Item -LiteralPath $script:exportFile -Force -ErrorAction SilentlyContinue
 ::DB:    $wg = Find-Winget
 ::DB:    if (-not $wg) { return @{ ready = $true; ids = @(); fail = $true } }
 ::DB:    try {
@@ -3289,8 +3372,8 @@ goto DASH_BACK
 ::DB:  if ($path -eq '/api/run') {
 ::DB:    $act = [string]$body.act
 ::DB:    $upg = [string]$body.upg
-::DB:    if ($act -notmatch '^(1|2|3|4|easy|check)$') { Send-Reply $ctx '{"err":"act"}' 'application/json' 400 ''; return }
-::DB:    if ($upg -notmatch '^(1|2)$') { $upg = '1' }
+::DB:    if ($act -notmatch '^(1|2|3|4|easy|check)\z') { Send-Reply $ctx '{"err":"act"}' 'application/json' 400 ''; return }
+::DB:    if ($upg -notmatch '^(1|2)\z') { $upg = '1' }
 ::DB:    if (Start-Run $act $upg) { Send-Reply $ctx '{"ok":true}' 'application/json' 200 '' } else { Send-Reply $ctx '{"err":"busy"}' 'application/json' 409 '' }
 ::DB:    return
 ::DB:  }
@@ -3843,10 +3926,10 @@ goto DASH_BACK
 ::HT:var B3=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','scoop'];
 ::HT:var B4=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','Ruby','PHP','scoop'];
 ::HT:var LV={
-::HT:'1':{name:'\uc655\ucd08\ubcf4',who:'\ucc98\uc74c \uc2dc\uc791\ud558\ub294 \ubd84',min:7,gb:1,disk:3,tools:B1,blurb:'\ucf54\ub4dc\ub97c \uc4f0\ub294 \ud3b8\uc9d1\uae30, \uc791\uc5c5 \uc800\uc7a5 \ub3c4\uad6c, \ud30c\uc774\uc36c \ub4f1 \uaf2d \ud544\uc694\ud55c 6\uac00\uc9c0\uc608\uc694.',st:'1\ub2e8\uacc4'},
-::HT:'2':{name:'\uc911\uae09',who:'\uc5b4\ub290 \uc815\ub3c4 \uc368\ubcf8 \ubd84',min:15,gb:2,disk:4,tools:B2,blurb:'\uc655\ucd08\ubcf4\uc5d0 GitHub, \ub0b4 \ucef4\ud4e8\ud130 AI \ub3c4\uad6c \ub4f1 6\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'2\ub2e8\uacc4'},
-::HT:'3':{name:'\uace0\uae09',who:'\uc571\u00b7\uc11c\ubc84 \ub9cc\ub4dc\ub294 \ubd84',min:35,gb:6,disk:6,tools:B3,blurb:'\uc911\uae09\uc5d0 Java, Flutter, Go, Rust \ub4f1 5\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'3\ub2e8\uacc4'},
-::HT:'4':{name:'\uc62c\uc778\uc6d0',who:'\uc804\ubd80 \uc4f0\uace0 \uc2f6\uc740 \ubd84',min:45,gb:7,disk:7,tools:B4,blurb:'\uace0\uae09\uc5d0 Ruby, PHP 2\uac00\uc9c0\ub97c \ub354\ud574 \ubaa8\ub450 \uc124\uce58\ud574\uc694.',st:'4\ub2e8\uacc4'},
+::HT:'1':{name:'\uc655\ucd08\ubcf4',who:'\ucc98\uc74c \uc2dc\uc791\ud558\ub294 \ubd84',min:7,gb:1,disk:3,tools:B1,extra:'Claude Code CLI',blurb:'\ucf54\ub4dc\ub97c \uc4f0\ub294 \ud3b8\uc9d1\uae30, \uc791\uc5c5 \uc800\uc7a5 \ub3c4\uad6c, \ud30c\uc774\uc36c \ub4f1 \uaf2d \ud544\uc694\ud55c 6\uac00\uc9c0\uc608\uc694.',st:'1\ub2e8\uacc4'},
+::HT:'2':{name:'\uc911\uae09',who:'\uc5b4\ub290 \uc815\ub3c4 \uc368\ubcf8 \ubd84',min:15,gb:2,disk:4,tools:B2,extra:'Claude Code CLI',blurb:'\uc655\ucd08\ubcf4\uc5d0 GitHub, \ub0b4 \ucef4\ud4e8\ud130 AI \ub3c4\uad6c \ub4f1 6\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'2\ub2e8\uacc4'},
+::HT:'3':{name:'\uace0\uae09',who:'\uc571\u00b7\uc11c\ubc84 \ub9cc\ub4dc\ub294 \ubd84',min:35,gb:6,disk:6,tools:B3,extra:'Claude Code CLI',blurb:'\uc911\uae09\uc5d0 Java, Flutter, Go, Rust \ub4f1 5\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'3\ub2e8\uacc4'},
+::HT:'4':{name:'\uc62c\uc778\uc6d0',who:'\uc804\ubd80 \uc4f0\uace0 \uc2f6\uc740 \ubd84',min:45,gb:7,disk:7,tools:B4,extra:'Claude Code CLI',blurb:'\uace0\uae09\uc5d0 Ruby, PHP 2\uac00\uc9c0\ub97c \ub354\ud574 \ubaa8\ub450 \uc124\uce58\ud574\uc694.',st:'4\ub2e8\uacc4'},
 ::HT:'easy':{name:'\uac00\uc7a5 \uc26c\uc6b4 \ucd94\ucc9c',who:'\ucc98\uc74c\uc774\ub77c\uba74',min:6,gb:1,disk:3,tools:['Git','Python 3','Node.js LTS','VS Code','Windows Terminal','scoop'],blurb:''}
 ::HT:};
 ::HT:var GLOSS=[['Git','\uc791\uc5c5 \ub0b4\uc6a9\uc744 \uc800\uc7a5\ud558\uace0, \ud544\uc694\ud558\uba74 \uc774\uc804\uc73c\ub85c \ub418\ub3cc\ub9ac\ub294 \ub3c4\uad6c'],['Node.js','\uc6f9 \uc0ac\uc774\ud2b8\ub97c \ub9cc\ub4e4 \ub54c \uaf2d \ud544\uc694\ud55c \uae30\ubcf8 \uc5d4\uc9c4'],['Python (\ud30c\uc774\uc36c)','AI\uc640 \ub370\uc774\ud130\uc5d0 \ub9ce\uc774 \uc4f0\ub294 \ud504\ub85c\uadf8\ub798\ubc0d \uc5b8\uc5b4'],['VS Code','\ucf54\ub4dc\ub97c \uc4f0\ub294 \uba54\ubaa8\uc7a5. \uae00\uc790 \uc0c9\uc744 \uce60\ud574 \uc8fc\uace0 \uc2e4\uc218\ub97c \uc54c\ub824\uc918\uc694'],['\ud130\ubbf8\ub110','\uae00\uc790\ub85c \uba85\ub839\uc744 \uc785\ub825\ud558\ub294 \ucc3d. \uc774 \ub3c4\uc6b0\ubbf8\uac00 \ub300\uc2e0 \ub20c\ub7ec \uc918\uc694'],['scoop','\ub2e4\ub978 \ud504\ub85c\uadf8\ub7a8\uc758 \uc124\uce58\ub97c \ub3c4\uc640\uc8fc\ub294 \ub3c4\uad6c']];
@@ -3983,7 +4066,7 @@ goto DASH_BACK
 ::HT:    else{tag='\uc124\uce58 \uc608\uc815';}
 ::HT:    h+=toolRow(nm,tag,cls);
 ::HT:  }
-::HT:  if(v.extra){h+=toolRow('Claude Code CLI','\uc0c8\ub85c \uc124\uce58','');}
+::HT:  if(v.extra){var noNode=!I.admin&&isInst('Node.js LTS')===false;h+=toolRow('Claude Code CLI',noNode?'Node.js\uac00 \uc788\uc5b4\uc57c \uc124\uce58\ub3fc\uc694':'\uc124\uce58 \uc608\uc815',noNode?'admin':'');}
 ::HT:  $('#c-list').innerHTML=h;
 ::HT:  var w='';
 ::HT:  if(nAdmin){w+=note('warn','shield','<b>'+nAdmin+'\uac1c</b>\ub294 \uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \uc544\ub2c8\ub77c\uc11c \uac74\ub108\ub6f0\uc5b4\uc694. \ubaa8\ub450 \uc124\uce58\ud558\ub824\uba74 \uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5ec\uc138\uc694.',ELEV);}
@@ -4034,24 +4117,25 @@ goto DASH_BACK
 ::HT:}
 ::HT:function startRun(act){
 ::HT:  if(S.run&&!S.run.done){return;}
-::HT:  S.run=newRun(act);
+::HT:  var prev=S.run;S.run=newRun(act);
 ::HT:  api('run',{act:act,upg:S.upg}).then(function(r){
-::HT:    if(r.err){toast(r.err==='busy'?'\uc774\ubbf8 \ub2e4\ub978 \uc791\uc5c5\uc774 \uc9c4\ud589 \uc911\uc774\uc5d0\uc694.':'\uc2dc\uc791\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694.');return;}
+::HT:    if(r.err){S.run=prev;toast(r.err==='busy'?'\uc774\ubbf8 \ub2e4\ub978 \uc791\uc5c5\uc774 \uc9c4\ud589 \uc911\uc774\uc5d0\uc694.':'\uc2dc\uc791\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694.');return;}
 ::HT:    if(act==='check'){show('check');$('#k-sub').textContent='\ucef4\ud4e8\ud130\ub97c \uc0b4\ud3b4\ubcf4\ub294 \uc911\uc774\uc5d0\uc694. \uc7a0\uae50\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.';$('#k-out').innerHTML='';}
 ::HT:    else{steps('#st-run',2);$('#r-stopask').hidden=true;$('#r-log').hidden=true;$('#r-title').textContent='\uc124\uce58\ud558\uace0 \uc788\uc5b4\uc694';show('run');}
 ::HT:    if(act!=='check'){renderRun();}
 ::HT:    poll();
-::HT:  }).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});
+::HT:  }).catch(function(){S.run=prev;toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});
 ::HT:}
 ::HT:function poll(){
 ::HT:  var R=S.run;if(!R){return;}
 ::HT:  api('log?from='+R.off).then(function(r){
+::HT:    if(R.done){return;}
 ::HT:    if(r.text){R.text+=r.text;feed(R,r.text);}
 ::HT:    R.off=r.off;
 ::HT:    if(R.act==='check'){/* parsed at the end */}else{renderRun();}
 ::HT:    if(!r.running&&!r.text){R.done=true;R.rc=r.rc;finish();return;}
 ::HT:    S.timer=setTimeout(poll,700);
-::HT:  }).catch(function(){S.timer=setTimeout(poll,1500);});
+::HT:  }).catch(function(){if(!R.done){S.timer=setTimeout(poll,1500);}});
 ::HT:}
 ::HT:function renderRun(){
 ::HT:  var R=S.run,all=R.order.concat(R.extra),h='',i,c=tally(R),n=R.order.length||R.total||1;
@@ -4076,14 +4160,17 @@ goto DASH_BACK
 ::HT:  renderRun();
 ::HT:  var c=tally(R),all=R.order.concat(R.extra),v=LV[R.key],mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));
 ::HT:  steps('#st-done',4);
-::HT:  var bad=c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
+::HT:  var stopped=!!R.stopped&&R.rc!==0;
+::HT:  var bad=stopped||c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
 ::HT:  var ttl=bad?'\uc124\uce58\uac00 \ub05d\ub0ac\uc9c0\ub9cc \ubabb \ud55c \uac83\uc774 \uc788\uc5b4\uc694':'\uc124\uce58\uac00 \ub05d\ub0ac\uc5b4\uc694!';
+::HT:  if(stopped){ttl='\uc124\uce58\ub97c \uc911\uac04\uc5d0 \uba48\ucdc4\uc5b4\uc694';}
 ::HT:  if(R.err==='winget'){ttl='\uc124\uce58\ub97c \uc2dc\uc791\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694';}
 ::HT:  $('#d-seal').className='seal '+(bad?'bad':'ok');
 ::HT:  $('#d-seal').innerHTML=bad?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500v7"/><path d="M12 17.500h.01"/></svg>'
 ::HT:    :'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="draw" d="M5.500 12.500l4.200 4.200L18.500 7.800"/></svg>';
 ::HT:  $('#d-title').textContent=ttl;
 ::HT:  $('#d-sub').textContent=R.err==='winget'?'winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \uc2e4\ud589\ud560 \uc218 \uc5c6\uc5c8\uc5b4\uc694. \uc544\ub798 \uc548\ub0b4\ub97c \ub530\ub77c \ud574 \ubcf4\uc138\uc694.':'\uc0c8\ub85c '+c.done+'\uac1c\ub97c \uc124\uce58\ud588\uace0, '+(c.up?c.up+'\uac1c\ub294 \ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucdc4\uace0, ':'')+c.skip+'\uac1c\ub294 \uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub6f0\uc5c8\uc5b4\uc694. \uac78\ub9b0 \uc2dc\uac04\uc740 \uc57d '+mins+'\ubd84\uc774\uc5d0\uc694.';
+::HT:  if(stopped){$('#d-sub').textContent='\uc0c8\ub85c '+c.done+'\uac1c\ub97c \uc124\uce58\ud558\uace0 \uba48\ucdc4\uc5b4\uc694. \ub098\uba38\uc9c0\ub294 \uc124\uce58\ud558\uc9c0 \uc54a\uc558\uc5b4\uc694. \uac19\uc740 \uc124\uce58\ub97c \ub2e4\uc2dc \uc2dc\uc791\ud558\uba74 \uc774\uc5b4\uc11c \ud560 \uc218 \uc788\uc5b4\uc694.';}
 ::HT:  $('#d-counts').innerHTML='<div class="cnt ok"><small>\uc0c8\ub85c \uc124\uce58</small><b>'+c.done+'<i>\uac1c</i></b></div>'+(c.up?'<div class="cnt ok"><small>\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucda4</small><b>'+c.up+'<i>\uac1c</i></b></div>':'')+'<div class="cnt"><small>\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700</small><b>'+c.skip+'<i>\uac1c</i></b></div>'
 ::HT:    +(c.admin?'<div class="cnt wn"><small>\uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \ud544\uc694\ud574\uc11c \uac74\ub108\ub700</small><b>'+c.admin+'<i>\uac1c</i></b></div>':'')
 ::HT:    +'<div class="cnt '+(c.fail?'bad':'')+'"><small>\uc124\uce58\ud558\uc9c0 \ubabb\ud568</small><b>'+c.fail+'<i>\uac1c</i></b></div>';
@@ -4116,10 +4203,11 @@ goto DASH_BACK
 ::HT:  var lh='';
 ::HT:  for(i=0;i<all.length;i++){
 ::HT:    var s=R.st[all[i]];
-::HT:    lh+=toolRow(all[i],ST[s]?stTag(R,all[i]):'\ud655\uc778 \ubabb \ud568',ST[s]?ST[s][1]:(s||''));
+::HT:    lh+=toolRow(all[i],ST[s]?stTag(R,all[i]):(stopped?'\uc124\uce58 \uc548 \ud568':'\ud655\uc778 \ubabb \ud568'),ST[s]?ST[s][1]:(stopped?'wait':(s||'')));
 ::HT:  }
 ::HT:  $('#d-list').innerHTML=lh;
 ::HT:  show('done');
+::HT:  S.inst=null;pollInstalled(0);
 ::HT:}
 ::HT:function renderCheck(R){
 ::HT:  var g=[],cur=null,i,m,line,h='';
@@ -4189,7 +4277,7 @@ goto DASH_BACK
 ::HT:  else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
 ::HT:  else if(a==='stop'){
 ::HT:    if($('#r-stopask').hidden){$('#r-stopask').hidden=false;b.textContent='\ub124, \uadf8\ub9cc\ud560\uac8c\uc694';}
-::HT:    else{api('stop',{});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
+::HT:    else{if(S.run){S.run.stopped=true;}api('stop',{});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
 ::HT:  }
 ::HT:  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.':(go?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc5c8\uc5b4\uc694. \uadf8 \ucc3d\uc5d0\uc11c \uc774\uc5b4\uc11c \ud558\uc138\uc694.':'\uac80\uc740 \ucc3d \uba54\ub274\ub97c \uc5f4\uc5c8\uc5b4\uc694.'));});}
 ::HT:  else if(a==='dir'){openApi('dir');}
@@ -4210,6 +4298,13 @@ goto DASH_BACK
 ::HT:    if(!r.ready&&n<60){setTimeout(function(){pollInstalled(n+1);},1500);}
 ::HT:  }).catch(function(){});
 ::HT:}
+::HT:function lost(){
+::HT:  var f=$('#s-fatal');if(!f){return;}
+::HT:  if(S.run){S.run.done=true;clearTimeout(S.timer);}
+::HT:  f.querySelector('h1').textContent='\uc124\uce58 \ub3c4\uc6b0\ubbf8\uc640 \uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694';
+::HT:  f.querySelector('.sub').textContent='\uc774 \ucc3d\uc744 \ub2eb\uace0, \uc124\uce58 \ud30c\uc77c\uc744 \ub2e4\uc2dc \ub354\ube14\ud074\ub9ad\ud574 \uc8fc\uc138\uc694. \ud558\ub358 \uc124\uce58\ub294 \ub05d\ub098\uc9c0 \uc54a\uc558\uc744 \uc218 \uc788\uc5b4\uc694.';
+::HT:  show('fatal');
+::HT:}
 ::HT:function boot(){
 ::HT:  var g='';GLOSS.forEach(function(x){g+='<div><b>'+x[0]+'</b>'+x[1]+'</div>';});$('#gloss').innerHTML=g;
 ::HT:  renderKit();
@@ -4217,7 +4312,7 @@ goto DASH_BACK
 ::HT:    S.info=r;renderHome();show('home');
 ::HT:    api('net').then(function(n){S.net=n.net;renderStatus();});
 ::HT:    pollInstalled(0);
-::HT:    setInterval(function(){api('ping').catch(function(){});},3000);
+::HT:    var miss=0,beat=setInterval(function(){api('ping').then(function(){miss=0;}).catch(function(){if(++miss>=3){clearInterval(beat);lost();}});},3000);
 ::HT:  }).catch(function(){show('fatal');});
 ::HT:}
 ::HT:boot();

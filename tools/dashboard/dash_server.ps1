@@ -9,6 +9,7 @@ $script:child = $null
 $script:childLog = $null
 $script:runSeq = 0
 $script:exportProc = $null
+$script:exportRun = 0
 $script:exportFile = Join-Path $dir 'export.json'
 $script:lastPing = Get-Date
 $script:byeAt = $null
@@ -127,7 +128,10 @@ function Stop-Tree($p) {
 }
 
 function Get-Installed {
+  if ($script:exportProc -and $script:exportProc.HasExited -and $script:exportRun -ne $script:runSeq -and -not (Child-Running)) { $script:exportProc = $null }
   if (-not $script:exportProc) {
+    $script:exportRun = $script:runSeq
+    Remove-Item -LiteralPath $script:exportFile -Force -ErrorAction SilentlyContinue
     $wg = Find-Winget
     if (-not $wg) { return @{ ready = $true; ids = @(); fail = $true } }
     try {
@@ -210,8 +214,8 @@ function Handle-Api($ctx, [string]$path, $req) {
   if ($path -eq '/api/run') {
     $act = [string]$body.act
     $upg = [string]$body.upg
-    if ($act -notmatch '^(1|2|3|4|easy|check)$') { Send-Reply $ctx '{"err":"act"}' 'application/json' 400 ''; return }
-    if ($upg -notmatch '^(1|2)$') { $upg = '1' }
+    if ($act -notmatch '^(1|2|3|4|easy|check)\z') { Send-Reply $ctx '{"err":"act"}' 'application/json' 400 ''; return }
+    if ($upg -notmatch '^(1|2)\z') { $upg = '1' }
     if (Start-Run $act $upg) { Send-Reply $ctx '{"ok":true}' 'application/json' 200 '' } else { Send-Reply $ctx '{"err":"busy"}' 'application/json' 409 '' }
     return
   }
