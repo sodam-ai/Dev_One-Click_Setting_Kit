@@ -570,7 +570,7 @@ Desktop</strong>(AI 채팅 앱)은 자동 설치하지 않습니다. 검은 창 
 href="#8-1-설치-창대시보드-사용법">§8-1</a>).</li>
 <li>⚠️ <strong>Node.js를 건너뛰면 Node.js가 필요한 도구도 설치되지
 않습니다.</strong> Node.js가 이 PC에 원래 없었다면, 레벨 설치 끝의
-<strong>Claude Code CLI는 화면 안내 없이 설치되지 않고</strong>, 고급 ·
+<strong>Claude Code CLI는 설치되지 않고</strong>(화면에 이유가 나옵니다. v1.9.0 Release 파일은 안내 없이 넘어갑니다), 고급 ·
 올인원의 <strong>Railway CLI는 <code>[실패]</code></strong> 로 나옵니다.
 이 경우 <strong>관리자 권한으로 다시 실행</strong>하세요(이미 설치된
 도구는 건너뜁니다).</li>
@@ -843,7 +843,7 @@ Visual Studio Installer에서 업데이트합니다.</li>
 <li>Git 줄바꿈 설정(<code>core.autocrlf true</code>) 자동</li>
 <li>Git 이름·이메일은 <strong>자동 저장하지 않고 안내만</strong>
 (개인정보 보호)</li>
-<li>Python <code>pip</code> 최신화, Node의 광고 메시지
+<li>Python <code>pip</code> 최신화(Python을 새로 설치했거나 “최신 버전으로 올리기”를 골랐을 때), Node의 광고 메시지
 끄기(<code>npm config set fund false</code>)</li>
 <li><strong>Claude Code CLI 자동 설치 — 레벨 [1]~[4]만</strong>
 (성공/실패를 정직하게 표시). <strong>가장 쉬운 추천 설치에서는 설치하지
@@ -1430,10 +1430,7 @@ href="#7-실행-방법">§7</a>).</p>
 <td>레벨별 일괄 설치. 설치 전 목록 · 소요 시간을 보여 주고
 <strong>1=설치 시작 / 2=메인 메뉴로</strong> 를 묻습니다. 이어서 “이미
 설치된 도구 처리 방법”을 <strong>[1] 건너뜀 / [2] 업그레이드 / [3]
-제거</strong> 중에서 고릅니다(Enter = 1 건너뜀). ⚠️ 여기서 <strong>[3]
-제거</strong>를 고르면 먼저 설치를 시도하므로, <strong>설치되어 있지
-않은 도구는 새로 설치됩니다</strong>(알려진 문제). 지우려면 메인 메뉴
-<strong>[7]</strong> 을 쓰세요</td>
+제거</strong> 중에서 고릅니다(Enter = 1 건너뜀). <strong>[3] 제거</strong>는 설치되어 있는 도구만 지우고 새로 설치하지 않습니다. ⚠️ <strong>v1.9.0 Release 파일에서는 설치되어 있지 않은 도구가 새로 설치되므로</strong>, 그 파일을 쓰신다면 메인 메뉴 <strong>[7]</strong> 로 지우세요</td>
 </tr>
 <tr>
 <td><strong>[A]</strong></td>
@@ -1574,9 +1571,8 @@ href="#3-필요-프로그램설치되는-도구-목록">§3</a></td>
 <li>scoop은 공식 설치 파일, Flutter는 공식 저장소(git), npm 도구는
 npm으로 설치합니다.</li>
 </ul></li>
-<li><strong>설치 후 설정</strong>: Git 줄바꿈 · pip 최신화 · npm 광고
-끄기 · (레벨 [1]~[4]) Claude Code CLI · (중급 이상) Ollama 모델 안내 ·
-(고급 이상) Rust 업데이트와 Railway CLI.</li>
+<li><strong>설치 후 설정</strong>: Git 줄바꿈 · pip 최신화(새로 설치했거나 “최신 버전으로”일 때) · npm 광고 끄기 · (레벨 [1]~[4]) Claude Code CLI · (중급 이상) Ollama 모델 안내 ·
+(고급 이상) Rust 업데이트(“최신 버전으로 올리기”를 골랐거나 Rust가 아직 동작하지 않을 때)와 Railway CLI.</li>
 <li><strong>결과 기록</strong>: <code>.bat</code>과 같은 폴더에
 <code>install-report-날짜.txt</code>(요약)와
 <code>install-log-날짜.txt</code>(상세)를 남기고, 설치된 도구가
@@ -2864,8 +2860,7 @@ ping을 막는 곳에서는 인터넷이 되어도 이렇게 보일 수 있음</
 <tr>
 <td>새 터미널에서 <code>claude</code> 명령이 없음</td>
 <td>① 가장 쉬운 추천 설치는 Claude Code CLI를 설치하지 않음 ② 관리자
-권한이 없어 Node.js가 건너뛰어져 npm이 없음(이때는 화면 안내 없이
-건너뜀)</td>
+권한이 없어 Node.js가 건너뛰어져 npm이 없음(v1.9.0 Release 파일은 화면 안내 없이 건너뜀)</td>
 <td>① 레벨 [1]~[4] 설치 ② 관리자 권한으로 다시 열어 같은 레벨 설치</td>
 </tr>
 <tr>
@@ -2951,7 +2946,7 @@ href="#11-업데이트-내용-요약">§11</a>)</td>
 </tr>
 <tr>
 <td>레벨 설치에서 “[3] 제거”를 골랐는데 오히려 설치됨</td>
-<td>레벨 메뉴의 [3]은 먼저 설치를 시도하는 예전 동작(알려진 문제)</td>
+<td>v1.9.0 Release 파일의 레벨 메뉴 [3]은 먼저 설치를 시도함(이후 파일에서는 고침)</td>
 <td>지우려면 메인 메뉴 <strong>[7] 제거</strong>(설치 창의
 <strong>“제거”</strong> 칸)</td>
 </tr>

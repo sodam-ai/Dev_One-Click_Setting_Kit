@@ -136,7 +136,7 @@ The tools below are the kind that make Windows show a **Windows permission promp
 
 - **Without administrator rights**, these 10 are **skipped** so that no permission prompt appears. The screen shows `[관리자 권한이 필요해서 건너뜀 - 확인 창을 누르지 않기 위해]` (“Skipped because administrator rights are needed — so you do not have to click the permission prompt”), and the report shows `[관리자 권한 필요]` (“Administrator rights needed”). **If a tool is already installed, it is left untouched.**
 - **If you run with administrator rights**, everything, including these 10, is installed **without asking**. In the installer window, you can switch with the **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) button ([§8-1](#8-1-using-the-installer-window-dashboard)).
-- ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed, with no message on screen**, and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
+- ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed** (the screen now says why; the v1.9.0 Release file says nothing), and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
 - Git · GitHub CLI · Git LFS · Rust · PHP · uv *may* show a permission prompt according to their install information, but they are not on the list. We could not confirm on a new PC whether a prompt actually appears. If a prompt appears, press **[Yes]** ([예]).
 
 **Extra things you can choose ([5] Custom install)**
@@ -218,7 +218,7 @@ Choose and install a program that opens `.md` (Markdown) documents nicely, **one
 
 - Git line-ending setting (`core.autocrlf true`), automatically
 - Git name and email are **not saved automatically; only guidance is shown** (to protect your personal information)
-- Updates Python `pip` to the latest, turns off Node's ad messages (`npm config set fund false`)
+- Updates Python `pip` to the latest (when Python was newly installed or you chose “최신 버전으로 올리기” (“Update to the latest version”)), turns off Node's ad messages (`npm config set fund false`)
 - **Claude Code CLI is installed automatically — levels [1]–[4] only** (success/failure is shown honestly). **It is not installed in the Easiest recommended install.** If Node.js (npm) is missing, this step is skipped (see the ⚠️ above)
 - Ollama local AI models: **guidance only** (no automatic download — they are large)
 - Prints a **PATH check** to show whether the installed tools are recognized properly
@@ -473,7 +473,7 @@ The black-window menu appears **automatically when the installer window does not
 
 | Menu | Description |
 |------|------|
-| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”) from **[1] 건너뜀 / [2] 업그레이드 / [3] 제거** (“[1] Skip / [2] Upgrade / [3] Remove”) (Enter = 1 Skip). ⚠️ If you choose **[3] 제거** (“Remove”) here, it tries to install first, so **tools that are not installed get newly installed** (known issue). To delete tools, use **[7]** in the main menu |
+| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”) from **[1] 건너뜀 / [2] 업그레이드 / [3] 제거** (“[1] Skip / [2] Upgrade / [3] Remove”) (Enter = 1 Skip). **[3] 제거** (“Remove”) removes only the tools that are installed and installs nothing. ⚠️ **In the v1.9.0 Release file, tools that are not installed get newly installed**, so if you use that file, delete with main menu **[7]** |
 | **[A]** | Installs the 5 basics + scoop (6 tools). When done, it **opens the official download pages** for Cursor · Claude Desktop. It does not install Claude Code CLI |
 | **[5]** | Type numbers separated by commas (e.g. `1,3,8`). **Pressing just Enter = recommended basic pack (1–5)**. It **shows the names of the tools you picked first**, then installs |
 | **[V]** | Choose a **specific stable version** of Python/Java/Ruby. If you are not sure, just press Enter (recommended value) |
@@ -521,7 +521,7 @@ The kit takes care of the hard parts by itself. Here is what happens inside, in 
    - If it is already installed → **skip / upgrade**, as you chose.
    - If it fails → **1 automatic retry after 5 seconds** → if it still fails, it is marked **`[실패]`** (“failed”) and you are pointed to [8] Direct download.
    - scoop is installed with its official installer, Flutter from its official repository (git), and npm tools with npm.
-3. **After-install settings**: Git line endings · pip upgrade · turn off npm ads · (levels [1]–[4]) Claude Code CLI · (Intermediate and up) Ollama model guide · (Advanced and up) Rust update and Railway CLI.
+3. **After-install settings**: Git line endings · pip upgrade (new Python, or update chosen) · turn off npm ads · (levels [1]–[4]) Claude Code CLI · (Intermediate and up) Ollama model guide · (Advanced and up) Rust update (when you chose “최신 버전으로 올리기” (“Update to the latest version”), or Rust does not work yet) and Railway CLI.
 4. **Result record**: in the same folder as the `.bat`, it leaves `install-report-DATE.txt` (summary) and `install-log-DATE.txt` (details), and shows a **PATH check** of whether the installed tools are recognized.
 
 **④ How administrator rights are judged**
@@ -1083,7 +1083,7 @@ gh release view v<version>
 | Symptom | Cause (possible) | What to do |
 |------|-------------|------|
 | **“관리자 권한 필요 · 건너뜀”** (“Administrator rights needed · skipped”), and `[관리자 권한 필요]` (“administrator rights needed”) in the report | You ran it without administrator rights, so the 10 tools that would show a Windows permission prompt (UAC) were skipped (normal behavior) | In the installer window, **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”), or right-click the file → **“Run as administrator”** (“관리자 권한으로 실행”), then do **the same install** again → only the skipped ones are installed |
-| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (in this case it is skipped without any notice on screen) | ① Install a level [1]\~[4] ② Reopen with administrator rights and do the same level install |
+| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (the v1.9.0 Release file skips it without any notice on screen) | ① Install a level [1]\~[4] ② Reopen with administrator rights and do the same level install |
 | In Advanced · All-in-one, only Railway CLI shows `[실패]` (“failed”) | There is no Node.js (npm) (it was run without administrator rights), or an internet problem | Run it again with administrator rights, or check your internet and run it again |
 | scoop `[실패]` (“failed”) — **“설치 파일을 인터넷에서 받지 못했습니다.”** (“Could not download the install file from the internet.”) | The internet connection · a security program blocks access to `get.scoop.sh` | Check your internet · security program, then run it again |
 | scoop `[실패]` (“failed”) — **“scoop 설치 파일이 설치 없이 끝났습니다.”** (“The scoop install file ended without installing.”) | The official installer stopped on its own | The `[scoop]` lines in the `install-log` file contain the reason the installer left. Official guide: https://scoop.sh |
@@ -1095,7 +1095,7 @@ gh release view v<version>
 | After the install finishes, 2 lines of `연산자 빠짐` (“Missing operator”) appear and the elapsed time shows `0분 0초` (“0 min 0 sec”) | An error in the formula that calculates the elapsed time (v1.8.0 or older) | **You can ignore it.** It does not affect whether installs are judged a success or failure. **It is fixed from v1.8.1**, so if you see this, your file is old — get the latest file from [§4](#4-how-to-download) ([§11](#11-changelog-summary)) |
 | The top of the report says `실패: 0개` (“Failed: 0”), but the list below has a `[실패]` (“failed”) line | Failures of tools installed with npm (Railway CLI, etc.) are not counted in the top number — a known issue | **The `[실패]` lines in the list below are accurate.** Fix the cause, then run the kit again (tools that already succeeded are skipped) |
 | PHP finished installing, but `php -v` does not work in a new terminal | PHP 8.4 is installed as a compressed file (zip), so registering the command may be late or may not happen (not confirmed with a real install) | Open a new terminal again and check → if it does not work, see the status with **[9] 설치 확인** (“Check install”), and if it still does not work, install it with **[8] 직접 다운로드** (“Direct download”) |
-| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | [3] in the level menu is an old behavior that tries to install first (known issue) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
+| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In the v1.9.0 Release file, [3] in the level menu tries to install first (fixed in later files) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
 | You ran it again on the same day and the `install-log` contents disappeared | On the same day the file name is the same, so the file is written anew (normal behavior) | Copy any record you want to keep under a different name |
 
 **Black window · installing in general**

@@ -615,8 +615,7 @@ installer window, you can switch with the <strong>[관리자 권한으로 다시
 href="#8-1-using-the-installer-window-dashboard">§8-1</a>).</li>
 <li>⚠️ <strong>If Node.js is skipped, the tools that need Node.js are
 not installed either.</strong> If Node.js was not on this PC to begin
-with, the <strong>Claude Code CLI at the end of a level install is not
-installed, with no message on screen</strong>, and in Advanced ·
+with, the <strong>Claude Code CLI at the end of a level install is not installed</strong> (the screen now says why; the v1.9.0 Release file says nothing), and in Advanced ·
 All-in-one the <strong>Railway CLI shows as <code>[실패]</code></strong>
 (“Failed”). In this case, <strong>run it again with administrator
 rights</strong> (tools that are already installed are skipped).</li>
@@ -927,7 +926,7 @@ Easiest recommended install)</strong></p>
 automatically</li>
 <li>Git name and email are <strong>not saved automatically; only
 guidance is shown</strong> (to protect your personal information)</li>
-<li>Updates Python <code>pip</code> to the latest, turns off Node's ad
+<li>Updates Python <code>pip</code> to the latest (when Python was newly installed or you chose “최신 버전으로 올리기” (“Update to the latest version”)), turns off Node's ad
 messages (<code>npm config set fund false</code>)</li>
 <li><strong>Claude Code CLI is installed automatically — levels [1]–[4]
 only</strong> (success/failure is shown honestly). <strong>It is not
@@ -1651,10 +1650,7 @@ list · time needed and asks <strong>1=설치 시작 / 2=메인 메뉴로</stron
 (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된
 도구 처리 방법” (“How to handle tools already installed”) from
 <strong>[1] 건너뜀 / [2] 업그레이드 / [3] 제거</strong> (“[1] Skip / [2]
-Upgrade / [3] Remove”) (Enter = 1 Skip). ⚠️ If you choose <strong>[3]
-제거</strong> (“Remove”) here, it tries to install first, so
-<strong>tools that are not installed get newly installed</strong> (known
-issue). To delete tools, use <strong>[7]</strong> in the main menu</td>
+Upgrade / [3] Remove”) (Enter = 1 Skip). <strong>[3] 제거</strong> (“Remove”) removes only the tools that are installed and installs nothing. ⚠️ <strong>In the v1.9.0 Release file, tools that are not installed get newly installed</strong>, so if you use that file, delete with main menu <strong>[7]</strong></td>
 </tr>
 <tr>
 <td><strong>[A]</strong></td>
@@ -1815,10 +1811,8 @@ if it still fails, it is marked <strong><code>[실패]</code></strong>
 <li>scoop is installed with its official installer, Flutter from its
 official repository (git), and npm tools with npm.</li>
 </ul></li>
-<li><strong>After-install settings</strong>: Git line endings · pip
-upgrade · turn off npm ads · (levels [1]–[4]) Claude Code CLI ·
-(Intermediate and up) Ollama model guide · (Advanced and up) Rust update
-and Railway CLI.</li>
+<li><strong>After-install settings</strong>: Git line endings · pip upgrade (new Python, or update chosen) · turn off npm ads · (levels [1]–[4]) Claude Code CLI ·
+(Intermediate and up) Ollama model guide · (Advanced and up) Rust update (when you chose “최신 버전으로 올리기” (“Update to the latest version”), or Rust does not work yet) and Railway CLI.</li>
 <li><strong>Result record</strong>: in the same folder as the
 <code>.bat</code>, it leaves <code>install-report-DATE.txt</code>
 (summary) and <code>install-log-DATE.txt</code> (details), and shows a
@@ -3285,7 +3279,7 @@ are installed</td>
 <td>The <code>claude</code> command is not found in a new terminal</td>
 <td>① The Easiest recommended install does not install Claude Code CLI ②
 Without administrator rights, Node.js was skipped, so there is no npm
-(in this case it is skipped without any notice on screen)</td>
+(the v1.9.0 Release file skips it without any notice on screen)</td>
 <td>① Install a level [1]~[4] ② Reopen with administrator rights and do
 the same level install</td>
 </tr>
@@ -3395,8 +3389,7 @@ still does not work, install it with <strong>[8] 직접 다운로드</strong>
 <tr>
 <td>In a level install you chose “[3] 제거” (“Remove”), but it installed
 instead</td>
-<td>[3] in the level menu is an old behavior that tries to install first
-(known issue)</td>
+<td>In the v1.9.0 Release file, [3] in the level menu tries to install first (fixed in later files)</td>
 <td>To remove, use main menu <strong>[7] 제거</strong> (“Remove”) (the
 <strong>“제거”</strong> (“Remove”) tile in the installer window)</td>
 </tr>
