@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+> 설명서만 보강했습니다. 설치 프로그램(`dev-one-click-setting-kit.bat`)은 v1.9.3 그대로입니다.
+
+### Documentation
+
+- `README.md` · `README.en.md`를 처음 쓰는 사람 기준으로 보강했습니다(용어 풀이, 설치 도구 설명, 설치 후 첫 5분, 워크플로우 · 아키텍처 그림).
+- 실제 동작과 다른 설명을 바로잡았습니다(PostgreSQL 제거 확인 방식, 이미 고친 관리자 권한 문제 안내 등). 처음 쓰는 분을 위한 설명서(HTML)에도 PostgreSQL 예외를 적었습니다.
+- 라이선스 · 약관 설명을 원문에 맞게 고치고, `THIRD_PARTY_NOTICES.md`에 보관용 옛 설명서의 Pandoc 기본 양식 고지를 추가했습니다.
+- README에서 HTML 설명서로 가던 링크를 뺐습니다.
+
+---
+
 ## [v1.9.3] - 2026-12-28
 
 > 처음 쓰는 사람이 실수로 지우거나 중간에 막히지 않게 고치고, 설치 파일 폴더의 가짜 파일이 실행되던 보안 문제를 막았습니다. 설치되는 프로그램 종류는 그대로입니다.
