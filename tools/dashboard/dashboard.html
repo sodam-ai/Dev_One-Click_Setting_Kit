@@ -126,6 +126,29 @@ h3{letter-spacing:-.01em}
 .more{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;margin-top:10px}
 .more>b{font-size:15px;margin-right:4px}
 .more .small{flex-basis:100%;font-size:14px;color:var(--ink3)}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--sh1)}
+.fold>summary:hover{border-color:#B8C1DA}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s}
+.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold>summary b{display:block;font-size:17px}
+.fold>summary small{display:block;font-size:14px;color:var(--ink3)}
+.fold>.stack{padding-top:8px}
+#s-home .more{border-top:0;padding-top:0;margin-top:-4px}
+.danger{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;font-size:14px;color:var(--ink3)}
+.danger .btn,.danger .btn .ic{color:var(--bad)}
+.danger .btn{border-color:var(--badln)}
+.danger .btn:hover{background:#FFF7F6;border-color:var(--bad)}
+.how{list-style:none;margin:0;padding:0;counter-reset:how;display:flex;flex-direction:column;gap:10px}
+.how li{counter-increment:how;position:relative;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:18px 22px 18px 70px}
+.how li::before{content:counter(how);position:absolute;left:22px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.how b{display:block;font-size:17px}
+.how span{display:block;font-size:15px;color:var(--ink2)}
+.how .next{margin-top:12px}
+.how .say{margin-top:10px;padding:13px 16px;border-radius:var(--r1);background:var(--pri-t);color:var(--ink);font-weight:600;user-select:all}
+.rest{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;background:#FFF9E8;border:1px solid var(--warnln);border-radius:var(--r2);padding:18px 22px;color:#4B2F00}
+.rest span{flex:1 1 320px}
+.rest .btn{height:54px;padding:0 28px;font-size:17px;border-radius:16px}
 .steps{display:flex;align-items:center;gap:10px}
 .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink3)}
 .step i{box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
@@ -299,23 +322,32 @@ details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-he
     </div>
   </div>
   <div id="notes" class="stack"></div>
-  <div class="sech"><h2>수준에 맞게 고르기</h2><span class="m">오른쪽으로 갈수록 더 많이 설치돼요</span></div>
-  <div class="cards" id="cards"></div>
-  <div class="sech"><h2>더 하고 싶은 일이 있나요?</h2><span class="m">누르면 검은 창이 열리고, 그 일이 바로 시작돼요</span></div>
-  <div class="tiles">
-    <button class="tile" data-act="menu" data-go="8"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></i><span class="tx"><b>직접 다운로드</b><small>자동 설치가 안 될 때 공식 사이트에서 받아요</small></span></button>
-    <button class="tile" data-act="menu" data-go="5"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg></i><span class="tx"><b>선택 설치</b><small>목록에서 원하는 것만 골라서 설치해요</small></span></button>
-    <button class="tile" data-act="menu" data-go="6"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></i><span class="tx"><b>업데이트</b><small>설치된 도구를 모두 최신으로 올려요</small></span></button>
-    <button class="tile" data-act="menu" data-go="7"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></i><span class="tx"><b>제거</b><small>설치한 도구를 골라서, 또는 전부 지워요</small></span></button>
-    <button class="tile" data-act="menu" data-go="M"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></i><span class="tx"><b>모바일 앱 개발</b><small>폰 앱 만들기 환경 (Flutter, Android Studio)</small></span></button>
-    <button class="tile" data-act="menu" data-go="D"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></i><span class="tx"><b>분야별 개발 환경</b><small>웹 · 데스크톱 · 서버 · 마크다운 뷰어</small></span></button>
-    <button class="tile" data-act="menu" data-go="S"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span class="tx"><b>scoop 설치</b><small>프로그램 설치를 도와주는 도구</small></span></button>
-    <button class="tile" data-act="menu" data-go="V"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></i><span class="tx"><b>버전 선택 설치</b><small>Python · Java · Ruby 를 원하는 버전으로</small></span></button>
-  </div>
+  <details class="fold" id="fold">
+    <summary><span><b>다른 방법으로 설치하기</b><small>더 많이 설치하거나, 골라서 설치하거나, 직접 받고 싶을 때만 펼치세요</small></span></summary>
+    <div class="stack">
+      <div class="sech"><h2>더 많이 설치하기</h2><span class="m">오른쪽으로 갈수록 더 많이 설치돼요</span></div>
+      <div class="cards" id="cards"></div>
+      <div class="sech"><h2>골라서 하기</h2><span class="m">누르면 검은 창이 열려요. 그 창에서 번호를 고르면 돼요</span></div>
+      <div class="tiles">
+        <button class="tile" data-act="menu" data-go="8"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></i><span class="tx"><b>직접 다운로드</b><small>자동 설치가 안 될 때 공식 사이트에서 받아요</small></span></button>
+        <button class="tile" data-act="menu" data-go="5"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg></i><span class="tx"><b>선택 설치</b><small>목록에서 원하는 것만 골라서 설치해요</small></span></button>
+        <button class="tile" data-act="menu" data-go="M"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></i><span class="tx"><b>모바일 앱 개발</b><small>폰 앱 만들기 환경 (Flutter, Android Studio)</small></span></button>
+        <button class="tile" data-act="menu" data-go="D"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></i><span class="tx"><b>분야별 개발 환경</b><small>웹 · 데스크톱 · 서버 · 마크다운 뷰어</small></span></button>
+        <button class="tile" data-act="menu" data-go="S"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span class="tx"><b>scoop 설치</b><small>프로그램 설치를 도와주는 도구</small></span></button>
+        <button class="tile" data-act="menu" data-go="V"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></i><span class="tx"><b>버전 선택 설치</b><small>Python · Java · Ruby 를 원하는 버전으로</small></span></button>
+      </div>
+    </div>
+  </details>
+  <div class="sech"><h2>관리</h2><span class="m">설치한 뒤에 쓰는 버튼이에요</span></div>
   <div class="more">
     <button class="btn ghost" data-act="check"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg>잘 깔렸는지 확인</button>
+    <button class="btn ghost" data-act="menu" data-go="6"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>업데이트</button>
     <button class="btn ghost" data-act="dir"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>설치 기록 폴더 열기</button>
     <button class="btn ghost" data-act="menu"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg>검은 창 전체 메뉴 열기</button>
+  </div>
+  <div class="danger">
+    <button class="btn ghost" data-act="menu" data-go="7"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>제거</button>
+    <span>검은 창이 열려요. 지울 목록을 먼저 보여 주고, 직접 확인해야 지워져요.</span>
   </div>
 </section>
 
@@ -345,10 +377,17 @@ details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-he
 <section class="scr stack" id="s-done" hidden>
   <div class="steps" id="st-done"></div>
   <div class="hd"><div class="seal ok" id="d-seal"></div><div><h1 id="d-title"></h1><p class="sub" id="d-sub"></p></div></div>
+  <div id="d-rest"></div>
   <div class="counts" id="d-counts"></div>
-  <div id="d-admin"></div>
   <div id="d-fix" class="stack"></div>
-  <h2>이제 이렇게 해보세요</h2>
+  <div id="d-start" class="stack">
+    <h2>이제 이렇게 해보세요</h2>
+    <ol class="how">
+      <li><b>AI 앱을 받아서 열어요</b><span>둘 중 하나만 있으면 돼요.</span><div class="next"><button class="btn soft" data-act="url" data-u="https://claude.com/ko-kr/download">Claude 받기</button><button class="btn soft" data-act="url" data-u="https://cursor.com/ko/download">Cursor 받기</button></div></li>
+      <li><b>로그인해요</b><span>앱이 안내하는 대로 계정을 만들거나 로그인해요. 돈을 내라는 화면이 나오면 요금을 먼저 확인하세요.</span></li>
+      <li><b>이 문장을 붙여 넣어요</b><span class="say" id="say">간단한 메모 앱을 HTML 파일 하나로 만들어 줘. 저장하고 여는 방법도 아주 쉽게 알려 줘.</span><div class="next"><button class="btn soft" data-act="say">문장 복사</button></div></li>
+    </ol>
+  </div>
   <div class="next" id="d-next"></div>
   <div class="note info"><i class="ni"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></i><span class="nt">방금 설치한 프로그램은 새로 연 창에서 잘 보여요. 이미 열려 있던 터미널 창은 닫았다가 다시 열어 주세요.</span></div>
   <div class="list" id="d-list"></div>
@@ -363,11 +402,11 @@ details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-he
 <section class="scr stack" id="s-help" hidden>
   <div><h1>도움이 필요하세요?</h1><p class="sub">자주 막히는 곳을 모았어요. 눌러서 펼쳐 보세요.</p></div>
   <details class="faq"><summary>화면이 멈춘 것 같아요</summary><p>프로그램을 내려받는 동안에는 몇 분씩 조용할 수 있어요. 진행 막대가 보이면 계속 하고 있는 거예요. 한참 지나도 그대로면 [그만하기]를 누르고 다시 시도해 주세요.</p></details>
-  <details class="faq"><summary>“허용하시겠습니까?” 창이 떠요</summary><p>윈도우가 허락을 물어보는 창이에요. 설치 프로그램이 꼭 필요한 일을 하려는 것이니 [예]를 누르면 돼요. 이 도우미는 그 창을 대신 눌러 주지 못해요(Windows 보안 규칙). 허락 창이 꼭 떠야 하는 프로그램(Node.js, Java, Go 등)은 관리자 권한이 아니면 건너뛰고, 끝 화면에서 알려줘요.</p></details>
-  <details class="faq"><summary>설치하지 못한 게 있어요</summary><p>끝 화면에서 [다시 시도], [직접 받기], [도움 요청 글 복사] 중 하나를 눌러 보세요. 이미 설치된 것은 건너뛰니 다시 해도 안전해요.</p></details>
+  <details class="faq"><summary>“허용하시겠습니까?” 창이 떠요</summary><p>윈도우가 허락을 물어보는 창이에요. 설치 프로그램이 꼭 필요한 일을 하려는 것이니 [예]를 누르면 돼요. 이 도우미는 그 창을 대신 눌러 주지 못해요(Windows 보안 규칙). 허락 창이 꼭 떠야 하는 프로그램(Node.js, Java, Go 등)은 관리자 권한이 아니면 건너뛰고, 끝 화면의 [마저 설치하기]로 이어서 설치할 수 있어요.</p></details>
+  <details class="faq"><summary>설치하지 못한 게 있어요</summary><p>끝 화면의 [마저 설치하기]를 눌러 보세요. 이미 설치된 것은 건너뛰니 다시 해도 안전해요. 그래도 안 되면 [직접 받기]나 [도움 요청 글 복사]를 쓰세요.</p></details>
   <details class="faq"><summary>설치 중에 컴퓨터를 꺼도 되나요?</summary><p>끄지 마세요. 중간에 꺼졌다면 다시 열어서 같은 설치를 해도 돼요. 이미 설치된 것은 건너뛰어요.</p></details>
-  <details class="faq"><summary>나중에 지우고 싶어요</summary><p>처음 화면 아래쪽의 [제거]를 누르세요. 검은 창이 열리고 지우기가 바로 시작돼요.</p></details>
-  <details class="faq"><summary>설치한 뒤 뭘 해야 할지 모르겠어요</summary><p>1) 시작 메뉴에서 VS Code를 열어요. 2) Claude에 로그인해요(Claude Desktop 앱을 받아서 로그인). 3) 새 폴더를 열고, 만들고 싶은 것을 한국어로 그대로 적어 보세요. 예: “간단한 메모 앱 만들어줘”.</p></details>
+  <details class="faq"><summary>나중에 지우고 싶어요</summary><p>처음 화면 맨 아래의 [제거]를 누르세요. 검은 창이 열리면 번호를 고르세요. 지울 목록을 먼저 보여 주고, 확인 낱말 ‘삭제’를 입력해야 지워져요. 원래 쓰던 프로그램이 목록에 있으면 취소하세요.</p></details>
+  <details class="faq"><summary>설치한 뒤 뭘 해야 할지 모르겠어요</summary><p>1) Claude 또는 Cursor 앱을 받아서 열어요. 2) 로그인해요. 3) 만들고 싶은 것을 한국어로 그대로 적어 보세요. 예: “간단한 메모 앱을 HTML 파일 하나로 만들어 줘”.</p></details>
   <h2>어려운 말 풀이</h2>
   <div class="gloss" id="gloss"></div>
   <div class="foot"><button class="btn ghost" data-act="dir">설치 기록 폴더 열기</button><button class="btn ghost" data-act="copyhelp">도움 요청 글 복사하기</button><button class="btn pri" data-act="back">돌아가기</button></div>
@@ -420,8 +459,8 @@ var B2=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pn
 var B3=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','scoop'];
 var B4=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','Ruby','PHP','scoop'];
 var LV={
-'1':{name:'왕초보',who:'처음 시작하는 분',min:7,gb:1,disk:3,tools:B1,extra:'Claude Code CLI',blurb:'코드를 쓰는 편집기, 작업 저장 도구, 파이썬 등 꼭 필요한 6가지예요.',st:'1단계'},
-'2':{name:'중급',who:'어느 정도 써본 분',min:15,gb:2,disk:4,tools:B2,extra:'Claude Code CLI',blurb:'왕초보에 GitHub, 내 컴퓨터 AI 도구 등 6가지를 더해요.',st:'2단계'},
+'1':{name:'AI 코딩',who:'추천 + Claude Code',min:7,gb:1,disk:3,tools:B1,extra:'Claude Code CLI',blurb:'가장 쉬운 추천 6가지에 AI 코딩 도구 Claude Code를 더해요. Claude Code는 유료 요금제가 필요해요.',st:'1단계'},
+'2':{name:'중급',who:'어느 정도 써본 분',min:15,gb:2,disk:4,tools:B2,extra:'Claude Code CLI',blurb:'추천 6가지에 GitHub, 내 컴퓨터 AI 도구 등 6가지를 더해요.',st:'2단계'},
 '3':{name:'고급',who:'앱·서버 만드는 분',min:35,gb:6,disk:6,tools:B3,extra:'Claude Code CLI',blurb:'중급에 Java, Flutter, Go, Rust 등 5가지를 더해요.',st:'3단계'},
 '4':{name:'올인원',who:'전부 쓰고 싶은 분',min:45,gb:7,disk:7,tools:B4,extra:'Claude Code CLI',blurb:'고급에 Ruby, PHP 2가지를 더해 모두 설치해요.',st:'4단계'},
 'easy':{name:'가장 쉬운 추천',who:'처음이라면',min:6,gb:1,disk:3,tools:['Git','Python 3','Node.js LTS','VS Code','Windows Terminal','scoop'],blurb:''}
@@ -464,8 +503,11 @@ function renderKit(){
   $('#kit').innerHTML=h;
 }
 function renderStatus(){
-  var I=S.info,h='<span class="stt">이 컴퓨터는 준비됐어요</span>';
+  var I=S.info,h='';
   if(!I){return;}
+  var low=I.freeGB>=0&&I.freeGB<3;
+  h+='<span class="stt">'+((!I.winget||S.net===false||low)?'설치 전에 확인이 필요해요':(S.net===null?'컴퓨터를 확인하는 중이에요':'설치할 준비가 됐어요'))+'</span>';
+  if(!I.winget){h+='<span class="chip bad"><i class="dot bad"></i>winget 없음</span>';}
   h+='<span class="chip"><i class="dot ok"></i>'+(I.build>=22000?'Windows 11':'Windows 10')+'</span>';
   if(S.net===null){h+='<span class="chip"><i class="dot"></i>인터넷 확인 중</span>';}
   else if(S.net){h+='<span class="chip"><i class="dot ok"></i>인터넷 연결됨</span>';}
@@ -483,7 +525,7 @@ function renderNotes(){
   var I=S.info,h='';
   if(!I){return;}
   if(!I.winget){
-    h+=note('bad','alert','<b>winget(앱 설치 관리자)을 찾지 못했어요.</b> 설치가 안 될 수 있어요. 도움말을 보거나, 처음 화면 아래쪽의 [직접 다운로드]를 써 보세요.',
+    h+=note('bad','alert','<b>winget(앱 설치 관리자)을 찾지 못했어요.</b> 설치가 안 될 수 있어요. 도움말을 보거나, [다른 방법으로 설치하기] 안의 [직접 다운로드]를 써 보세요.',
       '<button class="btn ghost sm" data-act="help">도움말 보기</button>');
   }
   if(!I.admin){
@@ -539,12 +581,13 @@ function toolRow(name,tag,cls){
   var t=TOOLS[name]||{d:EXTRA_D[name]||''};
   return '<div class="item '+(cls||'')+'">'+tile(cls,name)+'<div class="tx"><div class="n">'+esc(name)+'</div><div class="d">'+esc(t.d)+'</div></div><span class="tg">'+tag+'</span></div>';
 }
-function openConfirm(k){
-  S.key=k;S.upg='1';
+function openConfirm(k,upg){
+  S.key=k;S.upg=(upg==='2')?'2':'1';
   steps('#st-confirm',1);
   fillConfirm();
-  $('#c-opts').innerHTML='<label class="opt sel" data-opt="1"><input type="radio" name="upg" checked><div><b>그대로 두기 <span class="rec">추천</span></b><span>지금 버전을 유지해요</span></div></label>'
-    +'<label class="opt" data-opt="2"><input type="radio" name="upg"><div><b>최신 버전으로 올리기</b><span>조금 더 오래 걸려요</span></div></label>';
+  var two=S.upg==='2';
+  $('#c-opts').innerHTML='<label class="opt'+(two?'':' sel')+'" data-opt="1"><input type="radio" name="upg"'+(two?'':' checked')+'><div><b>그대로 두기 <span class="rec">추천</span></b><span>지금 버전을 유지해요</span></div></label>'
+    +'<label class="opt'+(two?' sel':'')+'" data-opt="2"><input type="radio" name="upg"'+(two?' checked':'')+'><div><b>최신 버전으로 올리기</b><span>조금 더 오래 걸려요</span></div></label>';
   show('confirm');
 }
 function fact(i,s,b){return '<div class="fact"><span class="fi">'+ic(i)+'</span><div><small>'+s+'</small><b>'+b+'</b></div></div>';}
@@ -567,6 +610,7 @@ function fillConfirm(){
   if(I.freeGB>=0&&I.freeGB<v.disk){w+=note('warn','alert','저장 공간이 '+I.freeGB+'GB뿐이에요. 이 설치에는 약 '+v.disk+'GB 이상 있는 게 좋아요. 그래도 시작할 수 있지만 중간에 멈출 수 있어요.');}
   if(S.net===false){w+=note('warn','alert','인터넷이 연결되지 않은 것 같아요. 연결을 확인한 뒤 시작하는 게 좋아요.');}
   if(!I.winget){w+=note('bad','alert','winget(앱 설치 관리자)을 찾지 못했어요. 시작해도 설치가 안 될 수 있어요.');}
+  if(v.extra){w+=note('info','info','<b>Claude Code</b>는 <b>유료 Claude 요금제</b>(또는 API 결제)가 있어야 쓸 수 있어요.'+(k==='1'?' 무료 계정이라면 [뒤로]를 누르고 <b>가장 쉬운 추천 설치</b>를 고르세요.':''));}
   $('#c-warn').innerHTML=w;
   $('#c-facts').innerHTML=fact('clock','걸리는 시간','약 '+v.min+'분')
     +fact('drive','저장 공간','약 '+v.gb+'GB'+(I.freeGB>=0?' · '+I.freeGB+'GB 남음':''))
@@ -606,7 +650,7 @@ function feed(R,text){
 function tally(R){
   var c={done:0,up:0,skip:0,admin:0,fail:0,run:0},i,s;
   for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s==='latest'){s='skip';}if(s&&c.hasOwnProperty(s)){c[s]++;}}
-  for(i=0;i<R.extra.length;i++){if(R.st[R.extra[i]]==='fail'){c.fail++;}}
+  for(i=0;i<R.extra.length;i++){s=R.st[R.extra[i]];if(s==='fail'){c.fail++;}else if(s==='admin'){c.admin++;}}
   return c;
 }
 function startRun(act){
@@ -655,8 +699,10 @@ function finish(){
   var c=tally(R),all=R.order.concat(R.extra),v=LV[R.key],mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));
   steps('#st-done',4);
   var stopped=!!R.stopped&&R.rc!==0;
-  var bad=stopped||c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
+  var left=c.fail+c.admin;
+  var bad=stopped||left>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
   var ttl=bad?'설치가 끝났지만 못 한 것이 있어요':'설치가 끝났어요!';
+  if(left>0){ttl=left+'개가 남았어요';}
   if(stopped){ttl='설치를 중간에 멈췄어요';}
   if(R.err==='winget'){ttl='설치를 시작하지 못했어요';}
   $('#d-seal').className='seal '+(bad?'bad':'ok');
@@ -668,9 +714,15 @@ function finish(){
   $('#d-counts').innerHTML='<div class="cnt ok"><small>새로 설치</small><b>'+c.done+'<i>개</i></b></div>'+(c.up?'<div class="cnt ok"><small>최신 버전으로 맞춤</small><b>'+c.up+'<i>개</i></b></div>':'')+'<div class="cnt"><small>이미 있어서 건너뜀</small><b>'+c.skip+'<i>개</i></b></div>'
     +(c.admin?'<div class="cnt wn"><small>관리자 권한이 필요해서 건너뜀</small><b>'+c.admin+'<i>개</i></b></div>':'')
     +'<div class="cnt '+(c.fail?'bad':'')+'"><small>설치하지 못함</small><b>'+c.fail+'<i>개</i></b></div>';
-  var adm='';
-  if(c.admin){adm=note('warn','shield','관리자 권한이 필요한 프로그램 '+c.admin+'개는 허락 창을 누르지 않도록 건너뛰었어요. 관리자 권한으로 다시 열어 같은 설치를 하면 이 프로그램들만 설치돼요.',ELEV);}
-  $('#d-admin').innerHTML=adm;
+  var upAll=!c.admin&&all.filter(function(n){return R.st[n]==='fail';}).every(function(n){return isUpFail(R,n);});
+  var rest='';
+  if(R.err!=='winget'&&(left>0||stopped)){
+    var why=(c.admin&&!(S.info&&S.info.admin))?'<b>'+c.admin+'개</b>는 관리자 권한이 있어야 설치돼요. 버튼을 누르면 윈도우가 허락을 한 번 묻고, 새로 열린 창에서 [설치 시작]을 누르면 이어서 설치돼요.'
+      :'같은 설치를 한 번 더 해요. 이미 된 것은 건너뛰어요.';
+    rest='<div class="rest"><span>'+why+'</span><button class="btn pri" data-act="rest">'+(upAll&&left>0?'다시 시도':(stopped?'이어서 설치하기':'마저 설치하기'))+'</button></div>';
+  }
+  $('#d-rest').innerHTML=rest;
+  $('#d-start').hidden=stopped||R.err==='winget';
   var fx='',i;
   if(R.err==='winget'){
     fx='<div class="fix"><h3>'+ic('alert')+'winget(앱 설치 관리자)을 쓸 수 없어요</h3>'
@@ -682,17 +734,15 @@ function finish(){
   if(fails.length){
     var upOnly=fails.every(function(n){return isUpFail(R,n);});
     fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(upOnly?'을(를) 새 버전으로 올리지 못했어요':(fails.length===1?'을(를) 설치하지 못했어요':'를 설치하지 못했어요'))+'</h3>'
-      +'<div class="sub" style="font-size:15px">'+(upOnly?'쓰던 버전은 그대로 남아 있어요. 그 프로그램이 켜져 있으면 닫고 다시 해 보세요.':'인터넷이 끊겼거나, 컴퓨터가 설치를 막았을 수 있어요. 아래 세 가지 중 하나를 눌러 보세요.')+'</div><div class="acts">'
-      +'<button class="btn ghost" data-act="retry"><b>다시 시도</b><small>같은 방법으로 한 번 더 설치해요</small></button>';
+      +'<div class="sub" style="font-size:15px">'+(upOnly?'쓰던 버전은 그대로 남아 있어요. 그 프로그램이 켜져 있으면 닫고 다시 해 보세요.':'인터넷이 끊겼거나, 컴퓨터가 설치를 막았을 수 있어요. 위의 [마저 설치하기]를 먼저 눌러 보고, 안 되면 아래를 써 보세요.')+'</div><div class="acts">'
+      ;
     for(i=0;i<fails.length;i++){var u=(TOOLS[fails[i]]||{}).url;if(u){fx+='<button class="btn ghost" data-act="url" data-u="'+u+'"><b>'+esc(fails[i])+' 직접 받기</b><small>공식 사이트에서 직접 내려받아요</small></button>';}}
     fx+='<button class="btn ghost" data-act="copyhelp"><b>도움 요청 글 복사</b><small>문제 내용을 복사해 친구나 AI에게 붙여넣어요</small></button></div></div>';
   }
   $('#d-fix').innerHTML=fx;
   var vsOk=/^(done|up|latest|skip)$/.test(R.st['VS Code']||'');
-  var nx=(vsOk?'<button class="btn pri" data-act="code">VS Code 열어 보기</button><button class="btn ghost" data-act="check">잘 깔렸는지 확인</button>'
-    :'<button class="btn pri" data-act="check">잘 깔렸는지 확인</button>')
+  var nx=(vsOk?'<button class="btn ghost" data-act="code">VS Code 열어 보기</button>':'')+'<button class="btn ghost" data-act="check">잘 깔렸는지 확인</button>'
     +'<button class="btn ghost" data-act="help">처음 쓰는 방법 보기</button><button class="btn ghost" data-act="report">설치 기록 파일 열기</button>';
-  if(R.act==='easy'){nx+='<button class="btn ghost" data-act="url" data-u="https://cursor.com/ko/download">Cursor 받기</button><button class="btn ghost" data-act="url" data-u="https://claude.com/ko-kr/download">Claude Desktop 받기</button>';}
   $('#d-next').innerHTML=nx;
   var lh='';
   for(i=0;i<all.length;i++){
@@ -742,10 +792,10 @@ function copyText(txt){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('복사했어요. 친구나 AI 채팅창에 붙여넣으세요.');},fb);}else{fb();}
 }
 function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code를 찾지 못했어요. 시작 메뉴에서 열어 주세요.':(kind==='report'?'아직 설치 기록 파일이 없어요.':'열지 못했어요.'));}});}
-function elevate(){
-  api('elevate',{}).then(function(r){
+function elevate(plan){
+  api('elevate',plan?{act:plan,upg:S.upg}:{}).then(function(r){
     if(r.err){toast('관리자 권한 요청이 취소됐어요. 그대로 진행할 수도 있어요.');}
-    else{document.body.innerHTML='<main><h1>관리자 권한으로 다시 여는 중이에요</h1><p class="sub">허락 창이 뜨면 [예]를 눌러 주세요. 새 창이 열리면 이 창은 닫혀요.</p></main>';}
+    else{document.body.innerHTML='<main><h1>관리자 권한으로 다시 여는 중이에요</h1><p class="sub">허락 창이 뜨면 [예]를 눌러 주세요. 새 창이 열리면 이 창은 닫혀요.'+(plan?' 새 창에서 [설치 시작]을 눌러 주세요.':'')+'</p></main>';}
   });
 }
 
@@ -766,7 +816,12 @@ document.addEventListener('click',function(e){
   else if(a==='home'){show('home');renderHome();}
   else if(a==='pick'){openConfirm(k);}
   else if(a==='start'){startRun(S.key);}
-  else if(a==='retry'){S.upg=(S.run&&S.run.upg)||'1';startRun(S.run?S.run.key:S.key);}
+  else if(a==='rest'){
+    var R=S.run;if(!R){return;}
+    S.upg=R.upg||'1';S.key=R.key;
+    if(tally(R).admin&&S.info&&!S.info.admin){elevate(R.key);}else{startRun(R.key);}
+  }
+  else if(a==='say'){copyText($('#say').textContent);}
   else if(a==='check'){startRun('check');}
   else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
   else if(a==='stop'){
@@ -779,7 +834,7 @@ document.addEventListener('click',function(e){
   else if(a==='code'){openApi('code');}
   else if(a==='url'){openApi('url',b.getAttribute('data-u'));}
   else if(a==='copyhelp'){copyText(helpText());}
-  else if(a==='elevate'){elevate();}
+  else if(a==='elevate'){elevate(S.screen==='confirm'?S.key:'');}
   else if(a==='shortcut'){b.disabled=true;api('shortcut',{}).then(function(r){if(r.ok){S.info.shortcut=true;renderNotes();toast('바탕화면에 아이콘을 만들었어요. 이름은 개발 환경 설치 도우미예요.');}else{b.disabled=false;toast('아이콘을 만들지 못했어요. 바탕화면 폴더를 확인해 주세요.');}}).catch(function(){b.disabled=false;toast('아이콘을 만들지 못했어요.');});}
 });
 window.addEventListener('beforeunload',function(e){if(S.run&&!S.run.done){e.preventDefault();e.returnValue='';}});
@@ -789,6 +844,7 @@ function pollInstalled(n){
   api('installed').then(function(r){
     var was=S.inst&&S.inst.ready;S.inst=r;
     if(S.screen==='home'&&(r.ready!==was)){renderStatus();renderCards();}
+    if(S.screen==='confirm'&&(r.ready!==was)){fillConfirm();}
     if(!r.ready&&n<60){setTimeout(function(){pollInstalled(n+1);},1500);}
   }).catch(function(){});
 }
@@ -804,6 +860,7 @@ function boot(){
   renderKit();
   api('info').then(function(r){
     S.info=r;renderHome();show('home');
+    if(r.resume&&LV[r.resume]&&!r.running){openConfirm(r.resume,r.resumeUpg);toast('관리자 권한으로 다시 열었어요. [설치 시작]을 누르면 남은 것만 설치돼요.');}
     api('net').then(function(n){S.net=n.net;renderStatus();});
     pollInstalled(0);
     var miss=0,beat=setInterval(function(){api('ping').then(function(){miss=0;}).catch(function(){if(++miss>=3){clearInterval(beat);lost();}});},3000);

@@ -198,7 +198,11 @@ function Handle-Api($ctx, [string]$path, $req) {
   if ($path -eq '/api/info') {
     $free = -1
     try { $free = [int][math]::Floor((New-Object System.IO.DriveInfo($env:SystemDrive.Substring(0, 1))).AvailableFreeSpace / 1GB) } catch {}
-    $o = @{ admin = (Test-Admin); build = [Environment]::OSVersion.Version.Build; freeGB = $free; winget = [bool](Find-Winget); batDir = $batDir; running = (Child-Running); shortcut = (Test-ShortcutExists) }
+    $rs = [string]$env:KIT_RESUME
+    if ($rs -notmatch '^(1|2|3|4|easy)\z') { $rs = '' }
+    $ru = [string]$env:KIT_RESUME_UPG
+    if ($ru -notmatch '^(1|2)\z') { $ru = '1' }
+    $o = @{ admin = (Test-Admin); build = [Environment]::OSVersion.Version.Build; freeGB = $free; winget = [bool](Find-Winget); batDir = $batDir; running = (Child-Running); shortcut = (Test-ShortcutExists); resume = $rs; resumeUpg = $ru }
     Send-Reply $ctx (To-Json $o) 'application/json' 200 ''; return
   }
   if ($path -eq '/api/net') { Send-Reply $ctx (To-Json @{ net = (Test-Net) }) 'application/json' 200 ''; return }
@@ -254,8 +258,16 @@ function Handle-Api($ctx, [string]$path, $req) {
     Send-Reply $ctx '{"err":"kind"}' 'application/json' 400 ''; return
   }
   if ($path -eq '/api/elevate') {
+    # keep the chosen plan across the UAC prompt (environment variables do not cross it)
+    $act = [string]$body.act
+    $upg = [string]$body.upg
+    $more = ''
+    if ($act -match '^(1|2|3|4|easy)\z') {
+      if ($upg -notmatch '^(1|2)\z') { $upg = '1' }
+      $more = ' --resume ' + $act + ' ' + $upg
+    }
     try {
-      Start-Process -FilePath $env:ComSpec -ArgumentList ('/c ""' + $bat + '""') -Verb RunAs
+      Start-Process -FilePath $env:ComSpec -ArgumentList ('/c ""' + $bat + '"' + $more + '"') -Verb RunAs
       $script:quit = $true
       Send-Reply $ctx '{"ok":true}' 'application/json' 200 ''
     } catch { Send-Reply $ctx '{"err":"cancel"}' 'application/json' 200 '' }
