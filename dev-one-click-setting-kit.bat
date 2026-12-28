@@ -1,7 +1,12 @@
 @echo off
-chcp 949 >nul
 setlocal disabledelayedexpansion
-set "KIT_HERE=%~dp0"
+set "KIT_SELF=%~f0"
+set "KIT_HOME=%~dp0"
+cd /d "%SystemRoot%\System32"
+chcp 949 >nul
+:: À§ cd ÁÙ: ÀÌ ÆÄÀÏ°ú °°Àº Æú´õÀÇ winget.bat °°Àº °¡Â¥ ÆÄÀÏÀÌ ´ë½Å ½ÇÇàµÇÁö ¾Ê°Ô, °ü¸®ÀÚ¸¸ ¹Ù²Ü ¼ö ÀÖ´Â Æú´õ¿¡¼­ ÀÏÇÔ [Áö¿ìÁö ¸» °Í]
+setlocal disabledelayedexpansion
+set "KIT_HERE=%KIT_HOME%"
 if "%KIT_HERE:!=%"=="%KIT_HERE%" goto FOLDER_OK
 echo.
 echo  [¾È³»] ÀÌ ÆÄÀÏÀÌ ÀÖ´Â Æú´õ ÀÌ¸§¿¡ ´À³¦Ç¥[!]°¡ ÀÖ¾î ½ÇÇàÇÒ ¼ö ¾ø½À´Ï´Ù.
@@ -14,7 +19,7 @@ endlocal
 setlocal enabledelayedexpansion
 
 :: ============================================================
-:: ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® -- DEV-KIT.bat v1.9.2
+:: ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® -- DEV-KIT.bat v1.9.3
 :: AI ¹ÙÀÌºêÄÚµù ÀÔ¹®ÀÚ¸¦ À§ÇÑ ¿øÅ¬¸¯ °³¹ß È¯°æ ¼¼ÆÃ µµ±¸
 :: ============================================================
 
@@ -79,16 +84,21 @@ setlocal enabledelayedexpansion
 for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd" 2^>nul') do set REPORT_DATE=%%d
 if not defined REPORT_DATE set REPORT_DATE=%DATE:~0,4%%DATE:~5,2%%DATE:~8,2%
 
-set "REPORT_FILE=%~dp0install-report-%REPORT_DATE%.txt"
-set "LOG_FILE=%~dp0install-log-%REPORT_DATE%.txt"
+set "REPORT_FILE=%KIT_HOME%install-report-%REPORT_DATE%.txt"
+set "LOG_FILE=%KIT_HOME%install-log-%REPORT_DATE%.txt"
 set START_TIME=%TIME%
 set UPGRADE_MODE=skip
-set "KIT_SELF=%~f0"
 set "KIT_GUI="
 set "GUI_RC="
 :: ÀÎÀÚ ¾øÀÌ ¿­¸é ´ë½Ãº¸µå È­¸éÀ» ¸ÕÀú ½ÃµµÇÕ´Ï´Ù. ¾È µÇ¸é ¾Æ·¡ ¿¹Àü °ËÀº Ã¢ ¸Þ´º·Î ±×´ë·Î ÀÌ¾îÁý´Ï´Ù.
 :: [--classic ¶Ç´Â --menu ¸¦ ºÙ¿© ¿­¸é Ã³À½ºÎÅÍ ¿¹Àü ¹æ½ÄÀÔ´Ï´Ù]
+set "KIT_RESUME="
+set "KIT_RESUME_UPG="
 if "%~1"=="" goto DASH_TRY
+:: ¼³Ä¡ Ã¢ÀÇ [¸¶Àú ¼³Ä¡] °¡ °ü¸®ÀÚ ±ÇÇÑÀ¸·Î ´Ù½Ã ¿­ ¶§: ¾î¶² ¼³Ä¡¿´´ÂÁö ÀÌ¾î¹Þ½À´Ï´Ù
+if /i "%~1"=="--resume" set "KIT_RESUME=%~2"
+if /i "%~1"=="--resume" set "KIT_RESUME_UPG=%~3"
+if /i "%~1"=="--resume" goto DASH_TRY
 :DASH_BACK
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 
@@ -96,9 +106,12 @@ set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 reg add HKCU\Console /v VirtualTerminalLevel /t REG_DWORD /d 1 /f >nul 2>&1
 
 :: ·Î±× ÆÄÀÏ ÃÊ±âÈ­
-> "%LOG_FILE%" echo === ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® ¼³Ä¡ »ó¼¼ ·Î±× ===
+>> "%LOG_FILE%" echo === ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® ¼³Ä¡ »ó¼¼ ·Î±× ===
 >> "%LOG_FILE%" echo ½ÃÀÛ: %DATE% %TIME%
 >> "%LOG_FILE%" echo.
+
+:: [5] ¼±ÅÃ ¼³Ä¡ ¡¤ [6] ¾÷µ¥ÀÌÆ® ¡¤ [D] ·Î ¹Ù·Î µé¾î°¡µµ °ü¸®ÀÚ ±ÇÇÑÀ» ¾Ë°í ½ÃÀÛÇÕ´Ï´Ù
+call :IS_ELEVATED
 
 :: ´ë½Ãº¸µå°¡ ºÎ¸£´Â ÀÚµ¿ ½ÇÇà [--gui-run] °ú °í±Þ ¸Þ´º [--menu] ´Â Ã¹ ¾È³» È­¸é ¾øÀÌ ¹Ù·Î ÀÌ¾îÁý´Ï´Ù
 if /i "%~1"=="--gui-run" goto GUI_RUN
@@ -140,7 +153,7 @@ echo  ===========================================================
 echo    [96m¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® ^| AI °³¹ß È¯°æ ¿øÅ¬¸¯ ¼¼ÆÃ[0m
 echo  ===========================================================
 echo.
-echo    [1] ¿ÕÃÊº¸ ¼³Ä¡    Ã³À½ ½ÃÀÛÇÏ´Â ºÐ  (6°³,  ~7ºÐ)
+echo    [1] ¿ÕÃÊº¸ ¼³Ä¡    [A] ¿Í °°Àº 6°³ + Claude Code [À¯·á °èÁ¤ ÇÊ¿ä]
 echo    [2] Áß±Þ ¼³Ä¡      ¾î´À Á¤µµ ½áº» ºÐ (12°³, ~15ºÐ)
 echo    [3] °í±Þ ¼³Ä¡      ¾Û/¼­¹ö °³¹ßÇÏ´Â ºÐ(17°³, ~35ºÐ)
 echo    [4] ¿ÃÀÎ¿ø ¼³Ä¡    ¸ðµç µµ±¸ ¼³Ä¡    (19°³, ~45ºÐ)
@@ -177,6 +190,21 @@ if "!MENU_CHOICE!"=="8" goto DO_MANUAL
 if "!MENU_CHOICE!"=="9" goto DO_CHECK
 if "!MENU_CHOICE!"=="0" goto DO_EXIT
 goto MAIN_MENU
+
+:: ============================================================
+:: ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸¸¦ ¾î¶»°Ô ÇÒÁö ¹¯±â. ¼³Ä¡ Èå¸§¿¡¼­´Â Àý´ë Áö¿ìÁö ¾Ê½À´Ï´Ù [Áö¿ì±â´Â ¸ÞÀÎ ¸Þ´º 7]
+:: ============================================================
+:ASK_EXISTING
+echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
+echo    [1] °Ç³Ê¶Ü     - Áö±Ý ¹öÀüÀ» ±×´ë·Î µÓ´Ï´Ù
+echo    [2] ¾÷±×·¹ÀÌµå - ÃÖ½Å ¹öÀüÀ¸·Î ¿Ã¸³´Ï´Ù
+echo    * Áö¿ì±â´Â ¿©±â¼­ ÇÏÁö ¾Ê¾Æ¿ä. ¸ÞÀÎ ¸Þ´º [7] Á¦°Å¿¡¼­ ÇÒ ¼ö ÀÖ¾î¿ä.
+set UPGRADE_CHOICE=
+if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
+set UPGRADE_MODE=skip
+if "!UPGRADE_CHOICE!"=="2" set UPGRADE_MODE=upgrade
+if "!UPGRADE_CHOICE!"=="3" echo  [¾È³»] ¿©±â¼­´Â Áö¿ìÁö ¾Ê¾Æ¿ä. Áö±Ý ¹öÀüÀ» ±×´ë·Î µÎ°í ÁøÇàÇÕ´Ï´Ù.
+goto :eof
 
 :: ============================================================
 :: »çÀü Ã¼Å© (°øÅë)
@@ -338,16 +366,7 @@ if defined KIT_GUI (set CONFIRM_INST=1) else set /p CONFIRM_INST="  1=¼³Ä¡ ½ÃÀÛ 
 if "!CONFIRM_INST!"=="1" set CONFIRM_INST=y
 if /i "!CONFIRM_INST!" NEQ "y" goto MAIN_MENU
 echo.
-echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
-echo    [1] °Ç³Ê¶Ü    (ÇöÀç ¹öÀü À¯Áö)
-echo    [2] ¾÷±×·¹ÀÌµå (ÃÖ½Å ¹öÀüÀ¸·Î)
-echo    [3] Á¦°Å       (»èÁ¦¸¸)
-set UPGRADE_CHOICE=
-if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
-if "!UPGRADE_CHOICE!"=="" set UPGRADE_CHOICE=1
-if "!UPGRADE_CHOICE!"=="2" (set UPGRADE_MODE=upgrade) else (
-if "!UPGRADE_CHOICE!"=="3" (set UPGRADE_MODE=remove)  else (
-set UPGRADE_MODE=skip))
+call :ASK_EXISTING
 set PRE_CHECK_RETURN=INSTALL_LEVEL_1
 goto PRE_CHECK
 
@@ -371,16 +390,7 @@ if defined KIT_GUI (set CONFIRM_INST=1) else set /p CONFIRM_INST="  1=¼³Ä¡ ½ÃÀÛ 
 if "!CONFIRM_INST!"=="1" set CONFIRM_INST=y
 if /i "!CONFIRM_INST!" NEQ "y" goto MAIN_MENU
 echo.
-echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
-echo    [1] °Ç³Ê¶Ü    (ÇöÀç ¹öÀü À¯Áö)
-echo    [2] ¾÷±×·¹ÀÌµå (ÃÖ½Å ¹öÀüÀ¸·Î)
-echo    [3] Á¦°Å       (»èÁ¦¸¸)
-set UPGRADE_CHOICE=
-if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
-if "!UPGRADE_CHOICE!"=="" set UPGRADE_CHOICE=1
-if "!UPGRADE_CHOICE!"=="2" (set UPGRADE_MODE=upgrade) else (
-if "!UPGRADE_CHOICE!"=="3" (set UPGRADE_MODE=remove)  else (
-set UPGRADE_MODE=skip))
+call :ASK_EXISTING
 set PRE_CHECK_RETURN=INSTALL_LEVEL_2
 goto PRE_CHECK
 
@@ -404,16 +414,7 @@ if defined KIT_GUI (set CONFIRM_INST=1) else set /p CONFIRM_INST="  1=¼³Ä¡ ½ÃÀÛ 
 if "!CONFIRM_INST!"=="1" set CONFIRM_INST=y
 if /i "!CONFIRM_INST!" NEQ "y" goto MAIN_MENU
 echo.
-echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
-echo    [1] °Ç³Ê¶Ü    (ÇöÀç ¹öÀü À¯Áö)
-echo    [2] ¾÷±×·¹ÀÌµå (ÃÖ½Å ¹öÀüÀ¸·Î)
-echo    [3] Á¦°Å       (»èÁ¦¸¸)
-set UPGRADE_CHOICE=
-if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
-if "!UPGRADE_CHOICE!"=="" set UPGRADE_CHOICE=1
-if "!UPGRADE_CHOICE!"=="2" (set UPGRADE_MODE=upgrade) else (
-if "!UPGRADE_CHOICE!"=="3" (set UPGRADE_MODE=remove)  else (
-set UPGRADE_MODE=skip))
+call :ASK_EXISTING
 set PRE_CHECK_RETURN=INSTALL_LEVEL_3
 goto PRE_CHECK
 
@@ -437,16 +438,7 @@ if defined KIT_GUI (set CONFIRM_INST=1) else set /p CONFIRM_INST="  1=¼³Ä¡ ½ÃÀÛ 
 if "!CONFIRM_INST!"=="1" set CONFIRM_INST=y
 if /i "!CONFIRM_INST!" NEQ "y" goto MAIN_MENU
 echo.
-echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
-echo    [1] °Ç³Ê¶Ü    (ÇöÀç ¹öÀü À¯Áö)
-echo    [2] ¾÷±×·¹ÀÌµå (ÃÖ½Å ¹öÀüÀ¸·Î)
-echo    [3] Á¦°Å       (»èÁ¦¸¸)
-set UPGRADE_CHOICE=
-if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
-if "!UPGRADE_CHOICE!"=="" set UPGRADE_CHOICE=1
-if "!UPGRADE_CHOICE!"=="2" (set UPGRADE_MODE=upgrade) else (
-if "!UPGRADE_CHOICE!"=="3" (set UPGRADE_MODE=remove)  else (
-set UPGRADE_MODE=skip))
+call :ASK_EXISTING
 set PRE_CHECK_RETURN=INSTALL_LEVEL_4
 goto PRE_CHECK
 
@@ -605,10 +597,10 @@ if errorlevel 1 call :REFRESH_PATH
 call npm list -g %~2 >nul 2>&1
 if not "!errorlevel!"=="0" goto NPM_ABSENT
 if "!UPGRADE_MODE!"=="upgrade" goto NPM_UPGRADE
-if "!UPGRADE_MODE!"=="remove" goto NPM_REMOVE
 echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
 >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
 >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm]
+set /a SKIP_COUNT+=1
 goto :eof
 
 :NPM_UPGRADE
@@ -617,36 +609,22 @@ if not "!errorlevel!"=="0" (
     echo         [½ÇÆÐ] %~1 ¾÷±×·¹ÀÌµå ½ÇÆÐ [npm] - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä.
     >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå ½ÇÆÐ [npm]
     >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1 [npm ¾÷±×·¹ÀÌµå]
+    set /a FAIL_COUNT+=1
     goto :eof
 )
 echo         [¾÷±×·¹ÀÌµå] %~1 [npm]
 >> "%LOG_FILE%" echo   °á°ú: ¾÷±×·¹ÀÌµå [npm]
 >> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] %~1 [npm]
-goto :eof
-
-:NPM_REMOVE
-call npm uninstall -g %~2 >nul 2>&1
-echo         [Á¦°Å] %~1 [npm]
->> "%LOG_FILE%" echo   °á°ú: Á¦°Å [npm]
->> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1 [npm]
+set /a INSTALL_COUNT+=1
 goto :eof
 
 :NPM_ABSENT
-if "!UPGRADE_MODE!"=="remove" (
-    set "NPM_WHY=¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½"
-    where npm >nul 2>&1
-    if errorlevel 1 set "NPM_WHY=npm À» Ã£Áö ¸øÇØ È®ÀÎÇÏÁö ¸øÇÔ"
-    echo         [°Ç³Ê¶Ü] %~1 [!NPM_WHY!]
-    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [!NPM_WHY!]
-    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm]
-    goto :eof
-)
-
 call npm install -g %~2 >nul 2>&1
 if "!errorlevel!"=="0" (
     echo         [¿Ï·á] %~1
     >> "%LOG_FILE%" echo   °á°ú: ¼º°ø [npm]
     >> "%REPORT_FILE%.tmp" echo   [¼³Ä¡] %~1 [npm]
+    set /a INSTALL_COUNT+=1
     goto :eof
 )
 
@@ -656,12 +634,14 @@ call npm install -g %~2 >nul 2>&1
 if "!errorlevel!"=="0" (
     echo         [¿Ï·á] %~1 [Àç½Ãµµ ¼º°ø]
     >> "%REPORT_FILE%.tmp" echo   [¼³Ä¡] %~1 [npm]
+    set /a INSTALL_COUNT+=1
     goto :eof
 )
 
 echo         [½ÇÆÐ] %~1 npm ¼³Ä¡ ½ÇÆÐ - ÀÎÅÍ³Ý È®ÀÎ ÈÄ ´Ù½Ã ½ÇÇàÇØ º¸¼¼¿ä.
 >> "%LOG_FILE%" echo   °á°ú: ½ÇÆÐ (npm)
 >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] %~1 (npm)
+set /a FAIL_COUNT+=1
 goto :eof
 
 :INSTALL
@@ -673,14 +653,6 @@ echo  [!CURRENT!/!TOTAL!] %~1 ¼³Ä¡ Áß...
 :: -e = ID °¡ ¶È°°Àº °Í¸¸ [¾øÀ¸¸é 'VS Code Insiders' ¸¸ ÀÖ¾îµµ VS Code °¡ ÀÖ´Ù°í º½]
 winget list --id %~2 -e --source winget --accept-source-agreements >nul 2>&1
 if "!errorlevel!"=="0" goto INSTALL_PRESENT
-
-if "!UPGRADE_MODE!"=="remove" (
-    echo         [°Ç³Ê¶Ü] %~1 [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
-    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ, ¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
-    set /a SKIP_COUNT+=1
-    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
-    goto :eof
-)
 
 :: °ü¸®ÀÚ ±ÇÇÑÀÌ ¾ø´Âµ¥ ÀÌ µµ±¸°¡ ¼³Ä¡ Áß 'È®ÀÎ' Ã¢À» ¶ç¿ì´Â Á¾·ù¸é, ´©¸£Áö ¾Ê°í °Ç³Ê¶Ü
 set "ADMIN_TOOL="
@@ -728,19 +700,10 @@ goto :eof
 
 :INSTALL_PRESENT
 if "!UPGRADE_MODE!"=="upgrade" goto INSTALL_UPGRADE
-if "!UPGRADE_MODE!"=="remove" goto INSTALL_REMOVE
 echo         [°Ç³Ê¶Ü] %~1 [ÀÌ¹Ì ¼³Ä¡µÊ]
 >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
 set /a SKIP_COUNT+=1
 >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1
-goto :eof
-
-:INSTALL_REMOVE
-winget uninstall --id %~2 -e --source winget --silent >nul 2>&1
-echo         [Á¦°Å] %~1
->> "%LOG_FILE%" echo   °á°ú: Á¦°Å
-set /a SKIP_COUNT+=1
->> "%REPORT_FILE%.tmp" echo   [Á¦°Å] %~1
 goto :eof
 
 :INSTALL_UPGRADE
@@ -836,8 +799,13 @@ where python >nul 2>&1
 if errorlevel 1 set "PIP_UPD="
 if defined PIP_UPD (
     python -m pip install --upgrade pip >nul 2>&1
-    >> "%LOG_FILE%" echo POST: pip upgrade ¿Ï·á
-    echo  [ÀÚµ¿] pip ¾÷±×·¹ÀÌµå ¿Ï·á
+    if errorlevel 1 (
+        >> "%LOG_FILE%" echo POST: pip upgrade ½ÇÆÐ
+        echo  [¾È³»] pip ¾÷±×·¹ÀÌµå¸¦ ÇÏÁö ¸øÇß½À´Ï´Ù. Áö±Ý ¹öÀüÀº ±×´ë·ÎÀÔ´Ï´Ù.
+    ) else (
+        >> "%LOG_FILE%" echo POST: pip upgrade ¿Ï·á
+        echo  [ÀÚµ¿] pip ¾÷±×·¹ÀÌµå ¿Ï·á
+    )
 )
 
 :: npm ±¤°í ¸Þ½ÃÁö Á¦°Å (ÃÊº¸ÀÚ È¥¶õ ¹æÁö)
@@ -857,10 +825,6 @@ if defined SKIP_CLAUDE_CLI (
     >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [ÃßÃµ ¼³Ä¡´Â ¼³Ä¡ÇÏÁö ¾ÊÀ½]
     goto :eof
 )
-if "!UPGRADE_MODE!"=="remove" (
-    >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
-    goto :eof
-)
 echo  [AI ÇÊ¼öµµ±¸] Claude Code CLI ¼³Ä¡ Áß...
 where npm >nul 2>&1
 if errorlevel 1 goto POST_CLAUDE_NONPM
@@ -873,9 +837,13 @@ call npm install -g @anthropic-ai/claude-code >nul 2>&1
 if not "!errorlevel!"=="0" (
     >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ½ÇÆÐ
     echo  [½ÇÆÐ] Claude Code CLI ¼³Ä¡ ½ÇÆÐ - ÀÎÅÍ³Ý È®ÀÎ ÈÄ npm install -g @anthropic-ai/claude-code ·Î Àç½Ãµµ
+    >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] Claude Code CLI [npm]
+    set /a FAIL_COUNT+=1
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ¼º°ø
+>> "%REPORT_FILE%.tmp" echo   [¼³Ä¡] Claude Code CLI [npm]
+set /a INSTALL_COUNT+=1
 echo  [¿Ï·á] Claude Code CLI ¼³Ä¡ ¿Ï·á - »õ ÅÍ¹Ì³Î¿¡¼­ claude --version
 goto :eof
 
@@ -885,25 +853,35 @@ call npm update -g @anthropic-ai/claude-code >nul 2>&1
 if not "!errorlevel!"=="0" (
     >> "%LOG_FILE%" echo POST: Claude Code CLI ¾÷±×·¹ÀÌµå ½ÇÆÐ
     echo  [½ÇÆÐ] Claude Code CLI ¾÷±×·¹ÀÌµå ½ÇÆÐ - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä.
+    >> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] Claude Code CLI [npm ¾÷±×·¹ÀÌµå]
+    set /a FAIL_COUNT+=1
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI ¾÷±×·¹ÀÌµå
+>> "%REPORT_FILE%.tmp" echo   [¾÷±×·¹ÀÌµå] Claude Code CLI [npm]
+set /a INSTALL_COUNT+=1
 echo  [¾÷±×·¹ÀÌµå] Claude Code CLI
 goto :eof
 
 :POST_CLAUDE_HAVE
 >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [ÀÌ¹Ì ¼³Ä¡µÊ]
+>> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] Claude Code CLI [ÀÌ¹Ì ¼³Ä¡µÊ]
+set /a SKIP_COUNT+=1
 echo  [°Ç³Ê¶Ü] Claude Code CLI [ÀÌ¹Ì ¼³Ä¡µÊ]
 goto :eof
 
 :POST_CLAUDE_NONPM
 if not defined IS_ELEV (
     >> "%LOG_FILE%" echo POST: Claude Code CLI °Ç³Ê¶Ü [Node.js ¾øÀ½, °ü¸®ÀÚ ±ÇÇÑ ÇÊ¿ä]
+    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] Claude Code CLI [Node.js ¾øÀ½]
+    set /a SKIP_COUNT+=1
     echo  [°Ç³Ê¶Ü] Claude Code CLI [Node.js °¡ ¾øÀ½ - Node.js ¸¦ ¼³Ä¡ÇÏ·Á¸é °ü¸®ÀÚ ±ÇÇÑÀÌ ÇÊ¿äÇÕ´Ï´Ù]
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI ¼³Ä¡ ½ÇÆÐ [npm ¾øÀ½]
+>> "%REPORT_FILE%.tmp" echo   [½ÇÆÐ] Claude Code CLI [npm ¾øÀ½]
 echo  [½ÇÆÐ] Claude Code CLI - Node.js[npm] ¸¦ Ã£Áö ¸øÇß¾î¿ä. Ã¢À» »õ·Î ¿­¾î °°Àº ¼³Ä¡¸¦ ÇÑ ¹ø ´õ ÇØ ÁÖ¼¼¿ä.
+set /a FAIL_COUNT+=1
 goto :eof
 
 :: ============================================================
@@ -920,7 +898,6 @@ if not errorlevel 1 (
 )
 
 set "CLI_ASK=¼³Ä¡"
-if "!UPGRADE_MODE!"=="remove" set "CLI_ASK=Á¦°Å"
 echo  [ÀÚµ¿] ¹èÆ÷/DB CLI µµ±¸ npm !CLI_ASK! Áß...
 set INST_VERCEL=
 if defined KIT_GUI (set INST_VERCEL=2) else set /p INST_VERCEL="  Vercel CLI !CLI_ASK!ÇÒ±î¿ä? 1=¿¹ / 2=¾Æ´Ï¿À: "
@@ -955,8 +932,13 @@ where rustup >nul 2>&1
 if errorlevel 1 set "RUST_UPD="
 if defined RUST_UPD (
     rustup update stable >nul 2>&1
-    >> "%LOG_FILE%" echo POST: rustup update stable ¿Ï·á
-    echo  [ÀÚµ¿] Rust toolchain ¾÷µ¥ÀÌÆ® ¿Ï·á
+    if errorlevel 1 (
+        >> "%LOG_FILE%" echo POST: rustup update stable ½ÇÆÐ
+        echo  [¾È³»] Rust ¾÷µ¥ÀÌÆ®¸¦ ÇÏÁö ¸øÇß½À´Ï´Ù. Áö±Ý ¹öÀüÀº ±×´ë·ÎÀÔ´Ï´Ù.
+    ) else (
+        >> "%LOG_FILE%" echo POST: rustup update stable ¿Ï·á
+        echo  [ÀÚµ¿] Rust toolchain ¾÷µ¥ÀÌÆ® ¿Ï·á
+    )
     echo.
 )
 
@@ -992,12 +974,12 @@ if not exist "%REPORT_FILE%.tmp" >> "%REPORT_FILE%.tmp" echo   (¼³Ä¡ Ç×¸ñ ¾øÀ½)
     echo ====================================================
     echo  ¹ÙÀÌºêÄÚµù È¯°æ Å°Æ® - ¼³Ä¡ ¸®Æ÷Æ®
     echo ====================================================
-    echo  PC ÀÌ¸§:    %COMPUTERNAME%
-    echo  ¼³Ä¡ ·¹º§:  %LEVEL_NAME%
-    echo  ¼³Ä¡ ³¯Â¥:  %DATE%
-    echo  ½ÃÀÛ ½Ã°¢:  %START_TIME%
-    echo  ¿Ï·á ½Ã°¢:  %END_TIME%
-    echo  ¼º°ø: %INSTALL_COUNT%°³  °Ç³Ê¶Ü: %SKIP_COUNT%°³  ½ÇÆÐ: %FAIL_COUNT%°³
+    echo  PC ÀÌ¸§:    !COMPUTERNAME!
+    echo  ¼³Ä¡ ·¹º§:  !LEVEL_NAME!
+    echo  ¼³Ä¡ ³¯Â¥:  !DATE!
+    echo  ½ÃÀÛ ½Ã°¢:  !START_TIME!
+    echo  ¿Ï·á ½Ã°¢:  !END_TIME!
+    echo  ¼º°ø: !INSTALL_COUNT!°³  °Ç³Ê¶Ü: !SKIP_COUNT!°³  ½ÇÆÐ: !FAIL_COUNT!°³
     echo ====================================================
     type "%REPORT_FILE%.tmp"
     echo ====================================================
@@ -1063,16 +1045,17 @@ echo   3. git config --global user.name "È«±æµ¿" Çü½ÄÀ¸·Î ÀÌ¸§ ¼³Á¤
 echo   4. git config --global user.email "my@email.com" Çü½ÄÀ¸·Î ÀÌ¸ÞÀÏ ¼³Á¤
 echo   5. °¢ µµ±¸ ¼³Ä¡ È®ÀÎ: [9] ¼³Ä¡ È®ÀÎ ¸Þ´º ÀÌ¿ë
 echo.
-echo  --- ÁÖ¿ä CLI ¹öÀü È®ÀÎ ---
-echo   vercel --version
-echo   supabase --version
-echo   npx prisma --version
-if not defined SKIP_CLAUDE_CLI echo   claude --version
+echo  --- »õ ÅÍ¹Ì³Î¿¡¼­ ¹öÀü È®ÀÎ [¼³Ä¡µÇ¾î ÀÖ´Â °Í¸¸ Ç¥½Ã] ---
+where git >nul 2>&1 && echo   git --version
+where vercel >nul 2>&1 && echo   vercel --version
+where supabase >nul 2>&1 && echo   supabase --version
+where prisma >nul 2>&1 && echo   npx prisma --version
+where claude 2>nul | findstr /v /i /c:"WindowsApps" >nul 2>&1 && echo   claude --version
 echo.
 echo  [¹ÙÀÌºêÄÚµù Ã¹ °ÉÀ½]
 echo   1. Cursor ¶Ç´Â VS Code ¸¦ ¿±´Ï´Ù.
 if defined SKIP_CLAUDE_CLI echo   2. Claude ¿¡ ·Î±×ÀÎÇÕ´Ï´Ù (Claude Desktop ¾ÛÀ» ¹Þ¾Æ¼­ ·Î±×ÀÎ).
-if not defined SKIP_CLAUDE_CLI echo   2. Claude ¿¡ ·Î±×ÀÎÇÕ´Ï´Ù (Claude Desktop, ¶Ç´Â ÅÍ¹Ì³Î¿¡¼­ claude ¸í·É).
+if not defined SKIP_CLAUDE_CLI echo   2. Claude ¿¡ ·Î±×ÀÎÇÕ´Ï´Ù (Claude Desktop, ¶Ç´Â ÅÍ¹Ì³Î¿¡¼­ claude ¸í·É [À¯·á °èÁ¤ ÇÊ¿ä]).
 echo   3. »õ Æú´õ¸¦ ¿­°í, ¸¸µé°í ½ÍÀº °ÍÀ» ÇÑ±¹¾î·Î ±×´ë·Î Àû¾îº¸¼¼¿ä.
 echo      ¿¹: °£´ÜÇÑ ¸Þ¸ð ¾Û ¸¸µé¾îÁà
 echo.
@@ -1180,7 +1163,7 @@ set /p SEL="  ¹øÈ£ ÀÔ·Â: "
 if "!SEL!"=="0" goto MAIN_MENU
 if "!SEL!"=="" set SEL=1,2,3,4,5
 :: ÀÔ·Â °ËÁõ: 1~30 ¼ýÀÚ¿Í ½°Ç¥/°ø¹é¸¸ Çã¿ë [Æ¯¼ö¹®ÀÚ°¡ for ¹®À» ±ú¶ß·Á ¸ØÃß°Å³ª, ¾ø´Â ¹øÈ£·Î °¡Â¥ ¿Ï·á°¡ ¶ß´Â °Í ¹æÁö]
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:SEL -match '^[0-9, ]+$'); foreach($n in ($env:SEL -split '[, ]+')){ if($n -ne ''){ if([int]$n -lt 1 -or [int]$n -gt 30){ $ok = $false } } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:SEL -match '^[0-9, ]+$') -and ($env:SEL -match '[1-9]'); foreach($n in ($env:SEL -split '[, ]+')){ if($n -ne '' -and $n -notmatch '^([1-9]|[12][0-9]|30)$'){ $ok = $false } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
     echo.
     echo  [¾È³»] ¹øÈ£´Â 1ºÎÅÍ 30 »çÀÌÀÇ ¼ýÀÚ¸¸, ½°Ç¥·Î ±¸ºÐÇØ¼­ ÀÔ·ÂÇÏ¼¼¿ä. ¿¹: 1,3,6
@@ -1230,16 +1213,7 @@ set /p CONFIRM_SEL="  1=¼³Ä¡ ½ÃÀÛ / 2=´Ù½Ã ¼±ÅÃ: "
 if "!CONFIRM_SEL!"=="1" set CONFIRM_SEL=y
 if /i "!CONFIRM_SEL!" NEQ "y" goto DO_SELECT
 echo.
-echo  ÀÌ¹Ì ¼³Ä¡µÈ µµ±¸ Ã³¸® ¹æ¹ý:
-echo    [1] °Ç³Ê¶Ü    (ÇöÀç ¹öÀü À¯Áö)
-echo    [2] ¾÷±×·¹ÀÌµå (ÃÖ½Å ¹öÀüÀ¸·Î)
-echo    [3] Á¦°Å       (»èÁ¦¸¸)
-set UPGRADE_CHOICE=
-if defined KIT_GUI (set UPGRADE_CHOICE=!GUI_UPG!) else set /p UPGRADE_CHOICE="  ¼±ÅÃ (±âº»°ª=1): "
-if "!UPGRADE_CHOICE!"=="" set UPGRADE_CHOICE=1
-if "!UPGRADE_CHOICE!"=="2" (set UPGRADE_MODE=upgrade) else (
-if "!UPGRADE_CHOICE!"=="3" (set UPGRADE_MODE=remove)  else (
-set UPGRADE_MODE=skip))
+call :ASK_EXISTING
 
 set LEVEL_NAME=¼±ÅÃ¼³Ä¡
 set DISK_MIN=3
@@ -1353,9 +1327,14 @@ goto DO_VERSION
 :VER_PYTHON
 echo.
 echo  [Python ¹öÀü] ¾ÈÁ¤ ¹öÀü¸¸ - Àß ¸ð¸£¸é ±×³É Enter
-echo    [1] 3.13    [2] 3.12    [3] 3.11
+echo    [1] 3.13    [2] 3.12    [3] 3.11    [0] µÚ·Î
 set PV=
 set /p PV="  ¼±ÅÃ (±âº»=ÃÖ½Å ±ÇÀå): "
+if "!PV!"=="0" goto DO_VERSION
+if not "!PV!"=="" if not "!PV!"=="1" if not "!PV!"=="2" if not "!PV!"=="3" (
+    echo  [¾È³»] ¸ñ·Ï¿¡ ÀÖ´Â ¹øÈ£¸¸ ÀÔ·ÂÇØ ÁÖ¼¼¿ä.
+    goto VER_PYTHON
+)
 set VER_NAME=Python
 set VER_ID=Python.Python.3.13
 if "!PV!"=="1" set VER_ID=Python.Python.3.13
@@ -1366,9 +1345,14 @@ goto VER_INSTALL
 :VER_JAVA
 echo.
 echo  [Java(JDK) ¹öÀü] ÀüºÎ LTS - Àß ¸ð¸£¸é ±×³É Enter
-echo    [1] 21(±ÇÀå)    [2] 17    [3] 11    [4] 8
+echo    [1] 21(±ÇÀå)    [2] 17    [3] 11    [4] 8    [0] µÚ·Î
 set JV=
 set /p JV="  ¼±ÅÃ (±âº»=21 LTS): "
+if "!JV!"=="0" goto DO_VERSION
+if not "!JV!"=="" if not "!JV!"=="1" if not "!JV!"=="2" if not "!JV!"=="3" if not "!JV!"=="4" (
+    echo  [¾È³»] ¸ñ·Ï¿¡ ÀÖ´Â ¹øÈ£¸¸ ÀÔ·ÂÇØ ÁÖ¼¼¿ä.
+    goto VER_JAVA
+)
 set VER_NAME=Java-JDK
 set VER_ID=EclipseAdoptium.Temurin.21.JDK
 if "!JV!"=="2" set VER_ID=EclipseAdoptium.Temurin.17.JDK
@@ -1379,9 +1363,14 @@ goto VER_INSTALL
 :VER_RUBY
 echo.
 echo  [Ruby ¹öÀü] ¾ÈÁ¤ ¹öÀü - Àß ¸ð¸£¸é ±×³É Enter
-echo    [1] 3.3(±ÇÀå)    [2] 3.2
+echo    [1] 3.3(±ÇÀå)    [2] 3.2    [0] µÚ·Î
 set RV=
 set /p RV="  ¼±ÅÃ (±âº»=3.3): "
+if "!RV!"=="0" goto DO_VERSION
+if not "!RV!"=="" if not "!RV!"=="1" if not "!RV!"=="2" (
+    echo  [¾È³»] ¸ñ·Ï¿¡ ÀÖ´Â ¹øÈ£¸¸ ÀÔ·ÂÇØ ÁÖ¼¼¿ä.
+    goto VER_RUBY
+)
 set VER_NAME=Ruby
 set VER_ID=RubyInstallerTeam.RubyWithDevKit.3.3
 if "!RV!"=="2" set VER_ID=RubyInstallerTeam.RubyWithDevKit.3.2
@@ -1419,7 +1408,7 @@ echo  [¾ÈÀü ¾÷µ¥ÀÌÆ®] º£Å¸°¡ ¾Æ´Ñ '¾ÈÁ¤(LTS)' ¹öÀüÀ¸·Î¸¸ Á¡°ËÇÏ°í ¾÷µ¥ÀÌÆ®ÇÕ´Ï´Ù
 echo.
 >> "%LOG_FILE%" echo === ÀüÃ¼ ¾÷µ¥ÀÌÆ® ½ÃÀÛ: %TIME% ===
 
-echo  (Node¿Í Java´Â LTS ¶óÀÎ ¾È¿¡¼­¸¸ ¿Ã¶ó°¡¸ç, ÀÌ Å°Æ®°¡ ¼³Ä¡ÇÑ µµ±¸¸¸ ´ë»óÀÔ´Ï´Ù.)
+echo  (Node¿Í Java´Â LTS ¶óÀÎ ¾È¿¡¼­¸¸ ¿Ã¶ó°©´Ï´Ù. ÀÌ Å°Æ®°¡ ´Ù·ç´Â µµ±¸¸¦ ¿Ã¸®¸ç, Á÷Á¢ ¼³Ä¡ÇÑ °Íµµ Æ÷ÇÔµË´Ï´Ù.)
 echo.
 echo  [È®ÀÎ] Âü°í·Î, Áö±Ý ¾÷µ¥ÀÌÆ® °¡´ÉÇÑ ÀüÃ¼ ¸ñ·ÏÀÔ´Ï´Ù...
 winget upgrade --source winget --accept-source-agreements
@@ -1429,16 +1418,10 @@ set /p DO_UPD="  Å°Æ® µµ±¸¸¦ ¾ÈÀüÇÏ°Ô ¾÷µ¥ÀÌÆ®ÇÒ±î¿ä? 1=¿¹ / 2=¾Æ´Ï¿À: "
 if "!DO_UPD!"=="1" set DO_UPD=y
 if /i "!DO_UPD!" NEQ "y" goto MAIN_MENU
 echo.
-for %%p in (Git.Git GitHub.GitLFS OpenJS.NodeJS.LTS GitHub.cli Microsoft.PowerShell pnpm.pnpm Oven-sh.Bun Ollama.Ollama Microsoft.VisualStudioCode Microsoft.WindowsTerminal EclipseAdoptium.Temurin.21.JDK GoLang.Go Rustlang.Rustup Stripe.StripeCli RubyInstallerTeam.RubyWithDevKit.3.3 PHP.PHP.8.4 EclipseAdoptium.Temurin.17.JDK EclipseAdoptium.Temurin.11.JDK EclipseAdoptium.Temurin.8.JDK Python.Python.3.13 Python.Python.3.12 Python.Python.3.11 RubyInstallerTeam.RubyWithDevKit.3.2 Google.AndroidStudio Google.PlatformTools Genymobile.scrcpy astral-sh.uv Obsidian.Obsidian MarkText.MarkText Zettlr.Zettlr) do (
-    set "ADMIN_TOOL="
-    if not defined IS_ELEV call :IS_ADMIN_TOOL "%%p"
-    if defined ADMIN_TOOL (
-        set ADMIN_SKIPPED=1
-    ) else (
-        winget upgrade --id %%p --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
-        if "!errorlevel!"=="0" echo  [¾÷±×·¹ÀÌµå] %%p
-    )
-)
+set UPD_OK=0
+set UPD_FAIL=0
+set UPD_UNK=0
+for %%p in (Git.Git GitHub.GitLFS OpenJS.NodeJS.LTS GitHub.cli Microsoft.PowerShell pnpm.pnpm Oven-sh.Bun Ollama.Ollama Microsoft.VisualStudioCode Microsoft.WindowsTerminal EclipseAdoptium.Temurin.21.JDK GoLang.Go Rustlang.Rustup Stripe.StripeCli RubyInstallerTeam.RubyWithDevKit.3.3 PHP.PHP.8.4 EclipseAdoptium.Temurin.17.JDK EclipseAdoptium.Temurin.11.JDK EclipseAdoptium.Temurin.8.JDK Python.Python.3.13 Python.Python.3.12 Python.Python.3.11 RubyInstallerTeam.RubyWithDevKit.3.2 Google.AndroidStudio Google.PlatformTools Genymobile.scrcpy astral-sh.uv Obsidian.Obsidian MarkText.MarkText Zettlr.Zettlr) do call :UPDATE_ONE %%p
 if defined ADMIN_SKIPPED (
     echo  [¾È³»] °ü¸®ÀÚ ±ÇÇÑÀÌ ¾ø¾î È®ÀÎ Ã¢ÀÌ ¶ß´Â µµ±¸´Â ¿Ã¸®Áö ¾Ê¾Ò½À´Ï´Ù [Node.js, JDK, Go, Android Studio, Docker µî].
     echo         ÀÌ ÆÄÀÏÀ» ¸¶¿ì½º ¿ìÅ¬¸¯ ÈÄ "°ü¸®ÀÚ ±ÇÇÑÀ¸·Î ½ÇÇà"À¸·Î ´Ù½Ã ¿­¸é ¾÷µ¥ÀÌÆ®µË´Ï´Ù.
@@ -1448,11 +1431,45 @@ echo  [¾È³»] Flutter ´Â winget ÀÌ ¾Æ´Ï¶ó ÅÍ¹Ì³Î¿¡¼­ flutter upgrade ·Î ¾÷µ¥ÀÌÆ®Ç
 echo  [¾È³»] Docker Desktop Àº ÇÁ·Î±×·¥ ¾È¿¡¼­ ½º½º·Î ¾÷µ¥ÀÌÆ®ÇÕ´Ï´Ù.
 echo  [¾È³»] PostgreSQL Àº DB µ¥ÀÌÅÍ º¸È£¸¦ À§ÇØ Å°Æ®°¡ ÀÚµ¿À¸·Î ¿Ã¸®Áö ¾Ê½À´Ï´Ù. ¹öÀüÀ» ¿Ã¸± ¶§´Â µ¥ÀÌÅÍ¸¦ ¹é¾÷ÇÑ µÚ Á÷Á¢ ÇÏ¼¼¿ä.
 echo  [¾È³»] C++ ºôµå µµ±¸´Â ½ÃÀÛ ¸Þ´ºÀÇ Visual Studio Installer ¿¡¼­ ¾÷µ¥ÀÌÆ®ÇÏ¼¼¿ä.
->> "%LOG_FILE%" echo ÀüÃ¼ ¾÷µ¥ÀÌÆ® ¿Ï·á: %TIME%
+>> "%LOG_FILE%" echo ÀüÃ¼ ¾÷µ¥ÀÌÆ® ³¡: %TIME% - ¿Ã¸° °Í !UPD_OK!°³, ¸ø ¿Ã¸° °Í !UPD_FAIL!°³, È®ÀÎ ¸ø ÇÔ !UPD_UNK!°³
 echo.
-echo  [¿Ï·á] ¾÷µ¥ÀÌÆ® ¿Ï·á.
+if !UPD_UNK! GTR 0 (
+    echo  [È®ÀÎ ÇÊ¿ä] !UPD_UNK!°³´Â ¼³Ä¡µÇ¾î ÀÖ´ÂÁö È®ÀÎÇÏÁö ¸øÇØ °Ç³Ê¶Ù¾ú¾î¿ä. winget [¾Û ¼³Ä¡ °ü¸®ÀÚ] »óÅÂ¸¦ È®ÀÎÇØ ÁÖ¼¼¿ä.
+    echo  ¿Ã¸° °Í !UPD_OK!°³, ¸ø ¿Ã¸° °Í !UPD_FAIL!°³, È®ÀÎ ¸ø ÇÑ °Í !UPD_UNK!°³.
+) else echo  [¿Ï·á] ¾÷µ¥ÀÌÆ®¸¦ ¸¶ÃÆ¾î¿ä. ¿Ã¸° °Í !UPD_OK!°³, ¸ø ¿Ã¸° °Í !UPD_FAIL!°³.
 pause
 goto MAIN_MENU
+
+:: ¼³Ä¡µÇ¾î ÀÖ´Â °Í¸¸ ¿Ã¸®°í, ¸ø ¿Ã¸®¸é ±×·¸´Ù°í ¾Ë¸³´Ï´Ù
+:UPDATE_ONE
+winget list --id %~1 -e --source winget --accept-source-agreements >nul 2>&1
+set "LIST_RC=!errorlevel!"
+if "!LIST_RC!"=="-1978335212" goto :eof
+if not "!LIST_RC!"=="0" (
+    set /a UPD_UNK+=1
+    >> "%LOG_FILE%" echo   È®ÀÎ ¸ø ÇÔ: %~1 [errorlevel=!LIST_RC!]
+    goto :eof
+)
+set "ADMIN_TOOL="
+if not defined IS_ELEV call :IS_ADMIN_TOOL "%~1"
+if defined ADMIN_TOOL set ADMIN_SKIPPED=1
+if defined ADMIN_TOOL goto :eof
+winget upgrade --id %~1 -e --source winget --accept-source-agreements --accept-package-agreements --silent >nul 2>&1
+set INST_ERR=!errorlevel!
+if "!INST_ERR!"=="0" goto UPDATE_OK
+if "!INST_ERR!"=="-1978334967" goto UPDATE_OK
+if "!INST_ERR!"=="-1978335189" goto :eof
+if "!INST_ERR!"=="-1978335153" goto :eof
+if "!INST_ERR!"=="-1978335128" goto :eof
+if "!INST_ERR!"=="-1978335152" goto :eof
+set /a UPD_FAIL+=1
+echo  [½ÇÆÐ] %~1 - Áö±Ý ¹öÀüÀº ±×´ë·Î¿¹¿ä. ±× ÇÁ·Î±×·¥À» ´Ý°í ´Ù½Ã ÇØ º¸¼¼¿ä.
+>> "%LOG_FILE%" echo   ¾÷µ¥ÀÌÆ® ½ÇÆÐ: %~1 [errorlevel=!INST_ERR!]
+goto :eof
+:UPDATE_OK
+set /a UPD_OK+=1
+echo  [¾÷±×·¹ÀÌµå] %~1
+goto :eof
 
 :: ============================================================
 :: Á¦°Å
@@ -1465,6 +1482,7 @@ echo    [1] °³º° µµ±¸ Á¦°Å
 echo    [2] ÀüÃ¼ Á¦°Å
 echo    [0] ¸ÞÀÎ ¸Þ´º
 echo.
+echo  * ¾î´À ÂÊÀÌµç Áö¿ï ¸ñ·ÏÀ» ¸ÕÀú º¸¿© ÁÖ°í, Á÷Á¢ È®ÀÎÇØ¾ß Áö¿ó´Ï´Ù.
 echo  * 0 = ¸ÞÀÎ ¸Þ´º·Î µ¹¾Æ°¡±â
 set REM_CHOICE=
 set /p REM_CHOICE="  ¹øÈ£: "
@@ -1476,7 +1494,8 @@ goto DO_REMOVE
 :REMOVE_ONE
 cls
 echo.
-echo  [°³º° Á¦°Å] Á¦°ÅÇÒ µµ±¸ ¹øÈ£¸¦ ÀÔ·ÂÇÏ¼¼¿ä
+echo  [°³º° Á¦°Å] Áö¿ï µµ±¸ÀÇ ¹øÈ£¸¦ ÀÔ·ÂÇÏ¼¼¿ä.
+echo  ¹øÈ£¸¦ °ñ¶óµµ ¹Ù·Î Áö¿ìÁö ¾Ê¾Æ¿ä. ¸ÕÀú Áö¿ï ¸ñ·ÏÀ» º¸¿© µå¸³´Ï´Ù.
 echo.
 echo  [1]Git  [2]Python  [3]Node.js  [4]VSCode  [5]WinTerminal
 echo  [6]GitHub CLI  [7]PS7  [8]pnpm  [9]Ollama  [10]Bun
@@ -1486,122 +1505,285 @@ echo  [19]uv
 echo  [20]Android Studio  [21]adb  [22]scrcpy
 echo  [23]Obsidian  [24]MarkText  [25]Zettlr
 echo  [26]Docker Desktop  [27]PostgreSQL  [28]C++ ºôµå µµ±¸
+echo  [29]Vercel CLI  [30]Supabase CLI  [31]Stripe SDK  [32]Resend SDK   [npm]
+echo  [33]Railway CLI  [34]Clerk  [35]Prisma  [36]Uploadthing          [npm]
 echo  [0] µÚ·Î
 echo.
 set REM_SEL=
 set /p REM_SEL="  ¹øÈ£: "
 if "!REM_SEL!"=="0"  goto DO_REMOVE
 set REM_OK=
-for /L %%i in (1,1,28) do if "!REM_SEL!"=="%%i" set REM_OK=1
+for /L %%i in (1,1,36) do if "!REM_SEL!"=="%%i" set REM_OK=1
 if not defined REM_OK (
     echo.
-    echo  [¾È³»] ¸ñ·Ï¿¡ ÀÖ´Â ¹øÈ£ 1~28 Áß¿¡¼­ ÀÔ·ÂÇÏ¼¼¿ä. ¾Æ¹«°Íµµ Á¦°ÅÇÏÁö ¾Ê¾Ò½À´Ï´Ù.
+    echo  [¾È³»] ¸ñ·Ï¿¡ ÀÖ´Â ¹øÈ£ 1~36 Áß¿¡¼­ ÀÔ·ÂÇÏ¼¼¿ä. ¾Æ¹«°Íµµ Á¦°ÅÇÏÁö ¾Ê¾Ò½À´Ï´Ù.
     pause
     goto REMOVE_ONE
 )
 
 set REM_CANCEL=
 set REM_FAIL=
-if "!REM_SEL!"=="1"  winget uninstall --id Git.Git -e --source winget --silent
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.13 -e --source winget --silent
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.12 -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="2"  winget uninstall --id Python.Python.3.11 -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="3"  winget uninstall --id OpenJS.NodeJS.LTS -e --source winget --silent
-if "!REM_SEL!"=="4"  winget uninstall --id Microsoft.VisualStudioCode -e --source winget --silent
-if "!REM_SEL!"=="5"  winget uninstall --id Microsoft.WindowsTerminal -e --source winget --silent
-if "!REM_SEL!"=="6"  winget uninstall --id GitHub.cli -e --source winget --silent
-if "!REM_SEL!"=="7"  winget uninstall --id Microsoft.PowerShell -e --source winget --silent
-if "!REM_SEL!"=="8"  winget uninstall --id pnpm.pnpm -e --source winget --silent
-if "!REM_SEL!"=="9"  winget uninstall --id Ollama.Ollama -e --source winget --silent
-if "!REM_SEL!"=="10" winget uninstall --id Oven-sh.Bun -e --source winget --silent
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.21.JDK -e --source winget --silent
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.17.JDK -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.11.JDK -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="11" winget uninstall --id EclipseAdoptium.Temurin.8.JDK -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="12" call :REMOVE_FLUTTER
-if "!REM_SEL!"=="13" winget uninstall --id GoLang.Go -e --source winget --silent
-if "!REM_SEL!"=="14" winget uninstall --id Rustlang.Rustup -e --source winget --silent
-if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.3 -e --source winget --silent
-if "!REM_SEL!"=="15" winget uninstall --id RubyInstallerTeam.RubyWithDevKit.3.2 -e --source winget --silent >nul 2>&1
-if "!REM_SEL!"=="16" winget uninstall --id PHP.PHP.8.4 -e --source winget --silent
-if "!REM_SEL!"=="17" winget uninstall --id GitHub.GitLFS -e --source winget --silent
-if "!REM_SEL!"=="18" winget uninstall --id Stripe.StripeCli -e --source winget --silent
-if "!REM_SEL!"=="19" winget uninstall --id astral-sh.uv -e --source winget --silent
-if "!REM_SEL!"=="20" winget uninstall --id Google.AndroidStudio -e --source winget --silent
+:: PostgreSQL °ú C++ ºôµå µµ±¸´Â µû·Î È®ÀÎÇÏ´Â È­¸éÀÌ ÀÖ½À´Ï´Ù
+if "!REM_SEL!"=="27" goto REMOVE_SPECIAL
+if "!REM_SEL!"=="28" goto REMOVE_SPECIAL
+call :REM_RESET
+echo.
+echo  ¼³Ä¡µÇ¾î ÀÖ´ÂÁö È®ÀÎÇÏ´Â ÁßÀÌ¿¡¿ä. ¾ÆÁ÷ ¾Æ¹«°Íµµ Áö¿ìÁö ¾Ê¾Ò¾î¿ä.
+call :REM_PICK !REM_SEL!
+call :REM_CONFIRM_RUN
 if "!REM_SEL!"=="20" echo  [¾È³»] Android SDK Æú´õ [%LOCALAPPDATA%\Android\Sdk] ´Â Áö¿ìÁö ¾Ê¾Ò½À´Ï´Ù. ÇÊ¿äÇÏ¸é Á÷Á¢ »èÁ¦ÇÏ¼¼¿ä.
-if "!REM_SEL!"=="21" winget uninstall --id Google.PlatformTools -e --source winget --silent
-if "!REM_SEL!"=="22" winget uninstall --id Genymobile.scrcpy -e --source winget --silent
-if "!REM_SEL!"=="23" winget uninstall --id Obsidian.Obsidian -e --source winget --silent
-if "!REM_SEL!"=="24" winget uninstall --id MarkText.MarkText -e --source winget --silent
-if "!REM_SEL!"=="25" winget uninstall --id Zettlr.Zettlr -e --source winget --silent
-if "!REM_SEL!"=="26" winget uninstall --id Docker.DockerDesktop -e --source winget --silent
-if "!REM_SEL!"=="26" echo  [¾È³»] Docker Desktop À» Áö¿ì¸é ¹Þ¾Æ µÐ ÀÌ¹ÌÁö, ÄÁÅ×ÀÌ³Ê, ÀúÀå µ¥ÀÌÅÍµµ ÇÔ²² Áö¿öÁý´Ï´Ù.
+pause
+goto MAIN_MENU
+
+:REMOVE_SPECIAL
 if "!REM_SEL!"=="27" call :REMOVE_PG
 if "!REM_SEL!"=="28" call :REMOVE_BUILDTOOLS
 echo.
-if defined REM_CANCEL (echo  [¾È³»] Ãë¼ÒÇß½À´Ï´Ù. ¾Æ¹«°Íµµ Á¦°ÅÇÏÁö ¾Ê¾Ò½À´Ï´Ù.) else if not defined REM_FAIL echo  [¿Ï·á] Á¦°Å ¿Ï·á.
+if defined REM_CANCEL (echo  [¾È³»] Ãë¼ÒÇß½À´Ï´Ù. ¾Æ¹«°Íµµ Á¦°ÅÇÏÁö ¾Ê¾Ò½À´Ï´Ù.) else if not defined REM_FAIL echo  [¿Ï·á] Á¦°Å ÀÛ¾÷À» ¸¶ÃÆ¾î¿ä.
 pause
 goto MAIN_MENU
 
 :REMOVE_ALL
 echo.
-echo  [°æ°í] ÀÌ Å°Æ®°¡ ´Ù·ç´Â µµ±¸¸¦ ¸ðµÎ Á¦°ÅÇÕ´Ï´Ù. Á÷Á¢ ¼³Ä¡ÇÑ °Íµµ Æ÷ÇÔµË´Ï´Ù.
-echo  [ÁÖÀÇ] Docker Desktop À» Áö¿ì¸é ÀÌ¹ÌÁö, ÄÁÅ×ÀÌ³Ê, ÀúÀå µ¥ÀÌÅÍµµ ÇÔ²² Áö¿öÁý´Ï´Ù. ÇÊ¿äÇÏ¸é ¸ÕÀú ¹é¾÷ÇÏ¼¼¿ä.
-set REM_ALL_CONFIRM=
-set /p REM_ALL_CONFIRM="  1=ÀüÃ¼ Á¦°Å ÁøÇà / 2=Ãë¼Ò: "
-if "!REM_ALL_CONFIRM!"=="1" set REM_ALL_CONFIRM=y
-if /i "!REM_ALL_CONFIRM!" NEQ "y" goto DO_REMOVE
-
-echo  Á¦°Å Áß... (½Ã°£ÀÌ °É¸± ¼ö ÀÖ½À´Ï´Ù)
-echo  [npm] npm ÆÐÅ°Áö Á¦°Å Áß...
-for %%p in (vercel supabase stripe resend @railway/cli @clerk/clerk-sdk-node prisma uploadthing) do (
-    call npm uninstall -g %%p >nul 2>&1
-    echo    [npm] Á¦°Å: %%p
+echo  [ÀüÃ¼ Á¦°Å] ÀÌ Å°Æ®°¡ ´Ù·ç´Â µµ±¸ Áß Áö±Ý ¼³Ä¡µÇ¾î ÀÖ´Â °ÍÀ» Ã£½À´Ï´Ù. Á÷Á¢ ¼³Ä¡ÇÑ °Íµµ Æ÷ÇÔµË´Ï´Ù.
+echo  Ã£´Â ÁßÀÌ¿¡¿ä. 1ºÐÂë °É¸± ¼ö ÀÖ¾î¿ä. ¾ÆÁ÷ ¾Æ¹«°Íµµ Áö¿ìÁö ¾Ê¾Ò¾î¿ä.
+call :REM_RESET
+call :REM_NPM_CHECK
+if defined NPM_OK for %%p in (vercel supabase stripe resend @railway/cli @clerk/clerk-sdk-node prisma uploadthing) do call :REM_ADD_NPM %%p
+if not defined NPM_OK if exist "%APPDATA%\npm\node_modules" (
+    set /a REM_UNK+=1
+    set "REM_UNKNAMES=!REM_UNKNAMES! [npm µµ±¸ - npm ÀÌ µ¿ÀÛÇÏÁö ¾ÊÀ½]"
 )
-for %%i in (
-    Obsidian.Obsidian
-    MarkText.MarkText
-    Zettlr.Zettlr
-    Docker.DockerDesktop
-    Genymobile.scrcpy
-    Google.PlatformTools
-    Google.AndroidStudio
-    astral-sh.uv
-    GitHub.GitLFS
-    Stripe.StripeCli
-    PHP.PHP.8.4
-    RubyInstallerTeam.RubyWithDevKit.3.3
-    RubyInstallerTeam.RubyWithDevKit.3.2
-    Rustlang.Rustup
-    GoLang.Go
-    EclipseAdoptium.Temurin.21.JDK
-    EclipseAdoptium.Temurin.17.JDK
-    EclipseAdoptium.Temurin.11.JDK
-    EclipseAdoptium.Temurin.8.JDK
-    Oven-sh.Bun
-    pnpm.pnpm
-    Ollama.Ollama
-    Microsoft.PowerShell
-    GitHub.cli
-    Microsoft.WindowsTerminal
-    Microsoft.VisualStudioCode
-    OpenJS.NodeJS.LTS
-    Python.Python.3.13
-    Python.Python.3.12
-    Python.Python.3.11
-    Git.Git
-) do (
-    winget uninstall --id %%i -e --source winget --silent >nul 2>&1
-    echo    Á¦°Å: %%i
-)
-call :REMOVE_FLUTTER
+call :REM_ADD "Obsidian" "Obsidian.Obsidian"
+call :REM_ADD "MarkText" "MarkText.MarkText"
+call :REM_ADD "Zettlr" "Zettlr.Zettlr"
+call :REM_ADD "Docker Desktop" "Docker.DockerDesktop"
+call :REM_ADD "scrcpy" "Genymobile.scrcpy"
+call :REM_ADD "adb" "Google.PlatformTools"
+call :REM_ADD "Android Studio" "Google.AndroidStudio"
+call :REM_ADD "uv" "astral-sh.uv"
+call :REM_ADD "Git LFS" "GitHub.GitLFS"
+call :REM_ADD "Stripe CLI" "Stripe.StripeCli"
+call :REM_ADD "PHP 8.4" "PHP.PHP.8.4"
+call :REM_ADD "Ruby 3.3" "RubyInstallerTeam.RubyWithDevKit.3.3"
+call :REM_ADD "Ruby 3.2" "RubyInstallerTeam.RubyWithDevKit.3.2"
+call :REM_ADD "Rust" "Rustlang.Rustup"
+call :REM_ADD "Go" "GoLang.Go"
+call :REM_ADD "Java 21" "EclipseAdoptium.Temurin.21.JDK"
+call :REM_ADD "Java 17" "EclipseAdoptium.Temurin.17.JDK"
+call :REM_ADD "Java 11" "EclipseAdoptium.Temurin.11.JDK"
+call :REM_ADD "Java 8" "EclipseAdoptium.Temurin.8.JDK"
+call :REM_ADD "Bun" "Oven-sh.Bun"
+call :REM_ADD "pnpm" "pnpm.pnpm"
+call :REM_ADD "Ollama" "Ollama.Ollama"
+call :REM_ADD "PowerShell 7" "Microsoft.PowerShell"
+call :REM_ADD "GitHub CLI" "GitHub.cli"
+call :REM_ADD "Windows Terminal" "Microsoft.WindowsTerminal"
+call :REM_ADD "VS Code" "Microsoft.VisualStudioCode"
+call :REM_ADD "Node.js LTS" "OpenJS.NodeJS.LTS"
+call :REM_ADD "Python 3.13" "Python.Python.3.13"
+call :REM_ADD "Python 3.12" "Python.Python.3.12"
+call :REM_ADD "Python 3.11" "Python.Python.3.11"
+call :REM_ADD "Git" "Git.Git"
+call :REM_ADD_FLUTTER
+call :REM_CONFIRM_RUN
+echo.
 echo  [¾È³»] Android SDK Æú´õ [%LOCALAPPDATA%\Android\Sdk] ´Â Áö¿ìÁö ¾Ê¾Ò½À´Ï´Ù. ÇÊ¿äÇÏ¸é Á÷Á¢ »èÁ¦ÇÏ¼¼¿ä.
 echo  [¾È³»] PostgreSQL °ú C++ ºôµå µµ±¸´Â µ¥ÀÌÅÍ¿Í ´Ù¸¥ ÇÁ·Î±×·¥¿¡ ¿µÇâÀÌ ÀÖ¾î ÀüÃ¼ Á¦°Å¿¡ ³ÖÁö ¾Ê¾Ò½À´Ï´Ù.
 echo         ÇÊ¿äÇÏ¸é °³º° Á¦°ÅÀÇ 27¹ø 28¹øÀ» ¾²¼¼¿ä.
-echo.
-echo  [¿Ï·á] ÀüÃ¼ Á¦°Å ¿Ï·á.
 pause
 goto MAIN_MENU
+
+:: ---- Á¦°Å °øÅë: Áö¿ï °Í ¸ðÀ¸±â, ¸ñ·Ï º¸¿© ÁÖ±â, ³¹¸» È®ÀÎ, Áö¿î µÚ È®ÀÎ ----
+:REM_RESET
+set REM_N=0
+set REM_UNK=0
+set "REM_UNKNAMES="
+set "REM_WARN_DOCKER="
+goto :eof
+
+:REM_PICK
+if "%~1"=="1" call :REM_ADD "Git" "Git.Git"
+if "%~1"=="2" call :REM_ADD "Python 3.13" "Python.Python.3.13"
+if "%~1"=="2" call :REM_ADD "Python 3.12" "Python.Python.3.12"
+if "%~1"=="2" call :REM_ADD "Python 3.11" "Python.Python.3.11"
+if "%~1"=="3" call :REM_ADD "Node.js LTS" "OpenJS.NodeJS.LTS"
+if "%~1"=="4" call :REM_ADD "VS Code" "Microsoft.VisualStudioCode"
+if "%~1"=="5" call :REM_ADD "Windows Terminal" "Microsoft.WindowsTerminal"
+if "%~1"=="6" call :REM_ADD "GitHub CLI" "GitHub.cli"
+if "%~1"=="7" call :REM_ADD "PowerShell 7" "Microsoft.PowerShell"
+if "%~1"=="8" call :REM_ADD "pnpm" "pnpm.pnpm"
+if "%~1"=="9" call :REM_ADD "Ollama" "Ollama.Ollama"
+if "%~1"=="10" call :REM_ADD "Bun" "Oven-sh.Bun"
+if "%~1"=="11" call :REM_ADD "Java 21" "EclipseAdoptium.Temurin.21.JDK"
+if "%~1"=="11" call :REM_ADD "Java 17" "EclipseAdoptium.Temurin.17.JDK"
+if "%~1"=="11" call :REM_ADD "Java 11" "EclipseAdoptium.Temurin.11.JDK"
+if "%~1"=="11" call :REM_ADD "Java 8" "EclipseAdoptium.Temurin.8.JDK"
+if "%~1"=="13" call :REM_ADD "Go" "GoLang.Go"
+if "%~1"=="14" call :REM_ADD "Rust" "Rustlang.Rustup"
+if "%~1"=="15" call :REM_ADD "Ruby 3.3" "RubyInstallerTeam.RubyWithDevKit.3.3"
+if "%~1"=="15" call :REM_ADD "Ruby 3.2" "RubyInstallerTeam.RubyWithDevKit.3.2"
+if "%~1"=="16" call :REM_ADD "PHP 8.4" "PHP.PHP.8.4"
+if "%~1"=="17" call :REM_ADD "Git LFS" "GitHub.GitLFS"
+if "%~1"=="18" call :REM_ADD "Stripe CLI" "Stripe.StripeCli"
+if "%~1"=="19" call :REM_ADD "uv" "astral-sh.uv"
+if "%~1"=="20" call :REM_ADD "Android Studio" "Google.AndroidStudio"
+if "%~1"=="21" call :REM_ADD "adb" "Google.PlatformTools"
+if "%~1"=="22" call :REM_ADD "scrcpy" "Genymobile.scrcpy"
+if "%~1"=="23" call :REM_ADD "Obsidian" "Obsidian.Obsidian"
+if "%~1"=="24" call :REM_ADD "MarkText" "MarkText.MarkText"
+if "%~1"=="25" call :REM_ADD "Zettlr" "Zettlr.Zettlr"
+if "%~1"=="26" call :REM_ADD "Docker Desktop" "Docker.DockerDesktop"
+if "%~1"=="12" call :REM_ADD_FLUTTER
+if "%~1"=="29" call :REM_PICK_NPM vercel
+if "%~1"=="30" call :REM_PICK_NPM supabase
+if "%~1"=="31" call :REM_PICK_NPM stripe
+if "%~1"=="32" call :REM_PICK_NPM resend
+if "%~1"=="33" call :REM_PICK_NPM @railway/cli
+if "%~1"=="34" call :REM_PICK_NPM @clerk/clerk-sdk-node
+if "%~1"=="35" call :REM_PICK_NPM prisma
+if "%~1"=="36" call :REM_PICK_NPM uploadthing
+goto :eof
+
+:: npm µµ±¸ ÇÏ³ª¸¦ °í¸¥ °æ¿ì: npm ÀÌ ¾øÀ¸¸é [¾ø´Ù] °¡ ¾Æ´Ï¶ó [È®ÀÎ ¸ø ÇÔ] ÀÔ´Ï´Ù
+:REM_PICK_NPM
+call :REM_NPM_CHECK
+if defined NPM_OK (
+    call :REM_ADD_NPM %~1
+    goto :eof
+)
+set /a REM_UNK+=1
+set "REM_UNKNAMES=!REM_UNKNAMES! [%~1 - npm ¾øÀ½ ¶Ç´Â µ¿ÀÛÇÏÁö ¾ÊÀ½]"
+goto :eof
+
+:: npm ÀÌ ÀÖ°í ½ÇÁ¦·Î µ¹¾Æ°¥ ¶§¸¸ NPM_OK=1 [node °¡ ¾øÀ¸¸é npm list °¡ ½ÇÆÐÇØ '¼³Ä¡ ¾È µÊ' À¸·Î º¸ÀÓ]
+:REM_NPM_CHECK
+set "NPM_OK="
+where npm >nul 2>&1
+if errorlevel 1 goto :eof
+call npm --version >nul 2>&1
+if not errorlevel 1 set "NPM_OK=1"
+goto :eof
+
+:: %~1 = ÀÌ¸§, %~2 = winget ID. ¼³Ä¡µÇ¾î ÀÖ´Â °Í¸¸ ´ã½À´Ï´Ù. -1978335212 = ¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½
+:REM_ADD
+winget list --id %~2 -e --source winget --accept-source-agreements >nul 2>&1
+set "REM_RC=!errorlevel!"
+if "!REM_RC!"=="-1978335212" goto :eof
+if not "!REM_RC!"=="0" (
+    set /a REM_UNK+=1
+    set "REM_UNKNAMES=!REM_UNKNAMES! [%~1]"
+    goto :eof
+)
+set /a REM_N+=1
+set "REM_NAME_!REM_N!=%~1"
+set "REM_ID_!REM_N!=%~2"
+set "REM_KIND_!REM_N!=winget"
+if "%~2"=="Docker.DockerDesktop" set REM_WARN_DOCKER=1
+goto :eof
+
+:REM_ADD_NPM
+call npm list -g %~1 >nul 2>&1
+if not "!errorlevel!"=="0" goto :eof
+set /a REM_N+=1
+set "REM_NAME_!REM_N!=%~1 [npm]"
+set "REM_ID_!REM_N!=%~1"
+set "REM_KIND_!REM_N!=npm"
+goto :eof
+
+:REM_ADD_FLUTTER
+if not defined USERPROFILE goto :eof
+if not exist "%USERPROFILE%\develop\flutter\bin\flutter.bat" goto :eof
+set /a REM_N+=1
+set "REM_NAME_!REM_N!=Flutter - Æú´õ ÅëÂ°·Î »èÁ¦: %USERPROFILE%\develop\flutter"
+set "REM_ID_!REM_N!=flutter"
+set "REM_KIND_!REM_N!=flutter"
+goto :eof
+
+:REM_CONFIRM_RUN
+echo.
+if !REM_UNK! GTR 0 echo  [È®ÀÎ ¸ø ÇÔ] ¼³Ä¡ ¿©ºÎ¸¦ È®ÀÎÇÏÁö ¸øÇØ °Çµå¸®Áö ¾Ê¾Æ¿ä:!REM_UNKNAMES!
+if !REM_N! EQU 0 (
+    if !REM_UNK! EQU 0 (
+        echo  [¾È³»] Áö¿ï °ÍÀÌ ¾ø¾î¿ä. ¾Æ¹«°Íµµ Áö¿ìÁö ¾Ê¾Ò½À´Ï´Ù.
+    ) else (
+        echo  [¾È³»] È®ÀÎÇÏÁö ¸øÇØ ¾Æ¹«°Íµµ Áö¿ìÁö ¾Ê¾Ò½À´Ï´Ù. winget [¾Û ¼³Ä¡ °ü¸®ÀÚ] ¶Ç´Â npm »óÅÂ¸¦ È®ÀÎÇØ ÁÖ¼¼¿ä.
+    )
+    goto :eof
+)
+echo  ---------------------------------------------------
+echo  ¾Æ·¡ !REM_N!°³¸¦ Áö¿ó´Ï´Ù.
+echo  ---------------------------------------------------
+for /l %%n in (1,1,!REM_N!) do echo    - !REM_NAME_%%n!
+echo.
+echo  [ÁÖÀÇ] ÀÌ Å°Æ®¸¦ ¾²±â ÀüºÎÅÍ ¾²´ø ÇÁ·Î±×·¥ÀÌ ÀÖÀ¸¸é Ãë¼ÒÇÏ¼¼¿ä.
+if defined REM_WARN_DOCKER echo  [ÁÖÀÇ] Docker Desktop À» Áö¿ì¸é ¹Þ¾Æ µÐ ÀÌ¹ÌÁö, ÄÁÅ×ÀÌ³Ê, ÀúÀå µ¥ÀÌÅÍµµ ÇÔ²² Áö¿öÁý´Ï´Ù. ¸ÕÀú ¹é¾÷ÇÏ¼¼¿ä.
+echo.
+echo  Áö¿ì¸é µÇµ¹¸± ¼ö ¾ø¾î¿ä. Á¤¸» Áö¿ì·Á¸é ¾Æ·¡¿¡  »èÁ¦  ¶ó°í ÀÔ·ÂÇÏ°í Enter ¸¦ ´©¸£¼¼¿ä.
+echo  ´Ù¸¥ ±ÛÀÚ¸¦ ³Ö°Å³ª ±×³É Enter ¸¦ ´©¸£¸é Ãë¼ÒµË´Ï´Ù.
+set "REM_WORD="
+set /p REM_WORD="  ÀÔ·Â: "
+if not "!REM_WORD!"=="»èÁ¦" (
+    echo  [¾È³»] Ãë¼ÒÇß¾î¿ä. ¾Æ¹«°Íµµ Áö¿ìÁö ¾Ê¾Ò½À´Ï´Ù.
+    goto :eof
+)
+set REM_GONE=0
+set REM_LEFT=0
+set REM_DOUBT=0
+set "REM_LEFTNAMES="
+echo.
+:: npm µµ±¸¸¦ ¸ÕÀú Áö¿ó´Ï´Ù [Node.js ¸¦ Áö¿î µÚ¿¡´Â npm ÀÌ ¾øÀ½]
+for /l %%n in (1,1,!REM_N!) do if "!REM_KIND_%%n!"=="npm" call :REM_DO %%n
+for /l %%n in (1,1,!REM_N!) do if not "!REM_KIND_%%n!"=="npm" call :REM_DO %%n
+echo.
+echo  [°á°ú] Áö¿ò !REM_GONE!°³, ³²À½ !REM_LEFT!°³, È®ÀÎ ¸ø ÇÔ !REM_DOUBT!°³
+set /a REM_BAD=REM_LEFT+REM_DOUBT
+if !REM_BAD! GTR 0 (
+    echo  ´Ù½Ã È®ÀÎÇÒ °Í:!REM_LEFTNAMES!
+    echo  Àá½Ã µÚ ´Ù½Ã È®ÀÎÇÏ°Å³ª, Windows ¼³Á¤ÀÇ [¾Û - ¼³Ä¡µÈ ¾Û] ¿¡¼­ Á÷Á¢ Áö¿ö ÁÖ¼¼¿ä.
+)
+>> "%LOG_FILE%" echo Á¦°Å °á°ú: Áö¿ò !REM_GONE! / ³²À½ !REM_LEFT! / È®ÀÎ ¸ø ÇÔ !REM_DOUBT!
+goto :eof
+
+:REM_DO
+set "RN=!REM_NAME_%~1!"
+set "RI=!REM_ID_%~1!"
+set "RK=!REM_KIND_%~1!"
+echo  Áö¿ì´Â Áß: !RN!  [½Ã°£ÀÌ °É¸± ¼ö ÀÖ¾î¿ä]
+if "!RK!"=="npm" goto REM_DO_NPM
+if "!RK!"=="flutter" goto REM_DO_FLUTTER
+winget uninstall --id !RI! -e --source winget --silent >nul 2>&1
+winget list --id !RI! -e --source winget --accept-source-agreements >nul 2>&1
+set "REM_RC=!errorlevel!"
+if "!REM_RC!"=="-1978335212" goto REM_GONE_OK
+if "!REM_RC!"=="0" goto REM_STILL
+set /a REM_DOUBT+=1
+set "REM_LEFTNAMES=!REM_LEFTNAMES! [!RN!]"
+echo     [È®ÀÎ ¸ø ÇÔ] !RN!
+>> "%LOG_FILE%" echo   È®ÀÎ ¸ø ÇÔ: !RN! [errorlevel=!REM_RC!]
+goto :eof
+:REM_DO_NPM
+call npm uninstall -g !RI! >nul 2>&1
+call npm list -g !RI! >nul 2>&1
+if "!errorlevel!"=="1" goto REM_GONE_OK
+goto REM_STILL
+:REM_DO_FLUTTER
+set REM_CONFIRMED=1
+call :REMOVE_FLUTTER
+set "REM_CONFIRMED="
+if not exist "%USERPROFILE%\develop\flutter" goto REM_GONE_OK
+goto REM_STILL
+:REM_GONE_OK
+set /a REM_GONE+=1
+echo     [Áö¿ò] !RN!
+>> "%LOG_FILE%" echo   Áö¿ò: !RN!
+goto :eof
+:REM_STILL
+set /a REM_LEFT+=1
+set "REM_LEFTNAMES=!REM_LEFTNAMES! [!RN!]"
+echo     [³²¾Æ ÀÖÀ½] !RN!
+>> "%LOG_FILE%" echo   ³²¾Æ ÀÖÀ½: !RN!
+goto :eof
 
 :: ============================================================
 :: ¼öµ¿ ¼³Ä¡ ¾È³» (Cursor ÃÖ¿ì¼±)
@@ -1799,11 +1981,17 @@ if errorlevel 1 (
     goto :eof
 )
 set CHK_VER=
-for /f "tokens=*" %%v in ('%~2 --version 2^>nul') do if not defined CHK_VER set CHK_VER=%%v
+:: wt --version Àº ¹öÀüÀ» Ã¢À¸·Î ¶ç¿ö ´ÝÀ» ¶§±îÁö ¸ØÃß°í, scoop --version Ã¹ ÁÙÀº ¹öÀüÀÌ ¾Æ´Ï¶ó¼­ ¼³Ä¡ ¿©ºÎ¸¸ Ç¥½Ã
+if /i "%~2"=="wt" goto CHECK_ONE_SHOW
+if /i "%~2"=="scoop" goto CHECK_ONE_SHOW
+set CHK_ARG=--version
+if /i "%~2"=="go" set CHK_ARG=version
+for /f "tokens=*" %%v in ('%~2 !CHK_ARG! 2^>nul') do if not defined CHK_VER set CHK_VER=%%v
 if /i "%~2"=="python" if not defined CHK_VER (
     echo    [X] %~1
     goto :eof
 )
+:CHECK_ONE_SHOW
 if defined CHK_VER (
     echo    [O] %~1  !CHK_VER!
 ) else (
@@ -1831,9 +2019,7 @@ set "FL_DIR=%USERPROFILE%\develop\flutter"
 set "FL_BIN=%USERPROFILE%\develop\flutter\bin"
 where flutter >nul 2>&1
 if not errorlevel 1 goto FLUTTER_SKIP
-if "!UPGRADE_MODE!"=="remove" if exist "!FL_BIN!\flutter.bat" goto FLUTTER_SKIP
 if exist "!FL_BIN!\flutter.bat" goto FLUTTER_SKIP_ADDPATH
-if "!UPGRADE_MODE!"=="remove" goto FLUTTER_NOT_HERE
 if exist "!FL_DIR!" goto FLUTTER_FAIL_EXISTS
 call :FIND_GIT
 if not defined FL_GIT goto FLUTTER_FAIL_NOGIT
@@ -1862,13 +2048,6 @@ echo         [92m[¿Ï·á][0m Flutter+Dart
 >> "%LOG_FILE%" echo   °á°ú: ¼º°ø [git clone stable, Ã¹ ½ÇÇà È®ÀÎ]
 set /a INSTALL_COUNT+=1
 >> "%REPORT_FILE%.tmp" echo   [¼º°ø] Flutter+Dart
-goto :eof
-
-:FLUTTER_NOT_HERE
-echo         [°Ç³Ê¶Ü] Flutter+Dart [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
->> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
-set /a SKIP_COUNT+=1
->> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] Flutter+Dart
 goto :eof
 
 :FLUTTER_SKIP_ADDPATH
@@ -1946,6 +2125,7 @@ if not exist "!FL_BIN!\flutter.bat" (
     echo  [°Ç³Ê¶Ü] Å°Æ® ¼³Ä¡ À§Ä¡¿¡ Flutter °¡ ¾ø½À´Ï´Ù. ´Ù¸¥ °÷¿¡ Á÷Á¢ ¼³Ä¡ÇÑ Flutter ´Â Áö¿ìÁö ¾Ê½À´Ï´Ù.
     goto :eof
 )
+if defined REM_CONFIRMED goto REMOVE_FLUTTER_GO
 echo.
 echo  Flutter Æú´õ¸¦ ÅëÂ°·Î »èÁ¦ÇÕ´Ï´Ù: !FL_DIR!
 set FL_DEL=
@@ -1955,10 +2135,23 @@ if /i "!FL_DEL!" NEQ "y" (
     set "REM_CANCEL=1"
     goto :eof
 )
+:REMOVE_FLUTTER_GO
 rmdir /s /q "!FL_DIR!" >nul 2>&1
+if exist "!FL_DIR!" (
+    echo  [³²¾Æ ÀÖÀ½] Flutter Æú´õ¸¦ ´Ù Áö¿ìÁö ¸øÇß¾î¿ä. ¿­·Á ÀÖ´Â Ã¢À» ´Ý°í ´Ù½Ã ÇØ ÁÖ¼¼¿ä.
+    set "REM_FAIL=1"
+    goto :eof
+)
 powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $b=$env:FL_BIN.TrimEnd('\'); $k=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment'); $p=[string]$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); $keep=@(); foreach($e in $p.Split(';')){ if($e.Trim() -ne '' -and [Environment]::ExpandEnvironmentVariables($e.Trim()).TrimEnd('\') -ine $b){ $keep+=$e } }; $k.SetValue('Path',($keep -join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH','1','User'); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH',$null,'User'); $k.Close() } catch { exit 1 }" >nul 2>&1
-echo    Á¦°Å: Flutter [Æú´õ »èÁ¦ + »ç¿ëÀÚ PATH Á¤¸®]
->> "%LOG_FILE%" echo   Flutter Á¦°Å ¿Ï·á
+if errorlevel 1 (
+    echo  [¾È³»] Flutter Æú´õ´Â Áö¿üÁö¸¸ PATH Á¤¸®´Â ÇÏÁö ¸øÇß½À´Ï´Ù. È¯°æ º¯¼ö ÆíÁý¿¡¼­ ¾Æ·¡ °æ·Î¸¦ Áö¿ö ÁÖ¼¼¿ä.
+    echo         !FL_BIN!
+    set "REM_FAIL=1"
+    >> "%LOG_FILE%" echo   Flutter Á¦°Å: PATH Á¤¸® ½ÇÆÐ
+) else (
+    echo    Á¦°Å: Flutter [Æú´õ »èÁ¦ + »ç¿ëÀÚ PATH Á¤¸®]
+    >> "%LOG_FILE%" echo   Flutter Á¦°Å ¿Ï·á
+)
 goto :eof
 
 :: ============================================================
@@ -2020,7 +2213,7 @@ set MOB_SEL=
 set /p MOB_SEL="  ¹øÈ£: "
 if "!MOB_SEL!"=="" goto DO_MOBILE
 if "!MOB_SEL!"=="0" goto DO_MOBILE
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:MOB_SEL -match '^[0-9, ]+$'); foreach($n in ($env:MOB_SEL -split '[, ]+')){ if($n -ne ''){ if([int]$n -lt 1 -or [int]$n -gt 5){ $ok = $false } } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:MOB_SEL -match '^[0-9, ]+$') -and ($env:MOB_SEL -match '[1-9]'); foreach($n in ($env:MOB_SEL -split '[, ]+')){ if($n -ne '' -and $n -notmatch '^[1-5]$'){ $ok = $false } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
     echo.
     echo  [¾È³»] ¹øÈ£´Â 1ºÎÅÍ 5 »çÀÌÀÇ ¼ýÀÚ¸¸, ½°Ç¥·Î ±¸ºÐÇØ¼­ ÀÔ·ÂÇÏ¼¼¿ä. ¿¹: 2,3
@@ -2343,6 +2536,9 @@ if defined DEV_PG (
 
 set TOTAL=0
 for %%v in (GIT NODE VSCODE PNPM GH BUN RUST BUILD PY UV OLLAMA DOCKER PG) do if defined DEV_%%v set /a TOTAL+=1
+set LIST_N=!TOTAL!
+if defined DEV_VERCEL set /a LIST_N+=1
+if defined DEV_SUPA set /a LIST_N+=1
 if !TOTAL! EQU 0 (
     echo.
     echo  [¾È³»] ¼³Ä¡ÇÒ µµ±¸°¡ ¾ø¾î¼­ Ã³À½ È­¸éÀ¸·Î µ¹¾Æ°©´Ï´Ù.
@@ -2351,7 +2547,7 @@ if !TOTAL! EQU 0 (
 )
 echo.
 echo  --------------------------------------------------
-echo  [!DEV_NAME! ¼³Ä¡ ¸ñ·Ï] !TOTAL!°³
+echo  [!DEV_NAME! ¼³Ä¡ ¸ñ·Ï] !LIST_N!°³
 if defined DEV_GIT echo    - Git
 if defined DEV_NODE echo    - Node.js LTS
 if defined DEV_PY echo    - Python 3
@@ -2390,7 +2586,7 @@ goto PRE_CHECK
 :INSTALL_DEV
 cls
 echo.
-echo  [!DEV_NAME! ¼³Ä¡] !TOTAL!°³ µµ±¸¸¦ ¼³Ä¡ÇÕ´Ï´Ù.
+echo  [!DEV_NAME! ¼³Ä¡] !LIST_N!°³ µµ±¸¸¦ ¼³Ä¡ÇÕ´Ï´Ù.
 echo.
 >> "%LOG_FILE%" echo === ºÐ¾ßº° ¼³Ä¡ ½ÃÀÛ [!DEV_NAME!]: %TIME% ===
 :: ÀÇÁ¸¼º ¼ø¼­: Git, Node.js, Python °è¿­, ÆíÁý±â, ºôµå µµ±¸, Rust, Docker, DB, npm µµ±¸
@@ -2423,6 +2619,7 @@ if errorlevel 1 (
     echo         [°Ç³Ê¶Ü] %~1 : npm À» Ã£Áö ¸øÇß½À´Ï´Ù. »õ ÅÍ¹Ì³Î¿¡¼­ ¸ÞÀÎ ¸Þ´º [5] ·Î ¼³Ä¡ÇÏ¼¼¿ä.
     >> "%LOG_FILE%" echo   %~1 npm ¾øÀ½, °Ç³Ê¶Ü
     >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] %~1 [npm ¾øÀ½]
+    set /a SKIP_COUNT+=1
     goto :eof
 )
 call :NPM_INSTALL %1 %2
@@ -2919,6 +3116,7 @@ if not exist "!PG_DATA!\PG_VERSION" (
 rmdir /s /q "!PG_DATA!"
 if exist "!PG_DATA!" (
     echo  [ÁÖÀÇ] µ¥ÀÌÅÍ Æú´õ¸¦ ¿ÏÀüÈ÷ Áö¿ìÁö ¸øÇß½À´Ï´Ù. Á÷Á¢ »èÁ¦ÇÏ¼¼¿ä: !PG_DATA!
+    set "REM_FAIL=1"
 ) else (
     echo  [¿Ï·á] µ¥ÀÌÅÍ Æú´õ¸¦ »èÁ¦Çß½À´Ï´Ù.
 )
@@ -2926,15 +3124,29 @@ goto :eof
 
 :: Á¦°Å: C++ ºôµå µµ±¸ [´Ù¸¥ °³¹ß µµ±¸µµ ¾µ ¼ö ÀÖ¾î¼­ ÇÑ ¹ø ´õ È®ÀÎ]
 :REMOVE_BUILDTOOLS
+winget list --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-source-agreements >nul 2>&1
+if "!errorlevel!"=="-1978335212" (
+    echo.
+    echo  [¾È³»] C++ ºôµå µµ±¸´Â ¼³Ä¡µÇ¾î ÀÖÁö ¾Ê¾Æ¿ä. Áö¿ï °ÍÀÌ ¾ø¾î¿ä.
+    rem µÚÀÇ ¿Ï·á ¾È³» ÁÙÀÌ ³ª¿ÀÁö ¾Ê°Ô ÇÔ
+    set "REM_FAIL=1"
+    goto :eof
+)
 echo.
 echo  [¾È³»] C++ ºôµå µµ±¸´Â Rust ¸»°í ´Ù¸¥ °³¹ß µµ±¸ [Visual Studio µî] µµ ¾µ ¼ö ÀÖ½À´Ï´Ù.
-set BT_RM=
-set /p BT_RM="  1=Á¦°Å / 2=Ãë¼Ò: "
-if not "!BT_RM!"=="1" (
+echo  Áö¿ì¸é µÇµ¹¸± ¼ö ¾ø¾î¿ä. Áö¿ì·Á¸é  »èÁ¦  ¶ó°í ÀÔ·ÂÇÏ¼¼¿ä. ±× ¹ÛÀÇ ÀÔ·ÂÀº Ãë¼ÒÀÔ´Ï´Ù.
+set "BT_RM="
+set /p BT_RM="  ÀÔ·Â: "
+if not "!BT_RM!"=="»èÁ¦" (
     set REM_CANCEL=1
     goto :eof
 )
 winget uninstall --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --silent
+winget list --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --accept-source-agreements >nul 2>&1
+if not "!errorlevel!"=="-1978335212" (
+    echo  [³²¾Æ ÀÖÀ½] C++ ºôµå µµ±¸°¡ ³²¾Æ ÀÖ°Å³ª Áö¿öÁ³´ÂÁö È®ÀÎÇÏÁö ¸øÇß¾î¿ä. ½ÃÀÛ ¸Þ´ºÀÇ Visual Studio Installer ¿¡¼­ È®ÀÎÇØ ÁÖ¼¼¿ä.
+    set "REM_FAIL=1"
+)
 goto :eof
 
 :: ============================================================
@@ -2957,13 +3169,6 @@ where scoop >nul 2>&1
 if not errorlevel 1 (
     echo         [°Ç³Ê¶Ü] scoop [ÀÌ¹Ì ¼³Ä¡µÊ]
     >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [scoop PATH]
-    set /a SKIP_COUNT+=1
-    >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] scoop
-    goto :eof
-)
-if "!UPGRADE_MODE!"=="remove" (
-    echo         [°Ç³Ê¶Ü] scoop [¼³Ä¡µÇ¾î ÀÖÁö ¾ÊÀ½]
-    >> "%LOG_FILE%" echo   °á°ú: °Ç³Ê¶Ü [Á¦°Å ¼±ÅÃ]
     set /a SKIP_COUNT+=1
     >> "%REPORT_FILE%.tmp" echo   [°Ç³Ê¶Ü] scoop
     goto :eof
@@ -3026,6 +3231,8 @@ goto :eof
 ::SC:  $core = Join-Path $root 'apps\scoop\current\bin\scoop.ps1'
 ::SC:  if ((Test-Path -LiteralPath $root -PathType Container) -and (Get-ChildItem -LiteralPath $root -Force | Select-Object -First 1)) {
 ::SC:    if (Test-Path -LiteralPath $core) { Note ('kept: the folder already holds scoop but its shim is missing: ' + $root); return 11 }
+::SC:    $other = @(Get-ChildItem -LiteralPath $root -Force | Where-Object { @('apps','buckets','cache','persist','shims','modules','workspace') -notcontains $_.Name })
+::SC:    if ($other.Count -gt 0) { Note ('kept: the folder holds other files and was not touched: ' + $root); return 11 }
 ::SC:    $moved = $root + '.broken-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 ::SC:    try { Rename-Item -LiteralPath $root -NewName (Split-Path -Leaf $moved) } catch { Note ('could not move the leftover folder: ' + $_.Exception.Message); return 23 }
 ::SC:    Note ('moved a leftover folder from an earlier stopped install to: ' + $moved)
@@ -3356,7 +3563,11 @@ goto DASH_BACK
 ::DB:  if ($path -eq '/api/info') {
 ::DB:    $free = -1
 ::DB:    try { $free = [int][math]::Floor((New-Object System.IO.DriveInfo($env:SystemDrive.Substring(0, 1))).AvailableFreeSpace / 1GB) } catch {}
-::DB:    $o = @{ admin = (Test-Admin); build = [Environment]::OSVersion.Version.Build; freeGB = $free; winget = [bool](Find-Winget); batDir = $batDir; running = (Child-Running); shortcut = (Test-ShortcutExists) }
+::DB:    $rs = [string]$env:KIT_RESUME
+::DB:    if ($rs -notmatch '^(1|2|3|4|easy)\z') { $rs = '' }
+::DB:    $ru = [string]$env:KIT_RESUME_UPG
+::DB:    if ($ru -notmatch '^(1|2)\z') { $ru = '1' }
+::DB:    $o = @{ admin = (Test-Admin); build = [Environment]::OSVersion.Version.Build; freeGB = $free; winget = [bool](Find-Winget); batDir = $batDir; running = (Child-Running); shortcut = (Test-ShortcutExists); resume = $rs; resumeUpg = $ru }
 ::DB:    Send-Reply $ctx (To-Json $o) 'application/json' 200 ''; return
 ::DB:  }
 ::DB:  if ($path -eq '/api/net') { Send-Reply $ctx (To-Json @{ net = (Test-Net) }) 'application/json' 200 ''; return }
@@ -3412,8 +3623,16 @@ goto DASH_BACK
 ::DB:    Send-Reply $ctx '{"err":"kind"}' 'application/json' 400 ''; return
 ::DB:  }
 ::DB:  if ($path -eq '/api/elevate') {
+::DB:    # keep the chosen plan across the UAC prompt (environment variables do not cross it)
+::DB:    $act = [string]$body.act
+::DB:    $upg = [string]$body.upg
+::DB:    $more = ''
+::DB:    if ($act -match '^(1|2|3|4|easy)\z') {
+::DB:      if ($upg -notmatch '^(1|2)\z') { $upg = '1' }
+::DB:      $more = ' --resume ' + $act + ' ' + $upg
+::DB:    }
 ::DB:    try {
-::DB:      Start-Process -FilePath $env:ComSpec -ArgumentList ('/c ""' + $bat + '""') -Verb RunAs
+::DB:      Start-Process -FilePath $env:ComSpec -ArgumentList ('/c ""' + $bat + '"' + $more + '"') -Verb RunAs
 ::DB:      $script:quit = $true
 ::DB:      Send-Reply $ctx '{"ok":true}' 'application/json' 200 ''
 ::DB:    } catch { Send-Reply $ctx '{"err":"cancel"}' 'application/json' 200 '' }
@@ -3632,6 +3851,29 @@ goto DASH_BACK
 ::HT:.more{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;margin-top:10px}
 ::HT:.more>b{font-size:15px;margin-right:4px}
 ::HT:.more .small{flex-basis:100%;font-size:14px;color:var(--ink3)}
+::HT:.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--sh1)}
+::HT:.fold>summary:hover{border-color:#B8C1DA}
+::HT:.fold>summary::-webkit-details-marker{display:none}
+::HT:.fold>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s}
+::HT:.fold[open]>summary::after{transform:rotate(-135deg)}
+::HT:.fold>summary b{display:block;font-size:17px}
+::HT:.fold>summary small{display:block;font-size:14px;color:var(--ink3)}
+::HT:.fold>.stack{padding-top:8px}
+::HT:#s-home .more{border-top:0;padding-top:0;margin-top:-4px}
+::HT:.danger{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;font-size:14px;color:var(--ink3)}
+::HT:.danger .btn,.danger .btn .ic{color:var(--bad)}
+::HT:.danger .btn{border-color:var(--badln)}
+::HT:.danger .btn:hover{background:#FFF7F6;border-color:var(--bad)}
+::HT:.how{list-style:none;margin:0;padding:0;counter-reset:how;display:flex;flex-direction:column;gap:10px}
+::HT:.how li{counter-increment:how;position:relative;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:18px 22px 18px 70px}
+::HT:.how li::before{content:counter(how);position:absolute;left:22px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+::HT:.how b{display:block;font-size:17px}
+::HT:.how span{display:block;font-size:15px;color:var(--ink2)}
+::HT:.how .next{margin-top:12px}
+::HT:.how .say{margin-top:10px;padding:13px 16px;border-radius:var(--r1);background:var(--pri-t);color:var(--ink);font-weight:600;user-select:all}
+::HT:.rest{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;background:#FFF9E8;border:1px solid var(--warnln);border-radius:var(--r2);padding:18px 22px;color:#4B2F00}
+::HT:.rest span{flex:1 1 320px}
+::HT:.rest .btn{height:54px;padding:0 28px;font-size:17px;border-radius:16px}
 ::HT:.steps{display:flex;align-items:center;gap:10px}
 ::HT:.step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink3)}
 ::HT:.step i{box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
@@ -3665,7 +3907,7 @@ goto DASH_BACK
 ::HT:.item.admin .tg{background:var(--warnbg);color:var(--warn)}
 ::HT:.item.fail{background:#FFFAF9}
 ::HT:.item.fail .tg{background:var(--badbg);color:var(--bad)}
-::HT:.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+::HT:.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
 ::HT:.opt{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:var(--r2);padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 ::HT:.opt:hover{border-color:#B8C1DA}
 ::HT:.opt.sel{border-color:var(--pri);background:#F7F9FF;box-shadow:0 0 0 4px rgba(43,89,255,.1)}
@@ -3717,25 +3959,26 @@ goto DASH_BACK
 ::HT:.fix{background:#FFFAF9;border:1px solid var(--badln);border-radius:var(--r2);padding:20px 22px}
 ::HT:.fix h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:18px;color:var(--bad)}
 ::HT:.fix h3 .ic{width:22px;height:22px}
-::HT:.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+::HT:.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}
 ::HT:.fix .acts button{text-align:left;height:auto;padding:13px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:var(--r1)}
 ::HT:.fix .acts small{font-weight:400;color:var(--ink2);font-size:13.5px}
 ::HT:.group{background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:18px 22px 20px}
 ::HT:.group h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:17px}
 ::HT:.group h3 .gc{font-size:13.5px;font-weight:600;color:var(--ink3)}
-::HT:.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 22px}
-::HT:.res div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+::HT:.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px 22px}
+::HT:.res div{display:flex;gap:10px;align-items:baseline;font-size:15px;min-width:0}
+::HT:.res div>span:last-child{min-width:0;overflow-wrap:anywhere}
 ::HT:.res .o,.res .x{flex:none;min-width:54px;text-align:center;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px}
 ::HT:.res .o{background:var(--okbg);color:var(--ok)}
 ::HT:.res .x{background:#EEF1F9;color:var(--ink3)}
-::HT:.res small{color:var(--ink3);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+::HT:.res small{color:var(--ink3);font-size:13px}
 ::HT:details.faq{background:#fff;border-radius:var(--r1);box-shadow:var(--sh1);padding:0 20px}
 ::HT:details.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
 ::HT:details.faq summary::-webkit-details-marker{display:none}
 ::HT:details.faq summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
 ::HT:details.faq[open] summary::after{transform:rotate(-135deg)}
 ::HT:details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-height:1.7}
-::HT:.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
+::HT:.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
 ::HT:.gloss div{font-size:15px;color:var(--ink2)}
 ::HT:.gloss b{display:block;color:var(--ink)}
 ::HT:#s-confirm>.foot{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:18px 16px 20px;background:linear-gradient(to top,var(--bg) 64%,rgba(242,244,250,0))}
@@ -3805,23 +4048,32 @@ goto DASH_BACK
 ::HT:    </div>
 ::HT:  </div>
 ::HT:  <div id="notes" class="stack"></div>
-::HT:  <div class="sech"><h2>&#xc218;&#xc900;&#xc5d0; &#xb9de;&#xac8c; &#xace0;&#xb974;&#xae30;</h2><span class="m">&#xc624;&#xb978;&#xcabd;&#xc73c;&#xb85c; &#xac08;&#xc218;&#xb85d; &#xb354; &#xb9ce;&#xc774; &#xc124;&#xce58;&#xb3fc;&#xc694;</span></div>
-::HT:  <div class="cards" id="cards"></div>
-::HT:  <div class="sech"><h2>&#xb354; &#xd558;&#xace0; &#xc2f6;&#xc740; &#xc77c;&#xc774; &#xc788;&#xb098;&#xc694;?</h2><span class="m">&#xb204;&#xb974;&#xba74; &#xac80;&#xc740; &#xcc3d;&#xc774; &#xc5f4;&#xb9ac;&#xace0;, &#xadf8; &#xc77c;&#xc774; &#xbc14;&#xb85c; &#xc2dc;&#xc791;&#xb3fc;&#xc694;</span></div>
-::HT:  <div class="tiles">
-::HT:    <button class="tile" data-act="menu" data-go="8"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></i><span class="tx"><b>&#xc9c1;&#xc811; &#xb2e4;&#xc6b4;&#xb85c;&#xb4dc;</b><small>&#xc790;&#xb3d9; &#xc124;&#xce58;&#xac00; &#xc548; &#xb420; &#xb54c; &#xacf5;&#xc2dd; &#xc0ac;&#xc774;&#xd2b8;&#xc5d0;&#xc11c; &#xbc1b;&#xc544;&#xc694;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="5"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg></i><span class="tx"><b>&#xc120;&#xd0dd; &#xc124;&#xce58;</b><small>&#xbaa9;&#xb85d;&#xc5d0;&#xc11c; &#xc6d0;&#xd558;&#xb294; &#xac83;&#xb9cc; &#xace8;&#xb77c;&#xc11c; &#xc124;&#xce58;&#xd574;&#xc694;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="6"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></i><span class="tx"><b>&#xc5c5;&#xb370;&#xc774;&#xd2b8;</b><small>&#xc124;&#xce58;&#xb41c; &#xb3c4;&#xad6c;&#xb97c; &#xbaa8;&#xb450; &#xcd5c;&#xc2e0;&#xc73c;&#xb85c; &#xc62c;&#xb824;&#xc694;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="7"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></i><span class="tx"><b>&#xc81c;&#xac70;</b><small>&#xc124;&#xce58;&#xd55c; &#xb3c4;&#xad6c;&#xb97c; &#xace8;&#xb77c;&#xc11c;, &#xb610;&#xb294; &#xc804;&#xbd80; &#xc9c0;&#xc6cc;&#xc694;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="M"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></i><span class="tx"><b>&#xbaa8;&#xbc14;&#xc77c; &#xc571; &#xac1c;&#xbc1c;</b><small>&#xd3f0; &#xc571; &#xb9cc;&#xb4e4;&#xae30; &#xd658;&#xacbd; (Flutter, Android Studio)</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="D"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></i><span class="tx"><b>&#xbd84;&#xc57c;&#xbcc4; &#xac1c;&#xbc1c; &#xd658;&#xacbd;</b><small>&#xc6f9; &#xb7; &#xb370;&#xc2a4;&#xd06c;&#xd1b1; &#xb7; &#xc11c;&#xbc84; &#xb7; &#xb9c8;&#xd06c;&#xb2e4;&#xc6b4; &#xbdf0;&#xc5b4;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="S"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span class="tx"><b>scoop &#xc124;&#xce58;</b><small>&#xd504;&#xb85c;&#xadf8;&#xb7a8; &#xc124;&#xce58;&#xb97c; &#xb3c4;&#xc640;&#xc8fc;&#xb294; &#xb3c4;&#xad6c;</small></span></button>
-::HT:    <button class="tile" data-act="menu" data-go="V"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></i><span class="tx"><b>&#xbc84;&#xc804; &#xc120;&#xd0dd; &#xc124;&#xce58;</b><small>Python &#xb7; Java &#xb7; Ruby &#xb97c; &#xc6d0;&#xd558;&#xb294; &#xbc84;&#xc804;&#xc73c;&#xb85c;</small></span></button>
-::HT:  </div>
+::HT:  <details class="fold" id="fold">
+::HT:    <summary><span><b>&#xb2e4;&#xb978; &#xbc29;&#xbc95;&#xc73c;&#xb85c; &#xc124;&#xce58;&#xd558;&#xae30;</b><small>&#xb354; &#xb9ce;&#xc774; &#xc124;&#xce58;&#xd558;&#xac70;&#xb098;, &#xace8;&#xb77c;&#xc11c; &#xc124;&#xce58;&#xd558;&#xac70;&#xb098;, &#xc9c1;&#xc811; &#xbc1b;&#xace0; &#xc2f6;&#xc744; &#xb54c;&#xb9cc; &#xd3bc;&#xce58;&#xc138;&#xc694;</small></span></summary>
+::HT:    <div class="stack">
+::HT:      <div class="sech"><h2>&#xb354; &#xb9ce;&#xc774; &#xc124;&#xce58;&#xd558;&#xae30;</h2><span class="m">&#xc624;&#xb978;&#xcabd;&#xc73c;&#xb85c; &#xac08;&#xc218;&#xb85d; &#xb354; &#xb9ce;&#xc774; &#xc124;&#xce58;&#xb3fc;&#xc694;</span></div>
+::HT:      <div class="cards" id="cards"></div>
+::HT:      <div class="sech"><h2>&#xace8;&#xb77c;&#xc11c; &#xd558;&#xae30;</h2><span class="m">&#xb204;&#xb974;&#xba74; &#xac80;&#xc740; &#xcc3d;&#xc774; &#xc5f4;&#xb824;&#xc694;. &#xadf8; &#xcc3d;&#xc5d0;&#xc11c; &#xbc88;&#xd638;&#xb97c; &#xace0;&#xb974;&#xba74; &#xb3fc;&#xc694;</span></div>
+::HT:      <div class="tiles">
+::HT:        <button class="tile" data-act="menu" data-go="8"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></i><span class="tx"><b>&#xc9c1;&#xc811; &#xb2e4;&#xc6b4;&#xb85c;&#xb4dc;</b><small>&#xc790;&#xb3d9; &#xc124;&#xce58;&#xac00; &#xc548; &#xb420; &#xb54c; &#xacf5;&#xc2dd; &#xc0ac;&#xc774;&#xd2b8;&#xc5d0;&#xc11c; &#xbc1b;&#xc544;&#xc694;</small></span></button>
+::HT:        <button class="tile" data-act="menu" data-go="5"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg></i><span class="tx"><b>&#xc120;&#xd0dd; &#xc124;&#xce58;</b><small>&#xbaa9;&#xb85d;&#xc5d0;&#xc11c; &#xc6d0;&#xd558;&#xb294; &#xac83;&#xb9cc; &#xace8;&#xb77c;&#xc11c; &#xc124;&#xce58;&#xd574;&#xc694;</small></span></button>
+::HT:        <button class="tile" data-act="menu" data-go="M"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></i><span class="tx"><b>&#xbaa8;&#xbc14;&#xc77c; &#xc571; &#xac1c;&#xbc1c;</b><small>&#xd3f0; &#xc571; &#xb9cc;&#xb4e4;&#xae30; &#xd658;&#xacbd; (Flutter, Android Studio)</small></span></button>
+::HT:        <button class="tile" data-act="menu" data-go="D"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></i><span class="tx"><b>&#xbd84;&#xc57c;&#xbcc4; &#xac1c;&#xbc1c; &#xd658;&#xacbd;</b><small>&#xc6f9; &#xb7; &#xb370;&#xc2a4;&#xd06c;&#xd1b1; &#xb7; &#xc11c;&#xbc84; &#xb7; &#xb9c8;&#xd06c;&#xb2e4;&#xc6b4; &#xbdf0;&#xc5b4;</small></span></button>
+::HT:        <button class="tile" data-act="menu" data-go="S"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span class="tx"><b>scoop &#xc124;&#xce58;</b><small>&#xd504;&#xb85c;&#xadf8;&#xb7a8; &#xc124;&#xce58;&#xb97c; &#xb3c4;&#xc640;&#xc8fc;&#xb294; &#xb3c4;&#xad6c;</small></span></button>
+::HT:        <button class="tile" data-act="menu" data-go="V"><i class="ti"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></i><span class="tx"><b>&#xbc84;&#xc804; &#xc120;&#xd0dd; &#xc124;&#xce58;</b><small>Python &#xb7; Java &#xb7; Ruby &#xb97c; &#xc6d0;&#xd558;&#xb294; &#xbc84;&#xc804;&#xc73c;&#xb85c;</small></span></button>
+::HT:      </div>
+::HT:    </div>
+::HT:  </details>
+::HT:  <div class="sech"><h2>&#xad00;&#xb9ac;</h2><span class="m">&#xc124;&#xce58;&#xd55c; &#xb4a4;&#xc5d0; &#xc4f0;&#xb294; &#xbc84;&#xd2bc;&#xc774;&#xc5d0;&#xc694;</span></div>
 ::HT:  <div class="more">
 ::HT:    <button class="btn ghost" data-act="check"><svg class="ic" aria-hidden="true"><use href="#i-checklist"/></svg>&#xc798; &#xae54;&#xb838;&#xb294;&#xc9c0; &#xd655;&#xc778;</button>
+::HT:    <button class="btn ghost" data-act="menu" data-go="6"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>&#xc5c5;&#xb370;&#xc774;&#xd2b8;</button>
 ::HT:    <button class="btn ghost" data-act="dir"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>&#xc124;&#xce58; &#xae30;&#xb85d; &#xd3f4;&#xb354; &#xc5f4;&#xae30;</button>
 ::HT:    <button class="btn ghost" data-act="menu"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg>&#xac80;&#xc740; &#xcc3d; &#xc804;&#xccb4; &#xba54;&#xb274; &#xc5f4;&#xae30;</button>
+::HT:  </div>
+::HT:  <div class="danger">
+::HT:    <button class="btn ghost" data-act="menu" data-go="7"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>&#xc81c;&#xac70;</button>
+::HT:    <span>&#xac80;&#xc740; &#xcc3d;&#xc774; &#xc5f4;&#xb824;&#xc694;. &#xc9c0;&#xc6b8; &#xbaa9;&#xb85d;&#xc744; &#xba3c;&#xc800; &#xbcf4;&#xc5ec; &#xc8fc;&#xace0;, &#xc9c1;&#xc811; &#xd655;&#xc778;&#xd574;&#xc57c; &#xc9c0;&#xc6cc;&#xc838;&#xc694;.</span>
 ::HT:  </div>
 ::HT:</section>
 ::HT:
@@ -3851,10 +4103,17 @@ goto DASH_BACK
 ::HT:<section class="scr stack" id="s-done" hidden>
 ::HT:  <div class="steps" id="st-done"></div>
 ::HT:  <div class="hd"><div class="seal ok" id="d-seal"></div><div><h1 id="d-title"></h1><p class="sub" id="d-sub"></p></div></div>
+::HT:  <div id="d-rest"></div>
 ::HT:  <div class="counts" id="d-counts"></div>
-::HT:  <div id="d-admin"></div>
 ::HT:  <div id="d-fix" class="stack"></div>
-::HT:  <h2>&#xc774;&#xc81c; &#xc774;&#xb807;&#xac8c; &#xd574;&#xbcf4;&#xc138;&#xc694;</h2>
+::HT:  <div id="d-start" class="stack">
+::HT:    <h2>&#xc774;&#xc81c; &#xc774;&#xb807;&#xac8c; &#xd574;&#xbcf4;&#xc138;&#xc694;</h2>
+::HT:    <ol class="how">
+::HT:      <li><b>AI &#xc571;&#xc744; &#xbc1b;&#xc544;&#xc11c; &#xc5f4;&#xc5b4;&#xc694;</b><span>&#xb458; &#xc911; &#xd558;&#xb098;&#xb9cc; &#xc788;&#xc73c;&#xba74; &#xb3fc;&#xc694;.</span><div class="next"><button class="btn soft" data-act="url" data-u="https://claude.com/ko-kr/download">Claude &#xbc1b;&#xae30;</button><button class="btn soft" data-act="url" data-u="https://cursor.com/ko/download">Cursor &#xbc1b;&#xae30;</button></div></li>
+::HT:      <li><b>&#xb85c;&#xadf8;&#xc778;&#xd574;&#xc694;</b><span>&#xc571;&#xc774; &#xc548;&#xb0b4;&#xd558;&#xb294; &#xb300;&#xb85c; &#xacc4;&#xc815;&#xc744; &#xb9cc;&#xb4e4;&#xac70;&#xb098; &#xb85c;&#xadf8;&#xc778;&#xd574;&#xc694;. &#xb3c8;&#xc744; &#xb0b4;&#xb77c;&#xb294; &#xd654;&#xba74;&#xc774; &#xb098;&#xc624;&#xba74; &#xc694;&#xae08;&#xc744; &#xba3c;&#xc800; &#xd655;&#xc778;&#xd558;&#xc138;&#xc694;.</span></li>
+::HT:      <li><b>&#xc774; &#xbb38;&#xc7a5;&#xc744; &#xbd99;&#xc5ec; &#xb123;&#xc5b4;&#xc694;</b><span class="say" id="say">&#xac04;&#xb2e8;&#xd55c; &#xba54;&#xbaa8; &#xc571;&#xc744; HTML &#xd30c;&#xc77c; &#xd558;&#xb098;&#xb85c; &#xb9cc;&#xb4e4;&#xc5b4; &#xc918;. &#xc800;&#xc7a5;&#xd558;&#xace0; &#xc5ec;&#xb294; &#xbc29;&#xbc95;&#xb3c4; &#xc544;&#xc8fc; &#xc27d;&#xac8c; &#xc54c;&#xb824; &#xc918;.</span><div class="next"><button class="btn soft" data-act="say">&#xbb38;&#xc7a5; &#xbcf5;&#xc0ac;</button></div></li>
+::HT:    </ol>
+::HT:  </div>
 ::HT:  <div class="next" id="d-next"></div>
 ::HT:  <div class="note info"><i class="ni"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></i><span class="nt">&#xbc29;&#xae08; &#xc124;&#xce58;&#xd55c; &#xd504;&#xb85c;&#xadf8;&#xb7a8;&#xc740; &#xc0c8;&#xb85c; &#xc5f0; &#xcc3d;&#xc5d0;&#xc11c; &#xc798; &#xbcf4;&#xc5ec;&#xc694;. &#xc774;&#xbbf8; &#xc5f4;&#xb824; &#xc788;&#xb358; &#xd130;&#xbbf8;&#xb110; &#xcc3d;&#xc740; &#xb2eb;&#xc558;&#xb2e4;&#xac00; &#xb2e4;&#xc2dc; &#xc5f4;&#xc5b4; &#xc8fc;&#xc138;&#xc694;.</span></div>
 ::HT:  <div class="list" id="d-list"></div>
@@ -3869,11 +4128,11 @@ goto DASH_BACK
 ::HT:<section class="scr stack" id="s-help" hidden>
 ::HT:  <div><h1>&#xb3c4;&#xc6c0;&#xc774; &#xd544;&#xc694;&#xd558;&#xc138;&#xc694;?</h1><p class="sub">&#xc790;&#xc8fc; &#xb9c9;&#xd788;&#xb294; &#xacf3;&#xc744; &#xbaa8;&#xc558;&#xc5b4;&#xc694;. &#xb20c;&#xb7ec;&#xc11c; &#xd3bc;&#xccd0; &#xbcf4;&#xc138;&#xc694;.</p></div>
 ::HT:  <details class="faq"><summary>&#xd654;&#xba74;&#xc774; &#xba48;&#xcd98; &#xac83; &#xac19;&#xc544;&#xc694;</summary><p>&#xd504;&#xb85c;&#xadf8;&#xb7a8;&#xc744; &#xb0b4;&#xb824;&#xbc1b;&#xb294; &#xb3d9;&#xc548;&#xc5d0;&#xb294; &#xba87; &#xbd84;&#xc529; &#xc870;&#xc6a9;&#xd560; &#xc218; &#xc788;&#xc5b4;&#xc694;. &#xc9c4;&#xd589; &#xb9c9;&#xb300;&#xac00; &#xbcf4;&#xc774;&#xba74; &#xacc4;&#xc18d; &#xd558;&#xace0; &#xc788;&#xb294; &#xac70;&#xc608;&#xc694;. &#xd55c;&#xcc38; &#xc9c0;&#xb098;&#xb3c4; &#xadf8;&#xb300;&#xb85c;&#xba74; [&#xadf8;&#xb9cc;&#xd558;&#xae30;]&#xb97c; &#xb204;&#xb974;&#xace0; &#xb2e4;&#xc2dc; &#xc2dc;&#xb3c4;&#xd574; &#xc8fc;&#xc138;&#xc694;.</p></details>
-::HT:  <details class="faq"><summary>&#x201c;&#xd5c8;&#xc6a9;&#xd558;&#xc2dc;&#xaca0;&#xc2b5;&#xb2c8;&#xae4c;?&#x201d; &#xcc3d;&#xc774; &#xb5a0;&#xc694;</summary><p>&#xc708;&#xb3c4;&#xc6b0;&#xac00; &#xd5c8;&#xb77d;&#xc744; &#xbb3c;&#xc5b4;&#xbcf4;&#xb294; &#xcc3d;&#xc774;&#xc5d0;&#xc694;. &#xc124;&#xce58; &#xd504;&#xb85c;&#xadf8;&#xb7a8;&#xc774; &#xaf2d; &#xd544;&#xc694;&#xd55c; &#xc77c;&#xc744; &#xd558;&#xb824;&#xb294; &#xac83;&#xc774;&#xb2c8; [&#xc608;]&#xb97c; &#xb204;&#xb974;&#xba74; &#xb3fc;&#xc694;. &#xc774; &#xb3c4;&#xc6b0;&#xbbf8;&#xb294; &#xadf8; &#xcc3d;&#xc744; &#xb300;&#xc2e0; &#xb20c;&#xb7ec; &#xc8fc;&#xc9c0; &#xbabb;&#xd574;&#xc694;(Windows &#xbcf4;&#xc548; &#xaddc;&#xce59;). &#xd5c8;&#xb77d; &#xcc3d;&#xc774; &#xaf2d; &#xb5a0;&#xc57c; &#xd558;&#xb294; &#xd504;&#xb85c;&#xadf8;&#xb7a8;(Node.js, Java, Go &#xb4f1;)&#xc740; &#xad00;&#xb9ac;&#xc790; &#xad8c;&#xd55c;&#xc774; &#xc544;&#xb2c8;&#xba74; &#xac74;&#xb108;&#xb6f0;&#xace0;, &#xb05d; &#xd654;&#xba74;&#xc5d0;&#xc11c; &#xc54c;&#xb824;&#xc918;&#xc694;.</p></details>
-::HT:  <details class="faq"><summary>&#xc124;&#xce58;&#xd558;&#xc9c0; &#xbabb;&#xd55c; &#xac8c; &#xc788;&#xc5b4;&#xc694;</summary><p>&#xb05d; &#xd654;&#xba74;&#xc5d0;&#xc11c; [&#xb2e4;&#xc2dc; &#xc2dc;&#xb3c4;], [&#xc9c1;&#xc811; &#xbc1b;&#xae30;], [&#xb3c4;&#xc6c0; &#xc694;&#xccad; &#xae00; &#xbcf5;&#xc0ac;] &#xc911; &#xd558;&#xb098;&#xb97c; &#xb20c;&#xb7ec; &#xbcf4;&#xc138;&#xc694;. &#xc774;&#xbbf8; &#xc124;&#xce58;&#xb41c; &#xac83;&#xc740; &#xac74;&#xb108;&#xb6f0;&#xb2c8; &#xb2e4;&#xc2dc; &#xd574;&#xb3c4; &#xc548;&#xc804;&#xd574;&#xc694;.</p></details>
+::HT:  <details class="faq"><summary>&#x201c;&#xd5c8;&#xc6a9;&#xd558;&#xc2dc;&#xaca0;&#xc2b5;&#xb2c8;&#xae4c;?&#x201d; &#xcc3d;&#xc774; &#xb5a0;&#xc694;</summary><p>&#xc708;&#xb3c4;&#xc6b0;&#xac00; &#xd5c8;&#xb77d;&#xc744; &#xbb3c;&#xc5b4;&#xbcf4;&#xb294; &#xcc3d;&#xc774;&#xc5d0;&#xc694;. &#xc124;&#xce58; &#xd504;&#xb85c;&#xadf8;&#xb7a8;&#xc774; &#xaf2d; &#xd544;&#xc694;&#xd55c; &#xc77c;&#xc744; &#xd558;&#xb824;&#xb294; &#xac83;&#xc774;&#xb2c8; [&#xc608;]&#xb97c; &#xb204;&#xb974;&#xba74; &#xb3fc;&#xc694;. &#xc774; &#xb3c4;&#xc6b0;&#xbbf8;&#xb294; &#xadf8; &#xcc3d;&#xc744; &#xb300;&#xc2e0; &#xb20c;&#xb7ec; &#xc8fc;&#xc9c0; &#xbabb;&#xd574;&#xc694;(Windows &#xbcf4;&#xc548; &#xaddc;&#xce59;). &#xd5c8;&#xb77d; &#xcc3d;&#xc774; &#xaf2d; &#xb5a0;&#xc57c; &#xd558;&#xb294; &#xd504;&#xb85c;&#xadf8;&#xb7a8;(Node.js, Java, Go &#xb4f1;)&#xc740; &#xad00;&#xb9ac;&#xc790; &#xad8c;&#xd55c;&#xc774; &#xc544;&#xb2c8;&#xba74; &#xac74;&#xb108;&#xb6f0;&#xace0;, &#xb05d; &#xd654;&#xba74;&#xc758; [&#xb9c8;&#xc800; &#xc124;&#xce58;&#xd558;&#xae30;]&#xb85c; &#xc774;&#xc5b4;&#xc11c; &#xc124;&#xce58;&#xd560; &#xc218; &#xc788;&#xc5b4;&#xc694;.</p></details>
+::HT:  <details class="faq"><summary>&#xc124;&#xce58;&#xd558;&#xc9c0; &#xbabb;&#xd55c; &#xac8c; &#xc788;&#xc5b4;&#xc694;</summary><p>&#xb05d; &#xd654;&#xba74;&#xc758; [&#xb9c8;&#xc800; &#xc124;&#xce58;&#xd558;&#xae30;]&#xb97c; &#xb20c;&#xb7ec; &#xbcf4;&#xc138;&#xc694;. &#xc774;&#xbbf8; &#xc124;&#xce58;&#xb41c; &#xac83;&#xc740; &#xac74;&#xb108;&#xb6f0;&#xb2c8; &#xb2e4;&#xc2dc; &#xd574;&#xb3c4; &#xc548;&#xc804;&#xd574;&#xc694;. &#xadf8;&#xb798;&#xb3c4; &#xc548; &#xb418;&#xba74; [&#xc9c1;&#xc811; &#xbc1b;&#xae30;]&#xb098; [&#xb3c4;&#xc6c0; &#xc694;&#xccad; &#xae00; &#xbcf5;&#xc0ac;]&#xb97c; &#xc4f0;&#xc138;&#xc694;.</p></details>
 ::HT:  <details class="faq"><summary>&#xc124;&#xce58; &#xc911;&#xc5d0; &#xcef4;&#xd4e8;&#xd130;&#xb97c; &#xaebc;&#xb3c4; &#xb418;&#xb098;&#xc694;?</summary><p>&#xb044;&#xc9c0; &#xb9c8;&#xc138;&#xc694;. &#xc911;&#xac04;&#xc5d0; &#xaebc;&#xc84c;&#xb2e4;&#xba74; &#xb2e4;&#xc2dc; &#xc5f4;&#xc5b4;&#xc11c; &#xac19;&#xc740; &#xc124;&#xce58;&#xb97c; &#xd574;&#xb3c4; &#xb3fc;&#xc694;. &#xc774;&#xbbf8; &#xc124;&#xce58;&#xb41c; &#xac83;&#xc740; &#xac74;&#xb108;&#xb6f0;&#xc5b4;&#xc694;.</p></details>
-::HT:  <details class="faq"><summary>&#xb098;&#xc911;&#xc5d0; &#xc9c0;&#xc6b0;&#xace0; &#xc2f6;&#xc5b4;&#xc694;</summary><p>&#xcc98;&#xc74c; &#xd654;&#xba74; &#xc544;&#xb798;&#xcabd;&#xc758; [&#xc81c;&#xac70;]&#xb97c; &#xb204;&#xb974;&#xc138;&#xc694;. &#xac80;&#xc740; &#xcc3d;&#xc774; &#xc5f4;&#xb9ac;&#xace0; &#xc9c0;&#xc6b0;&#xae30;&#xac00; &#xbc14;&#xb85c; &#xc2dc;&#xc791;&#xb3fc;&#xc694;.</p></details>
-::HT:  <details class="faq"><summary>&#xc124;&#xce58;&#xd55c; &#xb4a4; &#xbb58; &#xd574;&#xc57c; &#xd560;&#xc9c0; &#xbaa8;&#xb974;&#xaca0;&#xc5b4;&#xc694;</summary><p>1) &#xc2dc;&#xc791; &#xba54;&#xb274;&#xc5d0;&#xc11c; VS Code&#xb97c; &#xc5f4;&#xc5b4;&#xc694;. 2) Claude&#xc5d0; &#xb85c;&#xadf8;&#xc778;&#xd574;&#xc694;(Claude Desktop &#xc571;&#xc744; &#xbc1b;&#xc544;&#xc11c; &#xb85c;&#xadf8;&#xc778;). 3) &#xc0c8; &#xd3f4;&#xb354;&#xb97c; &#xc5f4;&#xace0;, &#xb9cc;&#xb4e4;&#xace0; &#xc2f6;&#xc740; &#xac83;&#xc744; &#xd55c;&#xad6d;&#xc5b4;&#xb85c; &#xadf8;&#xb300;&#xb85c; &#xc801;&#xc5b4; &#xbcf4;&#xc138;&#xc694;. &#xc608;: &#x201c;&#xac04;&#xb2e8;&#xd55c; &#xba54;&#xbaa8; &#xc571; &#xb9cc;&#xb4e4;&#xc5b4;&#xc918;&#x201d;.</p></details>
+::HT:  <details class="faq"><summary>&#xb098;&#xc911;&#xc5d0; &#xc9c0;&#xc6b0;&#xace0; &#xc2f6;&#xc5b4;&#xc694;</summary><p>&#xcc98;&#xc74c; &#xd654;&#xba74; &#xb9e8; &#xc544;&#xb798;&#xc758; [&#xc81c;&#xac70;]&#xb97c; &#xb204;&#xb974;&#xc138;&#xc694;. &#xac80;&#xc740; &#xcc3d;&#xc774; &#xc5f4;&#xb9ac;&#xba74; &#xbc88;&#xd638;&#xb97c; &#xace0;&#xb974;&#xc138;&#xc694;. &#xc9c0;&#xc6b8; &#xbaa9;&#xb85d;&#xc744; &#xba3c;&#xc800; &#xbcf4;&#xc5ec; &#xc8fc;&#xace0;, &#xd655;&#xc778; &#xb0b1;&#xb9d0; &#x2018;&#xc0ad;&#xc81c;&#x2019;&#xb97c; &#xc785;&#xb825;&#xd574;&#xc57c; &#xc9c0;&#xc6cc;&#xc838;&#xc694;. &#xc6d0;&#xb798; &#xc4f0;&#xb358; &#xd504;&#xb85c;&#xadf8;&#xb7a8;&#xc774; &#xbaa9;&#xb85d;&#xc5d0; &#xc788;&#xc73c;&#xba74; &#xcde8;&#xc18c;&#xd558;&#xc138;&#xc694;.</p></details>
+::HT:  <details class="faq"><summary>&#xc124;&#xce58;&#xd55c; &#xb4a4; &#xbb58; &#xd574;&#xc57c; &#xd560;&#xc9c0; &#xbaa8;&#xb974;&#xaca0;&#xc5b4;&#xc694;</summary><p>1) Claude &#xb610;&#xb294; Cursor &#xc571;&#xc744; &#xbc1b;&#xc544;&#xc11c; &#xc5f4;&#xc5b4;&#xc694;. 2) &#xb85c;&#xadf8;&#xc778;&#xd574;&#xc694;. 3) &#xb9cc;&#xb4e4;&#xace0; &#xc2f6;&#xc740; &#xac83;&#xc744; &#xd55c;&#xad6d;&#xc5b4;&#xb85c; &#xadf8;&#xb300;&#xb85c; &#xc801;&#xc5b4; &#xbcf4;&#xc138;&#xc694;. &#xc608;: &#x201c;&#xac04;&#xb2e8;&#xd55c; &#xba54;&#xbaa8; &#xc571;&#xc744; HTML &#xd30c;&#xc77c; &#xd558;&#xb098;&#xb85c; &#xb9cc;&#xb4e4;&#xc5b4; &#xc918;&#x201d;.</p></details>
 ::HT:  <h2>&#xc5b4;&#xb824;&#xc6b4; &#xb9d0; &#xd480;&#xc774;</h2>
 ::HT:  <div class="gloss" id="gloss"></div>
 ::HT:  <div class="foot"><button class="btn ghost" data-act="dir">&#xc124;&#xce58; &#xae30;&#xb85d; &#xd3f4;&#xb354; &#xc5f4;&#xae30;</button><button class="btn ghost" data-act="copyhelp">&#xb3c4;&#xc6c0; &#xc694;&#xccad; &#xae00; &#xbcf5;&#xc0ac;&#xd558;&#xae30;</button><button class="btn pri" data-act="back">&#xb3cc;&#xc544;&#xac00;&#xae30;</button></div>
@@ -3926,8 +4185,8 @@ goto DASH_BACK
 ::HT:var B3=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','scoop'];
 ::HT:var B4=['Git','Git LFS','Python 3','Node.js LTS','GitHub CLI','PowerShell 7','pnpm','Bun','Ollama','VS Code','Windows Terminal','Java 21 LTS','Go','Rust','Flutter+Dart','Stripe CLI','Ruby','PHP','scoop'];
 ::HT:var LV={
-::HT:'1':{name:'\uc655\ucd08\ubcf4',who:'\ucc98\uc74c \uc2dc\uc791\ud558\ub294 \ubd84',min:7,gb:1,disk:3,tools:B1,extra:'Claude Code CLI',blurb:'\ucf54\ub4dc\ub97c \uc4f0\ub294 \ud3b8\uc9d1\uae30, \uc791\uc5c5 \uc800\uc7a5 \ub3c4\uad6c, \ud30c\uc774\uc36c \ub4f1 \uaf2d \ud544\uc694\ud55c 6\uac00\uc9c0\uc608\uc694.',st:'1\ub2e8\uacc4'},
-::HT:'2':{name:'\uc911\uae09',who:'\uc5b4\ub290 \uc815\ub3c4 \uc368\ubcf8 \ubd84',min:15,gb:2,disk:4,tools:B2,extra:'Claude Code CLI',blurb:'\uc655\ucd08\ubcf4\uc5d0 GitHub, \ub0b4 \ucef4\ud4e8\ud130 AI \ub3c4\uad6c \ub4f1 6\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'2\ub2e8\uacc4'},
+::HT:'1':{name:'AI \ucf54\ub529',who:'\ucd94\ucc9c + Claude Code',min:7,gb:1,disk:3,tools:B1,extra:'Claude Code CLI',blurb:'\uac00\uc7a5 \uc26c\uc6b4 \ucd94\ucc9c 6\uac00\uc9c0\uc5d0 AI \ucf54\ub529 \ub3c4\uad6c Claude Code\ub97c \ub354\ud574\uc694. Claude Code\ub294 \uc720\ub8cc \uc694\uae08\uc81c\uac00 \ud544\uc694\ud574\uc694.',st:'1\ub2e8\uacc4'},
+::HT:'2':{name:'\uc911\uae09',who:'\uc5b4\ub290 \uc815\ub3c4 \uc368\ubcf8 \ubd84',min:15,gb:2,disk:4,tools:B2,extra:'Claude Code CLI',blurb:'\ucd94\ucc9c 6\uac00\uc9c0\uc5d0 GitHub, \ub0b4 \ucef4\ud4e8\ud130 AI \ub3c4\uad6c \ub4f1 6\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'2\ub2e8\uacc4'},
 ::HT:'3':{name:'\uace0\uae09',who:'\uc571\u00b7\uc11c\ubc84 \ub9cc\ub4dc\ub294 \ubd84',min:35,gb:6,disk:6,tools:B3,extra:'Claude Code CLI',blurb:'\uc911\uae09\uc5d0 Java, Flutter, Go, Rust \ub4f1 5\uac00\uc9c0\ub97c \ub354\ud574\uc694.',st:'3\ub2e8\uacc4'},
 ::HT:'4':{name:'\uc62c\uc778\uc6d0',who:'\uc804\ubd80 \uc4f0\uace0 \uc2f6\uc740 \ubd84',min:45,gb:7,disk:7,tools:B4,extra:'Claude Code CLI',blurb:'\uace0\uae09\uc5d0 Ruby, PHP 2\uac00\uc9c0\ub97c \ub354\ud574 \ubaa8\ub450 \uc124\uce58\ud574\uc694.',st:'4\ub2e8\uacc4'},
 ::HT:'easy':{name:'\uac00\uc7a5 \uc26c\uc6b4 \ucd94\ucc9c',who:'\ucc98\uc74c\uc774\ub77c\uba74',min:6,gb:1,disk:3,tools:['Git','Python 3','Node.js LTS','VS Code','Windows Terminal','scoop'],blurb:''}
@@ -3970,8 +4229,11 @@ goto DASH_BACK
 ::HT:  $('#kit').innerHTML=h;
 ::HT:}
 ::HT:function renderStatus(){
-::HT:  var I=S.info,h='<span class="stt">\uc774 \ucef4\ud4e8\ud130\ub294 \uc900\ube44\ub410\uc5b4\uc694</span>';
+::HT:  var I=S.info,h='';
 ::HT:  if(!I){return;}
+::HT:  var low=I.freeGB>=0&&I.freeGB<3;
+::HT:  h+='<span class="stt">'+((!I.winget||S.net===false||low)?'\uc124\uce58 \uc804\uc5d0 \ud655\uc778\uc774 \ud544\uc694\ud574\uc694':(S.net===null?'\ucef4\ud4e8\ud130\ub97c \ud655\uc778\ud558\ub294 \uc911\uc774\uc5d0\uc694':'\uc124\uce58\ud560 \uc900\ube44\uac00 \ub410\uc5b4\uc694'))+'</span>';
+::HT:  if(!I.winget){h+='<span class="chip bad"><i class="dot bad"></i>winget \uc5c6\uc74c</span>';}
 ::HT:  h+='<span class="chip"><i class="dot ok"></i>'+(I.build>=22000?'Windows 11':'Windows 10')+'</span>';
 ::HT:  if(S.net===null){h+='<span class="chip"><i class="dot"></i>\uc778\ud130\ub137 \ud655\uc778 \uc911</span>';}
 ::HT:  else if(S.net){h+='<span class="chip"><i class="dot ok"></i>\uc778\ud130\ub137 \uc5f0\uacb0\ub428</span>';}
@@ -3989,7 +4251,7 @@ goto DASH_BACK
 ::HT:  var I=S.info,h='';
 ::HT:  if(!I){return;}
 ::HT:  if(!I.winget){
-::HT:    h+=note('bad','alert','<b>winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694.</b> \uc124\uce58\uac00 \uc548 \ub420 \uc218 \uc788\uc5b4\uc694. \ub3c4\uc6c0\ub9d0\uc744 \ubcf4\uac70\ub098, \ucc98\uc74c \ud654\uba74 \uc544\ub798\ucabd\uc758 [\uc9c1\uc811 \ub2e4\uc6b4\ub85c\ub4dc]\ub97c \uc368 \ubcf4\uc138\uc694.',
+::HT:    h+=note('bad','alert','<b>winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694.</b> \uc124\uce58\uac00 \uc548 \ub420 \uc218 \uc788\uc5b4\uc694. \ub3c4\uc6c0\ub9d0\uc744 \ubcf4\uac70\ub098, [\ub2e4\ub978 \ubc29\ubc95\uc73c\ub85c \uc124\uce58\ud558\uae30] \uc548\uc758 [\uc9c1\uc811 \ub2e4\uc6b4\ub85c\ub4dc]\ub97c \uc368 \ubcf4\uc138\uc694.',
 ::HT:      '<button class="btn ghost sm" data-act="help">\ub3c4\uc6c0\ub9d0 \ubcf4\uae30</button>');
 ::HT:  }
 ::HT:  if(!I.admin){
@@ -4045,12 +4307,14 @@ goto DASH_BACK
 ::HT:  var t=TOOLS[name]||{d:EXTRA_D[name]||''};
 ::HT:  return '<div class="item '+(cls||'')+'">'+tile(cls,name)+'<div class="tx"><div class="n">'+esc(name)+'</div><div class="d">'+esc(t.d)+'</div></div><span class="tg">'+tag+'</span></div>';
 ::HT:}
-::HT:function openConfirm(k){
-::HT:  S.key=k;S.upg='1';
+::HT:function openConfirm(k,upg){
+::HT:  if(!S.info){toast('\uc544\uc9c1 \uc900\ube44 \uc911\uc774\uc5d0\uc694. \uc7a0\uae50 \ub4a4\uc5d0 \ub2e4\uc2dc \ub20c\ub7ec \uc8fc\uc138\uc694.');return;}
+::HT:  S.key=k;S.upg=(upg==='2')?'2':'1';
 ::HT:  steps('#st-confirm',1);
 ::HT:  fillConfirm();
-::HT:  $('#c-opts').innerHTML='<label class="opt sel" data-opt="1"><input type="radio" name="upg" checked><div><b>\uadf8\ub300\ub85c \ub450\uae30 <span class="rec">\ucd94\ucc9c</span></b><span>\uc9c0\uae08 \ubc84\uc804\uc744 \uc720\uc9c0\ud574\uc694</span></div></label>'
-::HT:    +'<label class="opt" data-opt="2"><input type="radio" name="upg"><div><b>\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \uc62c\ub9ac\uae30</b><span>\uc870\uae08 \ub354 \uc624\ub798 \uac78\ub824\uc694</span></div></label>';
+::HT:  var two=S.upg==='2';
+::HT:  $('#c-opts').innerHTML='<label class="opt'+(two?'':' sel')+'" data-opt="1"><input type="radio" name="upg"'+(two?'':' checked')+'><div><b>\uadf8\ub300\ub85c \ub450\uae30 <span class="rec">\ucd94\ucc9c</span></b><span>\uc9c0\uae08 \ubc84\uc804\uc744 \uc720\uc9c0\ud574\uc694</span></div></label>'
+::HT:    +'<label class="opt'+(two?' sel':'')+'" data-opt="2"><input type="radio" name="upg"'+(two?' checked':'')+'><div><b>\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \uc62c\ub9ac\uae30</b><span>\uc870\uae08 \ub354 \uc624\ub798 \uac78\ub824\uc694</span></div></label>';
 ::HT:  show('confirm');
 ::HT:}
 ::HT:function fact(i,s,b){return '<div class="fact"><span class="fi">'+ic(i)+'</span><div><small>'+s+'</small><b>'+b+'</b></div></div>';}
@@ -4073,6 +4337,7 @@ goto DASH_BACK
 ::HT:  if(I.freeGB>=0&&I.freeGB<v.disk){w+=note('warn','alert','\uc800\uc7a5 \uacf5\uac04\uc774 '+I.freeGB+'GB\ubfd0\uc774\uc5d0\uc694. \uc774 \uc124\uce58\uc5d0\ub294 \uc57d '+v.disk+'GB \uc774\uc0c1 \uc788\ub294 \uac8c \uc88b\uc544\uc694. \uadf8\ub798\ub3c4 \uc2dc\uc791\ud560 \uc218 \uc788\uc9c0\ub9cc \uc911\uac04\uc5d0 \uba48\ucd9c \uc218 \uc788\uc5b4\uc694.');}
 ::HT:  if(S.net===false){w+=note('warn','alert','\uc778\ud130\ub137\uc774 \uc5f0\uacb0\ub418\uc9c0 \uc54a\uc740 \uac83 \uac19\uc544\uc694. \uc5f0\uacb0\uc744 \ud655\uc778\ud55c \ub4a4 \uc2dc\uc791\ud558\ub294 \uac8c \uc88b\uc544\uc694.');}
 ::HT:  if(!I.winget){w+=note('bad','alert','winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc2dc\uc791\ud574\ub3c4 \uc124\uce58\uac00 \uc548 \ub420 \uc218 \uc788\uc5b4\uc694.');}
+::HT:  if(v.extra){w+=note('info','info','<b>Claude Code</b>\ub294 <b>\uc720\ub8cc Claude \uc694\uae08\uc81c</b>(\ub610\ub294 API \uacb0\uc81c)\uac00 \uc788\uc5b4\uc57c \uc4f8 \uc218 \uc788\uc5b4\uc694.'+(k==='1'?' \ubb34\ub8cc \uacc4\uc815\uc774\ub77c\uba74 [\ub4a4\ub85c]\ub97c \ub204\ub974\uace0 <b>\uac00\uc7a5 \uc26c\uc6b4 \ucd94\ucc9c \uc124\uce58</b>\ub97c \uace0\ub974\uc138\uc694.':''));}
 ::HT:  $('#c-warn').innerHTML=w;
 ::HT:  $('#c-facts').innerHTML=fact('clock','\uac78\ub9ac\ub294 \uc2dc\uac04','\uc57d '+v.min+'\ubd84')
 ::HT:    +fact('drive','\uc800\uc7a5 \uacf5\uac04','\uc57d '+v.gb+'GB'+(I.freeGB>=0?' \u00b7 '+I.freeGB+'GB \ub0a8\uc74c':''))
@@ -4112,7 +4377,7 @@ goto DASH_BACK
 ::HT:function tally(R){
 ::HT:  var c={done:0,up:0,skip:0,admin:0,fail:0,run:0},i,s;
 ::HT:  for(i=0;i<R.order.length;i++){s=R.st[R.order[i]];if(s==='latest'){s='skip';}if(s&&c.hasOwnProperty(s)){c[s]++;}}
-::HT:  for(i=0;i<R.extra.length;i++){if(R.st[R.extra[i]]==='fail'){c.fail++;}}
+::HT:  for(i=0;i<R.extra.length;i++){s=R.st[R.extra[i]];if(s==='fail'){c.fail++;}else if(s==='admin'){c.admin++;}}
 ::HT:  return c;
 ::HT:}
 ::HT:function startRun(act){
@@ -4161,8 +4426,10 @@ goto DASH_BACK
 ::HT:  var c=tally(R),all=R.order.concat(R.extra),v=LV[R.key],mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));
 ::HT:  steps('#st-done',4);
 ::HT:  var stopped=!!R.stopped&&R.rc!==0;
-::HT:  var bad=stopped||c.fail>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
+::HT:  var left=c.fail+c.admin;
+::HT:  var bad=stopped||left>0||!!R.err||(R.rc!==0&&R.rc!==null&&(c.done+c.up+c.skip+c.admin+c.fail)===0);
 ::HT:  var ttl=bad?'\uc124\uce58\uac00 \ub05d\ub0ac\uc9c0\ub9cc \ubabb \ud55c \uac83\uc774 \uc788\uc5b4\uc694':'\uc124\uce58\uac00 \ub05d\ub0ac\uc5b4\uc694!';
+::HT:  if(left>0){ttl=left+'\uac1c\uac00 \ub0a8\uc558\uc5b4\uc694';}
 ::HT:  if(stopped){ttl='\uc124\uce58\ub97c \uc911\uac04\uc5d0 \uba48\ucdc4\uc5b4\uc694';}
 ::HT:  if(R.err==='winget'){ttl='\uc124\uce58\ub97c \uc2dc\uc791\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694';}
 ::HT:  $('#d-seal').className='seal '+(bad?'bad':'ok');
@@ -4174,9 +4441,15 @@ goto DASH_BACK
 ::HT:  $('#d-counts').innerHTML='<div class="cnt ok"><small>\uc0c8\ub85c \uc124\uce58</small><b>'+c.done+'<i>\uac1c</i></b></div>'+(c.up?'<div class="cnt ok"><small>\ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \ub9de\ucda4</small><b>'+c.up+'<i>\uac1c</i></b></div>':'')+'<div class="cnt"><small>\uc774\ubbf8 \uc788\uc5b4\uc11c \uac74\ub108\ub700</small><b>'+c.skip+'<i>\uac1c</i></b></div>'
 ::HT:    +(c.admin?'<div class="cnt wn"><small>\uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \ud544\uc694\ud574\uc11c \uac74\ub108\ub700</small><b>'+c.admin+'<i>\uac1c</i></b></div>':'')
 ::HT:    +'<div class="cnt '+(c.fail?'bad':'')+'"><small>\uc124\uce58\ud558\uc9c0 \ubabb\ud568</small><b>'+c.fail+'<i>\uac1c</i></b></div>';
-::HT:  var adm='';
-::HT:  if(c.admin){adm=note('warn','shield','\uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \ud544\uc694\ud55c \ud504\ub85c\uadf8\ub7a8 '+c.admin+'\uac1c\ub294 \ud5c8\ub77d \ucc3d\uc744 \ub204\ub974\uc9c0 \uc54a\ub3c4\ub85d \uac74\ub108\ub6f0\uc5c8\uc5b4\uc694. \uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5f4\uc5b4 \uac19\uc740 \uc124\uce58\ub97c \ud558\uba74 \uc774 \ud504\ub85c\uadf8\ub7a8\ub4e4\ub9cc \uc124\uce58\ub3fc\uc694.',ELEV);}
-::HT:  $('#d-admin').innerHTML=adm;
+::HT:  var upAll=!c.admin&&all.filter(function(n){return R.st[n]==='fail';}).every(function(n){return isUpFail(R,n);});
+::HT:  var rest='';
+::HT:  if(R.err!=='winget'&&(left>0||stopped)){
+::HT:    var why=(c.admin&&!(S.info&&S.info.admin))?'<b>'+c.admin+'\uac1c</b>\ub294 \uad00\ub9ac\uc790 \uad8c\ud55c\uc774 \uc788\uc5b4\uc57c \uc124\uce58\ub3fc\uc694. \ubc84\ud2bc\uc744 \ub204\ub974\uba74 \uc708\ub3c4\uc6b0\uac00 \ud5c8\ub77d\uc744 \ud55c \ubc88 \ubb3b\uace0, \uc0c8\ub85c \uc5f4\ub9b0 \ucc3d\uc5d0\uc11c [\uc124\uce58 \uc2dc\uc791]\uc744 \ub204\ub974\uba74 \uc774\uc5b4\uc11c \uc124\uce58\ub3fc\uc694.'
+::HT:      :'\uac19\uc740 \uc124\uce58\ub97c \ud55c \ubc88 \ub354 \ud574\uc694. \uc774\ubbf8 \ub41c \uac83\uc740 \uac74\ub108\ub6f0\uc5b4\uc694.';
+::HT:    rest='<div class="rest"><span>'+why+'</span><button class="btn pri" data-act="rest">'+(upAll&&left>0?'\ub2e4\uc2dc \uc2dc\ub3c4':(stopped?'\uc774\uc5b4\uc11c \uc124\uce58\ud558\uae30':'\ub9c8\uc800 \uc124\uce58\ud558\uae30'))+'</button></div>';
+::HT:  }
+::HT:  $('#d-rest').innerHTML=rest;
+::HT:  $('#d-start').hidden=stopped||R.err==='winget';
 ::HT:  var fx='',i;
 ::HT:  if(R.err==='winget'){
 ::HT:    fx='<div class="fix"><h3>'+ic('alert')+'winget(\uc571 \uc124\uce58 \uad00\ub9ac\uc790)\uc744 \uc4f8 \uc218 \uc5c6\uc5b4\uc694</h3>'
@@ -4188,17 +4461,15 @@ goto DASH_BACK
 ::HT:  if(fails.length){
 ::HT:    var upOnly=fails.every(function(n){return isUpFail(R,n);});
 ::HT:    fx+='<div class="fix"><h3>'+ic('alert')+esc(fails.join(', '))+(upOnly?'\uc744(\ub97c) \uc0c8 \ubc84\uc804\uc73c\ub85c \uc62c\ub9ac\uc9c0 \ubabb\ud588\uc5b4\uc694':(fails.length===1?'\uc744(\ub97c) \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694':'\ub97c \uc124\uce58\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694'))+'</h3>'
-::HT:      +'<div class="sub" style="font-size:15px">'+(upOnly?'\uc4f0\ub358 \ubc84\uc804\uc740 \uadf8\ub300\ub85c \ub0a8\uc544 \uc788\uc5b4\uc694. \uadf8 \ud504\ub85c\uadf8\ub7a8\uc774 \ucf1c\uc838 \uc788\uc73c\uba74 \ub2eb\uace0 \ub2e4\uc2dc \ud574 \ubcf4\uc138\uc694.':'\uc778\ud130\ub137\uc774 \ub04a\uacbc\uac70\ub098, \ucef4\ud4e8\ud130\uac00 \uc124\uce58\ub97c \ub9c9\uc558\uc744 \uc218 \uc788\uc5b4\uc694. \uc544\ub798 \uc138 \uac00\uc9c0 \uc911 \ud558\ub098\ub97c \ub20c\ub7ec \ubcf4\uc138\uc694.')+'</div><div class="acts">'
-::HT:      +'<button class="btn ghost" data-act="retry"><b>\ub2e4\uc2dc \uc2dc\ub3c4</b><small>\uac19\uc740 \ubc29\ubc95\uc73c\ub85c \ud55c \ubc88 \ub354 \uc124\uce58\ud574\uc694</small></button>';
+::HT:      +'<div class="sub" style="font-size:15px">'+(upOnly?'\uc4f0\ub358 \ubc84\uc804\uc740 \uadf8\ub300\ub85c \ub0a8\uc544 \uc788\uc5b4\uc694. \uadf8 \ud504\ub85c\uadf8\ub7a8\uc774 \ucf1c\uc838 \uc788\uc73c\uba74 \ub2eb\uace0 \ub2e4\uc2dc \ud574 \ubcf4\uc138\uc694.':'\uc778\ud130\ub137\uc774 \ub04a\uacbc\uac70\ub098, \ucef4\ud4e8\ud130\uac00 \uc124\uce58\ub97c \ub9c9\uc558\uc744 \uc218 \uc788\uc5b4\uc694. \uc704\uc758 [\ub9c8\uc800 \uc124\uce58\ud558\uae30]\ub97c \uba3c\uc800 \ub20c\ub7ec \ubcf4\uace0, \uc548 \ub418\uba74 \uc544\ub798\ub97c \uc368 \ubcf4\uc138\uc694.')+'</div><div class="acts">'
+::HT:      ;
 ::HT:    for(i=0;i<fails.length;i++){var u=(TOOLS[fails[i]]||{}).url;if(u){fx+='<button class="btn ghost" data-act="url" data-u="'+u+'"><b>'+esc(fails[i])+' \uc9c1\uc811 \ubc1b\uae30</b><small>\uacf5\uc2dd \uc0ac\uc774\ud2b8\uc5d0\uc11c \uc9c1\uc811 \ub0b4\ub824\ubc1b\uc544\uc694</small></button>';}}
 ::HT:    fx+='<button class="btn ghost" data-act="copyhelp"><b>\ub3c4\uc6c0 \uc694\uccad \uae00 \ubcf5\uc0ac</b><small>\ubb38\uc81c \ub0b4\uc6a9\uc744 \ubcf5\uc0ac\ud574 \uce5c\uad6c\ub098 AI\uc5d0\uac8c \ubd99\uc5ec\ub123\uc5b4\uc694</small></button></div></div>';
 ::HT:  }
 ::HT:  $('#d-fix').innerHTML=fx;
 ::HT:  var vsOk=/^(done|up|latest|skip)$/.test(R.st['VS Code']||'');
-::HT:  var nx=(vsOk?'<button class="btn pri" data-act="code">VS Code \uc5f4\uc5b4 \ubcf4\uae30</button><button class="btn ghost" data-act="check">\uc798 \uae54\ub838\ub294\uc9c0 \ud655\uc778</button>'
-::HT:    :'<button class="btn pri" data-act="check">\uc798 \uae54\ub838\ub294\uc9c0 \ud655\uc778</button>')
+::HT:  var nx=(vsOk?'<button class="btn ghost" data-act="code">VS Code \uc5f4\uc5b4 \ubcf4\uae30</button>':'')+'<button class="btn ghost" data-act="check">\uc798 \uae54\ub838\ub294\uc9c0 \ud655\uc778</button>'
 ::HT:    +'<button class="btn ghost" data-act="help">\ucc98\uc74c \uc4f0\ub294 \ubc29\ubc95 \ubcf4\uae30</button><button class="btn ghost" data-act="report">\uc124\uce58 \uae30\ub85d \ud30c\uc77c \uc5f4\uae30</button>';
-::HT:  if(R.act==='easy'){nx+='<button class="btn ghost" data-act="url" data-u="https://cursor.com/ko/download">Cursor \ubc1b\uae30</button><button class="btn ghost" data-act="url" data-u="https://claude.com/ko-kr/download">Claude Desktop \ubc1b\uae30</button>';}
 ::HT:  $('#d-next').innerHTML=nx;
 ::HT:  var lh='';
 ::HT:  for(i=0;i<all.length;i++){
@@ -4247,12 +4518,12 @@ goto DASH_BACK
 ::HT:  function fb(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('\ubcf5\uc0ac\ud588\uc5b4\uc694. \uce5c\uad6c\ub098 AI \ucc44\ud305\ucc3d\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.');}catch(e){toast('\ubcf5\uc0ac\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694.');}document.body.removeChild(a);}
 ::HT:  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('\ubcf5\uc0ac\ud588\uc5b4\uc694. \uce5c\uad6c\ub098 AI \ucc44\ud305\ucc3d\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.');},fb);}else{fb();}
 ::HT:}
-::HT:function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code\ub97c \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc2dc\uc791 \uba54\ub274\uc5d0\uc11c \uc5f4\uc5b4 \uc8fc\uc138\uc694.':(kind==='report'?'\uc544\uc9c1 \uc124\uce58 \uae30\ub85d \ud30c\uc77c\uc774 \uc5c6\uc5b4\uc694.':'\uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.'));}});}
-::HT:function elevate(){
-::HT:  api('elevate',{}).then(function(r){
+::HT:function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code\ub97c \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc2dc\uc791 \uba54\ub274\uc5d0\uc11c \uc5f4\uc5b4 \uc8fc\uc138\uc694.':(kind==='report'?'\uc544\uc9c1 \uc124\uce58 \uae30\ub85d \ud30c\uc77c\uc774 \uc5c6\uc5b4\uc694.':'\uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.'));}}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});}
+::HT:function elevate(plan){
+::HT:  api('elevate',plan?{act:plan,upg:S.upg}:{}).then(function(r){
 ::HT:    if(r.err){toast('\uad00\ub9ac\uc790 \uad8c\ud55c \uc694\uccad\uc774 \ucde8\uc18c\ub410\uc5b4\uc694. \uadf8\ub300\ub85c \uc9c4\ud589\ud560 \uc218\ub3c4 \uc788\uc5b4\uc694.');}
-::HT:    else{document.body.innerHTML='<main><h1>\uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5ec\ub294 \uc911\uc774\uc5d0\uc694</h1><p class="sub">\ud5c8\ub77d \ucc3d\uc774 \ub728\uba74 [\uc608]\ub97c \ub20c\ub7ec \uc8fc\uc138\uc694. \uc0c8 \ucc3d\uc774 \uc5f4\ub9ac\uba74 \uc774 \ucc3d\uc740 \ub2eb\ud600\uc694.</p></main>';}
-::HT:  });
+::HT:    else{document.body.innerHTML='<main><h1>\uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5ec\ub294 \uc911\uc774\uc5d0\uc694</h1><p class="sub">\ud5c8\ub77d \ucc3d\uc774 \ub728\uba74 [\uc608]\ub97c \ub20c\ub7ec \uc8fc\uc138\uc694. \uc0c8 \ucc3d\uc774 \uc5f4\ub9ac\uba74 \uc774 \ucc3d\uc740 \ub2eb\ud600\uc694.'+(plan?' \uc0c8 \ucc3d\uc5d0\uc11c [\uc124\uce58 \uc2dc\uc791]\uc744 \ub20c\ub7ec \uc8fc\uc138\uc694.':'')+'</p></main>';}
+::HT:  }).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});
 ::HT:}
 ::HT:
 ::HT:document.addEventListener('click',function(e){
@@ -4272,20 +4543,25 @@ goto DASH_BACK
 ::HT:  else if(a==='home'){show('home');renderHome();}
 ::HT:  else if(a==='pick'){openConfirm(k);}
 ::HT:  else if(a==='start'){startRun(S.key);}
-::HT:  else if(a==='retry'){S.upg=(S.run&&S.run.upg)||'1';startRun(S.run?S.run.key:S.key);}
+::HT:  else if(a==='rest'){
+::HT:    var R=S.run;if(!R){return;}
+::HT:    S.upg=R.upg||'1';S.key=R.key;
+::HT:    if(tally(R).admin&&S.info&&!S.info.admin){elevate(R.key);}else{startRun(R.key);}
+::HT:  }
+::HT:  else if(a==='say'){copyText($('#say').textContent);}
 ::HT:  else if(a==='check'){startRun('check');}
 ::HT:  else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
 ::HT:  else if(a==='stop'){
 ::HT:    if($('#r-stopask').hidden){$('#r-stopask').hidden=false;b.textContent='\ub124, \uadf8\ub9cc\ud560\uac8c\uc694';}
-::HT:    else{if(S.run){S.run.stopped=true;}api('stop',{});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
+::HT:    else{if(S.run){S.run.stopped=true;}api('stop',{}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
 ::HT:  }
-::HT:  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.':(go?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc5c8\uc5b4\uc694. \uadf8 \ucc3d\uc5d0\uc11c \uc774\uc5b4\uc11c \ud558\uc138\uc694.':'\uac80\uc740 \ucc3d \uba54\ub274\ub97c \uc5f4\uc5c8\uc5b4\uc694.'));});}
+::HT:  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.':(go?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc5c8\uc5b4\uc694. \uadf8 \ucc3d\uc5d0\uc11c \uc774\uc5b4\uc11c \ud558\uc138\uc694.':'\uac80\uc740 \ucc3d \uba54\ub274\ub97c \uc5f4\uc5c8\uc5b4\uc694.'));}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});}
 ::HT:  else if(a==='dir'){openApi('dir');}
 ::HT:  else if(a==='report'){openApi('report');}
 ::HT:  else if(a==='code'){openApi('code');}
 ::HT:  else if(a==='url'){openApi('url',b.getAttribute('data-u'));}
 ::HT:  else if(a==='copyhelp'){copyText(helpText());}
-::HT:  else if(a==='elevate'){elevate();}
+::HT:  else if(a==='elevate'){elevate(S.screen==='confirm'?S.key:'');}
 ::HT:  else if(a==='shortcut'){b.disabled=true;api('shortcut',{}).then(function(r){if(r.ok){S.info.shortcut=true;renderNotes();toast('\ubc14\ud0d5\ud654\uba74\uc5d0 \uc544\uc774\ucf58\uc744 \ub9cc\ub4e4\uc5c8\uc5b4\uc694. \uc774\ub984\uc740 \uac1c\ubc1c \ud658\uacbd \uc124\uce58 \ub3c4\uc6b0\ubbf8\uc608\uc694.');}else{b.disabled=false;toast('\uc544\uc774\ucf58\uc744 \ub9cc\ub4e4\uc9c0 \ubabb\ud588\uc5b4\uc694. \ubc14\ud0d5\ud654\uba74 \ud3f4\ub354\ub97c \ud655\uc778\ud574 \uc8fc\uc138\uc694.');}}).catch(function(){b.disabled=false;toast('\uc544\uc774\ucf58\uc744 \ub9cc\ub4e4\uc9c0 \ubabb\ud588\uc5b4\uc694.');});}
 ::HT:});
 ::HT:window.addEventListener('beforeunload',function(e){if(S.run&&!S.run.done){e.preventDefault();e.returnValue='';}});
@@ -4295,6 +4571,7 @@ goto DASH_BACK
 ::HT:  api('installed').then(function(r){
 ::HT:    var was=S.inst&&S.inst.ready;S.inst=r;
 ::HT:    if(S.screen==='home'&&(r.ready!==was)){renderStatus();renderCards();}
+::HT:    if(S.screen==='confirm'&&(r.ready!==was)){fillConfirm();}
 ::HT:    if(!r.ready&&n<60){setTimeout(function(){pollInstalled(n+1);},1500);}
 ::HT:  }).catch(function(){});
 ::HT:}
@@ -4309,7 +4586,9 @@ goto DASH_BACK
 ::HT:  var g='';GLOSS.forEach(function(x){g+='<div><b>'+x[0]+'</b>'+x[1]+'</div>';});$('#gloss').innerHTML=g;
 ::HT:  renderKit();
 ::HT:  api('info').then(function(r){
+::HT:    if(r.err){show('fatal');return;}
 ::HT:    S.info=r;renderHome();show('home');
+::HT:    if(r.resume&&LV[r.resume]&&!r.running){openConfirm(r.resume,r.resumeUpg);toast('\uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5f4\uc5c8\uc5b4\uc694. [\uc124\uce58 \uc2dc\uc791]\uc744 \ub204\ub974\uba74 \ub0a8\uc740 \uac83\ub9cc \uc124\uce58\ub3fc\uc694.');}
 ::HT:    api('net').then(function(n){S.net=n.net;renderStatus();});
 ::HT:    pollInstalled(0);
 ::HT:    var miss=0,beat=setInterval(function(){api('ping').then(function(){miss=0;}).catch(function(){if(++miss>=3){clearInterval(beat);lost();}});},3000);

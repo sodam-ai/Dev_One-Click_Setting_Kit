@@ -4,11 +4,23 @@
 > When you double-click it, **an app-like window called “개발 환경 설치 도우미” (“Dev Environment Setup Helper”)** opens. If this is your first time, you only need to press **one big blue button**.
 > **Even people who are new to computers and AI** can just follow along.
 
+### ⬇️ [Download the setup file — click to download it right away](https://github.com/sodam-ai/Dev_One-Click_Setting_Kit/releases/latest/download/dev-one-click-setting-kit.bat)
+
+```mermaid
+flowchart LR
+    A["① Click the download link above"] --> B["② Double-click the file"]
+    B --> C["③ Press the big blue button"]
+```
+
+- If a **blue warning box** appears at step ②, press **[More info] → [Run anyway]**.
+- **New to all this?** There is a [plain-language guide for first-timers](./처음_쓰는_분을_위한_설명서.html) (in Korean). Open the link, press the **download (⬇) button**, then double-click the downloaded file.
+- The kit is free. However, the AI coding tool **Claude Code** needs a **paid Claude plan** (or API billing). It is not part of the “Easiest recommended install”.
+
 **Other language:** [한국어 (README.md)](./README.md)
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** — some installed programs cost money or are restricted at companies → [§22](#22-legal--copyright--license--commercial-use)
 
-**Document date:** 2026-12-25 · This guide describes the `dev-one-click-setting-kit.bat` of **the latest Release, v1.9.2**. What changed in v1.9.2 is in [§14](#14-changelog-summary).
+**Document date:** 2026-12-28 · This guide describes **v1.9.3** ([§14](#14-changelog-summary)). **Do not use files of v1.9.2 or older; get v1.9.3 or later.** In v1.9.2 and older, a fake file in the same folder as the setup file could run instead of the real program, and tools are removed **without asking you to type `삭제` and without checking the result afterwards**.
 
 **About the diagrams:** the flow diagrams here are written in **Mermaid**. Viewers that support Mermaid, such as GitHub, show them as pictures; other programs show them as text (code). If you see text, read the explanation under the diagram — it says the same thing. Note that the kit's on-screen text is in Korean; this guide quotes it and adds the English meaning.
 
@@ -87,10 +99,10 @@ With this kit, you run **just one file, `dev-one-click-setting-kit.bat`**, and:
 | Feature | What it does | Where |
 |------|--------|--------|
 | One-click recommended install | Installs 5 basic programs (Git · Python · Node.js · VS Code · Windows Terminal) and scoop | Big blue button in the installer window · `A` in the black window |
-| Install by level | Beginner 6 · Intermediate 12 · Advanced 17 · All-in-one 19 | Cards in the installer window · `1`~`4` in the black window |
+| Install by level | AI coding 6 · Intermediate 12 · Advanced 17 · All-in-one 19 | “Other ways to install” in the installer window · `1`~`4` in the black window |
 | Pick what you want | Choose by number from a list; choose Python · Java · Ruby versions | Black window `5` · `V` |
 | Install by field | Mobile (Android) · web · desktop · data/AI/server · Markdown viewer | Black window `M` · `D` |
-| Update · remove | Upgrade installed programs that the kit handles; remove one or all | Black window `6` · `7` |
+| Update · remove | Upgrade installed programs that the kit handles; remove one or all (you see the list and type `삭제` first) | “Manage” in the installer window · black window `6` · `7` |
 | Install check | Shows what is installed (O/X) and versions | [잘 깔렸는지 확인] (“Check the install”) in the installer window · black window `9` |
 | Result records | Saves a summary file and a detailed log | Same folder as the `.bat` |
 | Safety features | Confirms before starting, skips what is already there, skips and reports installs that need administrator rights, retries a failed new install once | Automatic |
@@ -123,11 +135,11 @@ With this kit, you run **just one file, `dev-one-click-setting-kit.bat`**, and:
 
 ## 4. Programs installed (tool list)
 
-Installation is split into **4 levels (cumulative)**. Each higher level includes all of the lower levels. The 4 cards under **“수준에 맞게 고르기”** (“Choose by your level”) in the installer window and **[1]–[4]** in the black-window menu install the same lists.
+Installation is split into **4 levels (cumulative)**. Each higher level includes all of the lower levels. The 4 cards under **“다른 방법으로 설치하기”** (“Other ways to install”) in the installer window and **[1]–[4]** in the black-window menu install the same lists.
 
 | Level | Cumulative count | Tools added | Est. time |
 |------|:--------:|--------------|:--------:|
-| **Beginner** | 6 | Git · Python 3 · Node.js LTS · VS Code · Windows Terminal · scoop | \~7 min |
+| **AI coding** (“Beginner” in the black window) | 6 | Git · Python 3 · Node.js LTS · VS Code · Windows Terminal · scoop | \~7 min |
 | **Intermediate** | 12 | + Git LFS · GitHub CLI · PowerShell 7 · pnpm · Bun · Ollama | \~15 min |
 | **Advanced** | 17 | + Java 21 LTS · Go · Rust · Flutter+Dart · Stripe CLI | \~35 min |
 | **All-in-one** | 19 | + Ruby · PHP | \~45 min |
@@ -140,8 +152,8 @@ Installation is split into **4 levels (cumulative)**. Each higher level includes
 |:----:|--------------|:--------:|
 | 6 | Git · Python 3 · Node.js LTS · VS Code · Windows Terminal · scoop | \~6 min |
 
-- The tool list is the same as the Beginner level, but the difference is that **it does not install Claude Code CLI after installation is finished**. (Beginner · Intermediate · Advanced · All-in-one install Claude Code CLI at the end of installation — see “What happens automatically after install” below)
-- The AI programs **Cursor** (an AI code editor) and **Claude Desktop** (an AI chat app) are not installed automatically. Black-window menu [A] **opens the official download pages** of these two programs when installation is finished. The installer window does not open the pages automatically; instead, its final screen shows the buttons **[Cursor 받기]** (“Get Cursor”) · **[Claude Desktop 받기]** (“Get Claude Desktop”).
+- **AI coding** (black window [1], Beginner) has the same tool list as the Easiest recommended install, but **it also installs Claude Code CLI after installation is finished** (so do Intermediate · Advanced · All-in-one). Claude Code needs a **paid plan** (or API billing).
+- The AI programs **Cursor** (an AI code editor) and **Claude Desktop** (an AI chat app) are not installed automatically. Black-window menu [A] **opens the official download pages** of these two programs when installation is finished. The installer window does not open the pages automatically; instead, its final screen shows the buttons **[Claude 받기]** (“Get Claude”) · **[Cursor 받기]** (“Get Cursor”).
 
 > **Versions that get installed:** In levels [1]–[4] · the recommended install · item 2 of [5], **Python is 3.13**, and in item 16 of [5] and All-in-one, **PHP is 8.4**. The winget repository no longer has the names without a version number (`Python.Python.3`, `PHP.PHP`), so they are set to the current stable versions. For other Python versions, choose from 3.11 / 3.12 / 3.13 in **[V]**. PHP 8.4 is installed as a compressed file (zip), and whether `php -v` works after installation **could not be confirmed with a real install** — check in a new terminal, and if it does not work, see [§20](#20-troubleshooting).
 
@@ -160,7 +172,7 @@ The tools below are the kind that make Windows show a **Windows permission promp
 - **Without administrator rights**, these 10 are **skipped** so that no permission prompt appears. The screen shows `[관리자 권한이 필요해서 건너뜀 - 확인 창을 누르지 않기 위해]` (“Skipped because administrator rights are needed — so you do not have to click the permission prompt”), and the report shows `[관리자 권한 필요]` (“Administrator rights needed”). **If a tool is already installed, it is left untouched.** The C++ build tools · Docker · PostgreSQL left out in `[D]` are **announced on screen only, not written to the report.**
 - **If you run with administrator rights**, everything, including these 10, is installed **without asking**. In the installer window, you can switch with the **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) button ([§10-1](#10-1-using-the-installer-window-dashboard)). The “known bug” below is the exception.
 
-> ⚠️ **Known bug (confirmed in the code; present in v1.9.2 and v1.9.1):** if, right after starting the program, you choose **[5] Custom install · [6] Update · [D] Install by field** in the black window, the kit does not check your rights, so it **skips** the tools that show a permission prompt even when you run as administrator (black windows opened from those tiles in the installer window do the same).
+> ⚠️ **Known bug (confirmed in the code; present in v1.9.2 and v1.9.1 · fixed in v1.9.3):** if, right after starting the program, you choose **[5] Custom install · [6] Update · [D] Install by field** in the black window, the kit does not check your rights, so it **skips** the tools that show a permission prompt even when you run as administrator (black windows opened from those tiles in the installer window do the same).
 > **How to avoid it:** from **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) at the bottom of the installer window (or the black-window menu), **first run [A] Easiest recommended install to the end, then choose** [5] · [6] · [D] **in the same window.** [A] skips what you already have and **installs any basic program that is missing.** This workaround comes from reading the code; it has not been run.
 - ⚠️ **If Node.js is skipped, the tools that need Node.js are not installed either.** If Node.js was not on this PC to begin with, the **Claude Code CLI at the end of a level install is not installed** (the screen now says why; files of v1.9.0 or older say nothing), and in Advanced · All-in-one the **Railway CLI shows as `[실패]`** (“Failed”). In this case, **run it again with administrator rights** (tools that are already installed are skipped).
 - Git · GitHub CLI · Git LFS · Rust · PHP · uv *may* show a permission prompt according to their install information, but they are not on the list. We could not confirm on a new PC whether a prompt actually appears. If a prompt appears, press **[Yes]** ([예]).
@@ -185,7 +197,7 @@ The tools below are the kind that make Windows show a **Windows permission promp
 
 **Flutter — not in winget, so it is installed from the official repository (git)**
 
-- **Flutter+Dart**: winget has no Flutter package, so the kit downloads **stable** from Flutter's official repository (`github.com/flutter/flutter`) with git and installs it in `%USERPROFILE%\develop\flutter` (the location recommended by Flutter's official docs). **Git is required** (it is included in the Beginner level), and **Java is not needed** to install Flutter. If Flutter is already there, it is skipped, and if a folder already exists at the install location, the kit **does not overwrite it** and reports a failure. After installation, it is **automatically added to your user PATH**, so you can use `flutter` in a new terminal. Security: [§18](#18-security--data-flow); settings changes: [§9](#9-settings-including-environment-variables).
+- **Flutter+Dart**: winget has no Flutter package, so the kit downloads **stable** from Flutter's official repository (`github.com/flutter/flutter`) with git and installs it in `%USERPROFILE%\develop\flutter` (the location recommended by Flutter's official docs). **Git is required** (it is included in the AI coding / black-window Beginner level), and **Java is not needed** to install Flutter. If Flutter is already there, it is skipped, and if a folder already exists at the install location, the kit **does not overwrite it** and reports a failure. After installation, it is **automatically added to your user PATH**, so you can use `flutter` in a new terminal. Security: [§18](#18-security--data-flow); settings changes: [§9](#9-settings-including-environment-variables).
 
 **Mobile app development — main menu [M] (Flutter + Android)**
 
@@ -261,13 +273,13 @@ On the repository page, click the green `< > Code` button → **Download ZIP** �
 **Option B — Download from Releases (only versions that have the file attached)**
 On the right side of the repository page, **Releases** → the version you want → click and save `dev-one-click-setting-kit.bat` **only if it is** in the **Assets** list.
 
-> ⚠️ **What we checked (2026-12-25):** The latest Release is **v1.9.2**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.0 or later**. **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
+> ⚠️ **What we checked (2026-12-28):** The latest Release is **v1.9.3**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.3 or later** (in v1.9.2 and older, a fake file in the same folder as the setup file could run). **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
 
 > You only need one file (`.bat`). The other files are guides · development records · source files for the people who make the kit.
 >
 > **How to check whether your file includes the installer window:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.0`**, is **v1.9.0 or later**, the file includes the installer window. Or: ① if, when you double-click it, you briefly see **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) in the black window, the file includes the installer window; and ② if you right-click the `.bat` → open it with Notepad and there are **lines starting with `::DB:` · `::HT:` near the very bottom**, the file includes the installer window.
 >
-> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**; and **the fixes for the final-screen guide · special-character folders · installer-window states · remove menu, plus the icon license notice** are in **v1.9.2 or later**.
+> **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**; and **the fixes for the final-screen guide · special-character folders · installer-window states · remove menu, plus the icon license notice** are in **v1.9.2 or later**; and **blocking fake files, the `삭제` confirmation before removing, no removal during installs and the false-success fixes** are in **v1.9.3 or later**.
 
 **Official addresses** (if the kit does not work, you can download directly)
 
@@ -307,17 +319,17 @@ This kit is **not a program that you install separately.** When you run the `.ba
 **Step 3 — Install the developer tools**
 
 - If this is your first time, the installer window's **[이걸로 시작하기]** (“Start with this”) (Easiest recommended install) is all you need → [§7](#7-quick-start-3-minute-summary).
-- If you have used these tools a bit before, choose from the table below.
+- If you have used these tools a bit before, choose from the table below. Everything other than the recommended install appears when you open **“다른 방법으로 설치하기”** (“Other ways to install”) on the first screen.
 
 | If this sounds like you | What to choose |
 |--------------|---------|
 | Coding on a computer for the first time | **Easiest recommended install** (6 tools) |
-| New to this, but also want to try an AI tool in the terminal (Claude Code CLI) | **Beginner** (6 tools + Claude Code CLI at the end of install) |
+| New to this, but also want to try an AI tool in the terminal (Claude Code CLI) | **AI coding** (6 tools + Claude Code, **paid plan required**) |
 | Have made websites or simple services | **Intermediate** (12 tools) |
 | Have made apps or servers | **Advanced** (17 tools) |
 | Want every tool at once | **All-in-one** (19 tools) |
-| Phone apps (Android) | The **“모바일 앱 개발”** (“Mobile app dev”) tile in the installer window (= black window [M]) |
-| Only one field among web · desktop · data/AI/server | The **“분야별 개발 환경”** (“Dev environments by field”) tile in the installer window (= black window [D]) |
+| Phone apps (Android) | The **“모바일 앱 개발”** (“Mobile app dev”) tile under “Other ways to install” (= black window [M]) |
+| Only one field among web · desktop · data/AI/server | The **“분야별 개발 환경”** (“Dev environments by field”) tile under “Other ways to install” (= black window [D]) |
 
 **Step 4 — To install everything, use administrator rights**
 
@@ -328,7 +340,7 @@ Without administrator rights, the 10 tools that show a Windows permission prompt
 
 **When you want to delete the kit itself**
 
-- The **developer tools** installed by the kit are removed with black-window menu **[7] Remove** (the **“제거”** tile in the installer window). **scoop and Claude Code CLI are not removed by [7].** npm tools are removed by [7] remove-all or by “remove” in [5].
+- The **developer tools** installed by the kit are removed with the **[제거]** (“Remove”) button at the bottom of the installer window (= black-window menu **[7] Remove**). It shows the list first and removes only after you type **`삭제`**. **scoop and Claude Code CLI are not removed by [7].** npm tools are removed by numbers 29–36 of single removal, or by remove-all.
 - **The kit itself** is gone once you delete the extracted folder. The kit's own files elsewhere are listed below and may be deleted. Installed programs and changed settings ([§9](#9-settings-including-environment-variables)) remain.
   - The **“개발 환경 설치 도우미”** (“Dev Environment Setup Helper”) shortcut on the Desktop (if you made one)
   - The `%LOCALAPPDATA%\DevOneClickKit` folder (the shortcut picture file `devkit.ico`)
@@ -388,7 +400,7 @@ In words: ① download and unzip → ② double-click the `.bat` → ③ if the 
 2. Click once on the **address bar** at the top of File Explorer, type `cmd`, and press **Enter** → a black command window opens at that folder's location.
 3. Type `dev-one-click-setting-kit.bat --classic` and press **Enter**. (A first-time guide screen appears once, and then the main menu appears)
 
-- You can also open the black-window menu by pressing the **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) button in the installer window, or one of the 8 tiles under **“더 하고 싶은 일이 있나요?”** (“Anything else you want to do?”) ([§10-1](#10-1-using-the-installer-window-dashboard)).
+- You can also open the black-window menu by pressing the **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) button, **[업데이트]** (“Update”) or **[제거]** (“Remove”) under **“관리”** (“Manage”) in the installer window, or a tile under **“다른 방법으로 설치하기”** (“Other ways to install”) ([§10-1](#10-1-using-the-installer-window-dashboard)).
 
 **Common notes**
 
@@ -405,7 +417,7 @@ In words: ① download and unzip → ② double-click the `.bat` → ③ if the 
 | What you want to change | How |
 |---|---|
 | What to install | Recommended · by level · `5` custom · `V` version · `M` · `D` |
-| What to do with programs already there | Installer window confirm screen: **leave as is / update to the latest**; black window: **1 skip / 2 upgrade / 3 remove** |
+| What to do with programs already there | Installer window confirm screen: **leave as is / update to the latest**; black window: **1 skip / 2 upgrade** (removing is only in [7]) |
 | Text size | **[글자 크게]** (“Bigger text”) at the top of the installer window |
 | Black window instead of installer window | `dev-one-click-setting-kit.bat --classic` |
 | Install with administrator rights | Right-click the file → **“Run as administrator”**, or **[관리자 권한으로 다시 열기]** (“Reopen as administrator”) in the installer window |
@@ -497,27 +509,26 @@ The installer window is called **“개발 환경 설치 도우미”** (“Dev 
 
 | Part of the screen | Description |
 |-------------|------|
-| Status display | Next to **“이 컴퓨터는 준비됐어요”** (“This computer is ready”) you see Windows 10/11, **인터넷 연결됨** (“Connected to the internet”) / **인터넷 연결을 확인해 주세요** (“Please check your internet connection”), **저장 공간 N GB 남음** (“N GB of storage left”; a warning mark if under 3GB), and **이미 설치된 프로그램 N개** (“N programs already installed”) |
+| Status display | Next to **“설치할 준비가 됐어요”** (“Ready to install”; **“설치 전에 확인이 필요해요”**, “Something to check first”, if winget is missing) you see Windows 10/11, **인터넷 연결됨** (“Connected to the internet”) / **인터넷 연결을 확인해 주세요** (“Please check your internet connection”), **저장 공간 N GB 남음** (“N GB of storage left”; a warning mark if under 3GB), and **이미 설치된 프로그램 N개** (“N programs already installed”) |
 | Notice bar | Appears depending on the situation. If winget is missing: **“winget(앱 설치 관리자)을 찾지 못했어요”** (“Could not find winget (App Installer)”) + [도움말 보기] (“See help”) · If not running with administrator rights: **“Node.js·Java·Go 같은 프로그램은 윈도우의 허락 창이 꼭 떠야 해서, 지금 상태로는 건너뛰어요.”** (“Programs like Node.js, Java and Go must show a Windows permission prompt, so they will be skipped as things are now.”) + **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) · If running with administrator rights: **“관리자 권한으로 열려 있어요.”** (“Opened with administrator rights.”) · If there is no Desktop icon: **“바탕화면에 아이콘을 만들어 두세요.”** (“Make an icon on your Desktop.”) + **[아이콘 만들기]** (“Make icon”) |
 | **가장 쉬운 추천 설치** (“Easiest recommended install”) (dark area) | “처음이라면 여기예요” (“If this is your first time, start here”). Installs the 5 basic programs you really need plus the install helper (scoop), 6 in total, in one go. Big blue button **[이걸로 시작하기]** (“Start with this”) |
-| **수준에 맞게 고르기** (“Choose by your level”) (4 cards) | 왕초보 (Beginner, level 1) · 중급 (Intermediate, level 2) · 고급 (Advanced, level 3) · 올인원 (All-in-one, level 4). Each card shows who it is for · number of programs · time needed · space needed · **“이미 N개 설치됨”** (“N already installed”); **[어떤 프로그램인지 보기]** (“See which programs”) opens the list, and **[설치하기]** (“Install”) starts |
-| **더 하고 싶은 일이 있나요?** (“Anything else you want to do?”) (8 tiles) | **Pressing one opens a black window, and that task starts right away** (table below) |
-| 3 buttons at the bottom | **[잘 깔렸는지 확인]** (“Check that it installed properly”) · **[설치 기록 폴더 열기]** (“Open install record folder”; opens the folder with the `.bat` in File Explorer) · **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”; opens the black-window main menu) |
+| **다른 방법으로 설치하기** (“Other ways to install”, folded) | Press to open. Four cards under “더 많이 설치하기” (“Install more”): AI coding · 중급 (Intermediate) · 고급 (Advanced) · 올인원 (All-in-one), and six tiles under “골라서 하기” (“Pick and choose”, table below). Each card shows who it is for · number of programs · time needed · space needed · **“이미 N개 설치됨”** (“N already installed”); **[어떤 프로그램인지 보기]** (“See which programs”) opens the list, and **[설치하기]** (“Install”) starts |
+| **관리** (“Manage”, for after installing) | **[잘 깔렸는지 확인]** (“Check that it installed properly”) · **[업데이트]** (“Update”) · **[설치 기록 폴더 열기]** (“Open install record folder”) · **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”), and, set apart, **[제거]** (“Remove”) |
 
-**The 8 tiles of “더 하고 싶은 일이 있나요?” (“Anything else you want to do?”) — each goes straight into that feature of the black-window menu**
+**Tiles and buttons that open a black window** — pressing one opens a black window and that task starts right away. Choose a number in that window.
 
-| Tile | Black-window menu | What it does |
+| Tile · button | Black-window menu | What it does |
 |----|:-----------:|--------|
-| 직접 다운로드 (Direct download) | [8] | Get it from the official site when automatic install does not work |
-| 선택 설치 (Custom install) | [5] | Pick only what you want from a list and install it |
-| 업데이트 (Update) | [6] | Bring the installed programs that the kit handles up to date |
-| 제거 (Remove) | [7] | Delete the installed tools you pick, or all of them |
-| 모바일 앱 개발 (Mobile app dev) | [M] | Setup for making phone apps (Flutter, Android Studio) |
-| 분야별 개발 환경 (Dev environments by field) | [D] | Web · Desktop · Server · Markdown viewer |
-| scoop 설치 (Install scoop) | [S] | A tool that helps install programs |
-| 버전 선택 설치 (Version-select install) | [V] | Python · Java · Ruby in the version you want |
+| 직접 다운로드 (Direct download) | [8] | Get programs from their official sites when automatic install does not work |
+| 선택 설치 (Pick and install) | [5] | Install only what you choose from a list |
+| 모바일 앱 개발 (Mobile app dev) | [M] | Tools for phone apps (Flutter, Android Studio) |
+| 분야별 개발 환경 (Environments by field) | [D] | Web · desktop · server · Markdown viewers |
+| scoop 설치 (Install scoop) | [S] | A helper tool for installing programs |
+| 버전 선택 설치 (Choose a version) | [V] | Python · Java · Ruby in the version you want |
+| 업데이트 (Update, under Manage) | [6] | Updates installed programs that the kit handles |
+| 제거 (Remove, under Manage) | [7] | Shows the list first; removes only after you type `삭제` |
 
-- When you press a tile, **a new black window opens and, without going through the main menu,** the first screen of that feature appears. Update · Remove · Install **ask once more before starting**, as before.
+- **A new black window opens without going through the main menu** and shows the first screen of that feature. Update · Remove · Install **ask once more before starting**.
 - When that feature is finished, the main menu appears in the same black window. Press **`0`** (Exit), then close the window with the **X** at its top right.
 
 **② Confirm screen — “○○ 설치를 시작할게요” (“Starting the ○○ install”)**
@@ -526,6 +537,7 @@ The installer window is called **“개발 환경 설치 도우미”** (“Dev 
 - For level installs a **Claude Code CLI** row also appears. Without administrator rights and without Node.js it says Node.js is required (from v1.9.2).
 - **“이미 설치된 프로그램은 어떻게 할까요?”** (“What should we do with programs that are already installed?”) — **그대로 두기 (추천)** (“Leave as is (recommended)”; keeps the current version) or **최신 버전으로 올리기** (“Update to the latest version”; takes a little longer).
 - Warnings appear when needed: how many will be skipped because you are not running with administrator rights (+ [관리자 권한으로 다시 열기] (“Reopen with administrator rights”)) · not enough storage · no internet connection · no winget. You can still start even with warnings.
+- For levels that also install Claude Code, a notice says that **a paid Claude plan is required**.
 - It shows **걸리는 시간 · 저장 공간 · 인터넷 · 설치하는 동안 컴퓨터를 켜 두세요** (“Time needed · Storage · Internet · Keep your computer on while installing”), and tells you to press **[Yes]** (Korean: **[예]**) when the Windows permission prompt (UAC) (“Do you want to allow this app to make changes to your device?” — Korean: “이 앱이 디바이스를 변경하도록 허용하시겠습니까?”) appears.
 - **[뒤로]** (“Back”) takes you to the first screen; **[설치 시작]** (“Start install”) starts the install.
 
@@ -545,16 +557,18 @@ The installer window is called **“개발 환경 설치 도우미”** (“Dev 
 | **설치가 끝났어요!** (“Install finished!”) | Everything went fine (new installs · skipped) |
 | **설치가 끝났지만 못 한 것이 있어요** (“Install finished, but some things could not be done”) | Some programs could not be installed |
 | **설치를 시작하지 못했어요** (“Could not start the install”) | winget (App Installer) could not be run |
+| **N개가 남았어요** (“N left”) | Something failed to install, or was skipped for lack of administrator rights |
 | **설치를 중간에 멈췄어요** (“Stopped partway”) | You pressed [그만하기]; the rest show “not installed” (from v1.9.2) |
 
-If the only omissions are due to administrator rights, the title is still “Install finished!”.
+If the only omissions are due to administrator rights, the title is **“N개가 남았어요”** (“N left”).
 
 - 4 numbers: **새로 설치 · 이미 있어서 건너뜀 · 관리자 권한이 필요해서 건너뜀 · 설치하지 못함** (“New install · Already there, skipped · Skipped, needs administrator rights · Could not install”).
 - If anything was updated, one more box, **“updated to the latest”**, appears.
-- If anything was skipped because of administrator rights, **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) appears. Reopen and run **the same install**, and only the skipped programs get installed (the rest are skipped because they are already there).
-- If something could not be installed, **[다시 시도]** (“Try again”) · **[도움 요청 글 복사]** (“Copy help text”) appear, and each program gets its own **direct download** button (official site; none for Claude Code CLI).
+- When something is left, **[마저 설치하기]** (“Install the rest”) appears right below (**[다시 시도]**, “Try again”, if only upgrades failed; **[이어서 설치하기]**, “Continue installing”, if you stopped). If administrator rights are needed, Windows asks once, and in the new window’s confirm screen you press **[설치 시작]** (“Start install”). Programs already there are skipped.
+- If something could not be installed, **[도움 요청 글 복사]** (“Copy help text”) appears, and each program gets its own **direct download** button (official site; none for Claude Code CLI).
 - When winget is missing, you get **[앱 설치 관리자 받기]** (“Get App Installer”; Microsoft's official address https://aka.ms/getwinget) · **[직접 받기 메뉴 열기]** (“Open the direct download menu”; black window [8]).
-- **“이제 이렇게 해보세요”** (“Now try this”): **[VS Code 열어 보기]** (“Open VS Code”) · **[잘 깔렸는지 확인]** (“Check that it installed properly”) · **[처음 쓰는 방법 보기]** (“See how to get started”) · **[설치 기록 파일 열기]** (“Open install record file”; opens the most recent `install-report` file in Notepad). If it was the Easiest recommended install, **[Cursor 받기]** (“Get Cursor”) · **[Claude Desktop 받기]** (“Get Claude Desktop”) also appear (each opens its official download page). [VS Code 열어 보기] appears only when VS Code is installed.
+- **“이제 이렇게 해보세요”** (“Now try this”), 3 steps: ① get an AI app and open it — **[Claude 받기]** · **[Cursor 받기]** (official download pages) ② log in (if a screen asks you to pay, check the price first) ③ **[문장 복사]** (“Copy the sentence”) and paste the example. Not shown if you stopped or winget is missing.
+- Below that: **[VS Code 열어 보기]** (“Open VS Code”, when VS Code is installed) · **[잘 깔렸는지 확인]** (“Check that it installed properly”) · **[처음 쓰는 방법 보기]** (“See how to get started”) · **[설치 기록 파일 열기]** (“Open install record file”; opens the latest `install-report` in Notepad).
 - Programs you just installed show up properly in **a newly opened window**. Close any terminal that was already open and open it again.
 
 **⑤ “잘 깔렸는지 확인” (“Check that it installed properly”) screen**
@@ -588,7 +602,7 @@ The black-window menu appears **automatically when the installer window does not
   Vibe-Coding Environment Kit | One-click AI dev setup
 ===========================================================
 
-  [1] Beginner install      for first-timers         (6 tools,  ~7 min)
+  [1] Beginner install      same 6 as [A] + Claude Code [paid account]
   [2] Intermediate install  have used it a bit       (12 tools, ~15 min)
   [3] Advanced install      build apps/servers       (17 tools, ~35 min)
   [4] All-in-one install    install every tool       (19 tools, ~45 min)
@@ -611,20 +625,20 @@ The black-window menu appears **automatically when the installer window does not
 
 | Menu | Description |
 |------|------|
-| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”) from **[1] 건너뜀 / [2] 업그레이드 / [3] 제거** (“[1] Skip / [2] Upgrade / [3] Remove”) (Enter = 1 Skip). **[3] 제거** (“Remove”) removes only the tools that are installed and installs nothing. It **keeps scoop · Flutter · Claude Code CLI**; from Intermediate up it asks about the 4 npm tools one by one, and Advanced/All-in-one remove Railway CLI without asking. ⚠️ **In files of v1.9.0 or older, tools that are not installed get newly installed**, so if you use such a file, delete with main menu **[7]** |
+| **[1]–[4]** | Installs everything for a level. Before installing, it shows the list · time needed and asks **1=설치 시작 / 2=메인 메뉴로** (“1=Start install / 2=Back to main menu”). Next you choose “이미 설치된 도구 처리 방법” (“How to handle tools already installed”): **[1] 건너뜀 / [2] 업그레이드** (“[1] Skip / [2] Upgrade”) (Enter = 1 Skip). **Nothing is removed during an install**; removing is only in [7]. (Up to v1.9.2 there was also [3] Remove here.) |
 | **[A]** | Installs the 5 basics + scoop (6 tools). When done, it **opens the official download pages** for Cursor · Claude Desktop. It does not install Claude Code CLI. Black-window [A] always keeps what you already have (only the installer window offers upgrading) |
 | **[5]** | Type numbers separated by commas (e.g. `1,3,8`). **Pressing just Enter = recommended basic pack (1–5)**. It **shows the names of the tools you picked first**, then installs |
 | **[V]** | Choose a **specific stable version** of Python/Java/Ruby. If you are not sure, just press Enter (recommended value) |
 | **[S]** | Installs **scoop**. Skipped if it is already there. Before installing, it asks for your consent with **1=예 / 2=아니오** (“1=Yes / 2=No”). Security details: [§18](#18-security--data-flow) |
 | **[M]** | Installs the **mobile app development environment** (Git · Flutter · Android Studio · adb · scrcpy) and gives an **after-install to-do guide**. Details: [§4](#4-programs-installed-tool-list) |
 | **[D]** | **Dev environments by field**: Web / Desktop apps / Mobile (→[M]) / Data·AI·Server / Markdown viewer. After picking a field, choose **[기본] / [전부]** (“[Basic] / [Everything]”). Details: [§4](#4-programs-installed-tool-list) |
-| **[6]** | Upgrades whichever of the 30 winget programs the kit handles are **installed on the PC (including ones you installed yourself).** It shows a list first and asks **1=예 / 2=아니오** (“yes / no”). It does not upgrade npm tools · Claude Code CLI · scoop · Flutter · Docker Desktop · PostgreSQL · C++ build tools. Without administrator rights Node.js · JDK · Go · Android Studio are skipped. The screen says “only tools this kit installed”, but the real scope is as described here |
-| **[7]** | Remove one or all. ⚠️ **Remove-all also deletes the same programs you installed yourself** (Git · Python · VS Code · Windows Terminal, etc.). Removing Docker also deletes its images · containers · data. The Java · Python · Ruby entries remove all those versions. A failed removal may still show “제거 완료” (“removed”), so check with [9] (except PostgreSQL) |
+| **[6]** | Upgrades whichever of the 30 winget programs the kit handles are **installed on the PC (including ones you installed yourself).** It shows a list first and asks **1=예 / 2=아니오** (“yes / no”), and at the end reports **how many were updated and how many were not**. It does not upgrade npm tools · Claude Code CLI · scoop · Flutter · Docker Desktop · PostgreSQL · C++ build tools. Without administrator rights Node.js · JDK · Go · Android Studio are skipped. |
+| **[7]** | Remove one (numbers 1–36) or all. **It first shows the names of what is actually installed and removes only after you type `삭제`.** Afterwards it checks each one again and reports **removed / still there / could not check**. ⚠️ **Remove-all also deletes the same programs you installed yourself** (Git · Python · VS Code · Windows Terminal, etc.). Removing Docker also deletes its images · containers · data. The Java · Python · Ruby entries remove all those versions. PostgreSQL has its own screen for keeping or deleting the data |
 | **[8]** | Opens the official download page in your browser when winget does not work (URLs: **Ctrl+click**) |
 | **[9]** | Checks whether each tool is installed (O/X) and its version |
 | **[0]** | Exit |
 
-**Yes/no questions** take `1` (yes) / `2` (no); `y`/`n` also work. Pressing only Enter goes back **without running**. But **at the [V] version question, Enter installs the recommended version right away with no confirmation**, and in [5] it picks 1\~5. Wrong numbers are asked again ([5] accepts 1\~30, “pick” in [M] 1\~5, [7] single removal 1\~28).
+**Removing is the exception:** you must type the two characters `삭제`. Other **yes/no questions** take `1` (yes) / `2` (no); `y`/`n` also work. Pressing only Enter goes back **without running**. But **at the [V] version question, Enter installs the recommended version right away with no confirmation**, and in [5] it picks 1\~5. Wrong numbers are asked again ([5] accepts 1\~30, “pick” in [M] 1\~5, [7] single removal 1\~36).
 
 **Selection screens inside [D]**: move with the **Up/Down arrows and press Enter**, or **press a number** to choose (`0` or `Esc` = back). If the arrow screen cannot be used in your environment, it **switches to number input automatically**. The other menus ([1]–[9], [M], etc.) use number input as before.
 
@@ -640,7 +654,7 @@ The black-window menu appears **automatically when the installer window does not
 | Mobile | 28 Android Studio · 29 adb · 30 scrcpy |
 | npm tools | 19 Vercel CLI · 20 Supabase CLI · 21 Stripe SDK · 22 Resend SDK · 23 Railway CLI · 24 Clerk · 25 Prisma · 26 Uploadthing |
 
-[5] asks whether to **skip / upgrade / remove** what is already there, and when needed also installs Node.js for pnpm · Bun · npm tools, and Git for Flutter. Flutter is the exception: [5] neither upgrades nor removes it, only skips it (remove it with [7]).
+[5] asks whether to **skip / upgrade** what is already there (removing is in [7]), and when needed also installs Node.js for pnpm · Bun · npm tools, and Git for Flutter. Flutter is the exception: [5] does not upgrade it, only skips it.
 
 ---
 
@@ -659,7 +673,7 @@ The kit takes care of the hard parts by itself. Here is what happens inside, in 
 
 1. **[설치하기]·[이걸로 시작하기]·[설치 시작]** (“Install” · “Start with this” · “Start install”): the server runs the same `.bat` file **in a hidden window, in `--gui-run` mode**. This mode goes through **the same install process** as the level installs in the black-window menu, without asking questions (“그대로 두기” (“Leave as is”) = skip, “최신 버전으로 올리기” (“Update to the latest version”) = upgrade, the 4 optional npm tools are skipped, `flutter doctor` is not run).
 2. The server reads the progress record that this run leaves behind and turns it into the progress bar and per-program status on the screen. Only **one install at a time** is possible.
-3. **The 8 tiles · [검은 창 전체 메뉴 열기]** (“Open the full black-window menu”): the server opens a new **visible black window** and runs the `.bat` file with `--menu <number>` (the server only accepts 5 · 6 · 7 · 8 · V · S · M · D).
+3. **Tiles and buttons that open a black window, and [검은 창 전체 메뉴 열기]** (“Open the full black-window menu”): the server opens a new **visible black window** and runs the `.bat` file with `--menu <number>` (the server only accepts 5 · 6 · 7 · 8 · V · S · M · D).
 4. **[잘 깔렸는지 확인]** (“Check that it installed properly”): runs, out of sight, the same check as black window [9], and shows the results in a tidy form.
 5. On the first screen, the **number of programs already installed** is checked with `winget export` (exports the install list to a file — it only reads), and the **internet connection** with 1 ping to `8.8.8.8` (2.5-second limit).
 
@@ -678,7 +692,7 @@ The kit takes care of the hard parts by itself. Here is what happens inside, in 
 **④ How administrator rights are judged**
 
 - The kit treats it as administrator rights only when the result of the Windows command `whoami /groups` has the **“running with elevated rights” mark (`S-1-16-12288`)**. Even if your account is in the Administrators group, if you **just double-clicked**, it is treated as not having administrator rights (because in that state a permission prompt appears during the install).
-- **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) in the installer window reopens the same `.bat` file with “Run as administrator” (Korean: “관리자 권한으로 실행”) and closes the current window.
+- **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”) in the installer window (and [마저 설치하기] on the final screen) reopens the same `.bat` file with “Run as administrator” (Korean: “관리자 권한으로 실행”) and closes the current window. An install in progress keeps its level and upgrade choice and opens straight to the **confirm screen** (it never starts by itself).
 
 ---
 
@@ -734,17 +748,7 @@ git config --global user.email "your@email.com"
 
 ## 13. Build · test · release
 
-### Build — **none** for users
-
-It is a single `.bat` file, so **there is no compile or build step.** Just run the file as you downloaded it, and that is all.
-You also do not need to install development tools or package managers (npm, etc.) beforehand.
-
-### When changing the installer window — for the kit's makers
-
-The installer window's screen · server · icon are stored in the `::HT:` · `::DB:` · `::IC:` lines at the very end of the `.bat`. **Do not edit these lines directly**; edit the originals (`tools/dashboard/`) and then put them back in (Python needed — it is included in the kit's level installs).
-
-1. Edit `tools/dashboard/dashboard.html` (screen) or `tools/dashboard/dash_server.ps1` (server). To change the icon, redraw the five PNG images, then run `python -I -X utf8 tools/dashboard/make_ico.py`.
-2. From the project's top-level folder, run `python -I -X utf8 tools/dashboard/embed.py`. It puts the originals back at the end of the `.bat`. Running it several times gives the same result, and if nothing changed, it does not rewrite the `.bat`.
+**If you only use the kit, there is nothing to build.** Get the single `.bat` file and double-click it. The parts for people who change or release the kit moved to [docs/DEVELOPER.en.md](./docs/DEVELOPER.en.md).
 
 ### Testing — for users (step by step)
 
@@ -753,51 +757,6 @@ The installer window's screen · server · icon are stored in the `::HT:` · `::
 3. If it says installed but the command does not work → open **a new terminal** and check again
 4. If something looks wrong, check the **last line** of `install-log-DATE.txt` in the same folder
 
-### Testing — after changing the code (for developers)
-
-In a batch file, syntax errors show up **only while it runs**. Always actually run the parts you changed.
-
-0. **Check first without installing (recommended):** `check-winget-ids.ps1` in the `tools` folder is a check tool that **only looks up whether** every winget name · download address · npm package used in the `.bat` **still exists**. It installs and changes nothing, and how to use it is written in the description at the top of that file. The last line of the result must be `RESULT: PASS`; if even one item shows `[MISSING]`, the result is `FAIL`. `[warn]` means only upper/lower case differs, which causes no problem for installing.
-1. Copy only the modified block into a separate `.bat` and run it in `cmd` → check the branches and the output
-2. Run the whole kit → enter the menu numbers one by one and check that no error messages appear
-3. Use `[9] 설치 확인` (“Check install”) to check that existing features did not break
-4. **Test wrong input too**: empty input (just Enter), numbers that do not exist, special characters (`&` `(` `"` `%`), very long input.
-5. If you changed the installer window, open the screen at **widths of 1280 · 375** and check that no text overlaps and there are no browser console errors.
-
-> ⚠️ **Do not just run the install flows on your own PC.** A level install runs the official scoop install file and may change the PowerShell execution policy, and `[A]` opens a browser window. When you test install/remove flows, **put fake `winget`/`npm`/`scoop` executables at the front of PATH**, and isolate them by changing `USERPROFILE` · `LOCALAPPDATA` to temporary folders. Do not push several lines of input at once; to be accurate, send them **one line at a time, after each question appears on screen** (a batch input prompt cannot reliably take many lines at once).
->
-> The installer window's automated test tools (tests that run the real `.bat` with a fake winget · a fake Edge) are **not in this repository**.
-
-### Release — for maintainers
-
-1. Run `tools\check-winget-ids.ps1` and confirm **`RESULT: PASS`** (if a winget name has disappeared, fix it before the release)
-2. If you changed the installer window originals, run `embed.py` to apply them to the `.bat`
-3. In `CHANGELOG.md`, change `[Unreleased]` to the new version number and organize the list of changes
-4. Update the version number in the comment at the very top of the `.bat` file
-5. In **the 2 guides (`README.md` · `README.en.md`)**, change “not yet released” to the real version number and check that both languages match
-6. Commit the changes → PR → merge into `main`
-7. GitHub **Releases → Draft a new release** → set the tag → **attach `dev-one-click-setting-kit.bat` under Assets** (**do not forget this** — v1.8.0 is missing the attachment)
-8. Just before attaching, check that the file is **byte-identical to the file in the repository** (CP949 · CRLF kept). **Do not move** an already published tag **to a different commit** (it would no longer match the file people downloaded earlier) — if something needs fixing, release a new version.
-
-**Doing it with commands (GitHub CLI `gh`)** — you can do steps 6 · 7 · 8 above with commands instead of the web pages. Log in once with `gh auth login` first, and replace the `<…>` parts with the real values.
-
-```
-git push -u origin <work-branch>
-gh pr create --base main --head <work-branch> --title "<title>" --body "<description>"
-gh pr merge <PR-number> --merge
-git switch main
-git pull
-gh release create v<version> dev-one-click-setting-kit.bat --target main --title "v<version> — <summary>" --notes-file <release-notes.md>
-gh release view v<version>
-```
-
-- **Do not push directly to `main`** — always merge through a PR.
-- If the tag does not exist yet, `gh release create` makes it from the latest state of `--target` (here `main`) and uploads the `.bat` written after it as the attachment. So run it **in a folder where you pulled the latest `main` with `git pull`**, so the uploaded `.bat` is the same as the file in the repository.
-- Check that `dev-one-click-setting-kit.bat` appears on the `asset:` line of the last `gh release view` output. If it does not, attach it with `gh release upload v<version> dev-one-click-setting-kit.bat`.
-
-> ⚠️ **Never delete the `*.bat -text` line in `.gitattributes`.**
-> Without this line, when you download the ZIP from GitHub, the `.bat` line endings are changed to LF and **the window closes as soon as you run it.** (This is a problem that was actually fixed in v1.5.1.)
-
 ---
 
 ## 14. Changelog summary
@@ -805,7 +764,20 @@ gh release view v<version>
 Click each line to open it.
 
 <details open>
-<summary><b>v1.9.2 (2026-12-25) — current latest Release</b></summary>
+<summary><b>v1.9.3 (2026-12-28) — current latest Release</b></summary>
+
+- **Security — fake files in the same folder as the setup file no longer run (affects v1.9.2 and older).** A file such as `winget.bat` in your Downloads folder could run instead of the real program. The kit now works from the Windows system folder (seeing `System32` as the path in the black window is normal).
+- **Fixed — failures reported as success** (pip · Rust update, the PATH cleanup of Flutter, PostgreSQL data removal), **your own `scoop` folder being renamed**, and in the installer window: sideways scrolling on narrow screens, a wrong “winget missing” message and buttons that did nothing.
+- **Changed — nothing is removed during an install.** The “3. Remove” choice in the install questions is gone; removing is only in [7] Remove.
+- **Changed — you see the list and type `삭제` before anything is removed.** Each item is checked again afterwards: removed / still there / could not check. npm tools can be removed one by one with numbers 29–36 of single removal.
+- **Changed — first screen of the installer window** is now built around one big button, with the other ways folded. Removing sits apart under “Manage”. The card “왕초보” (Beginner) is now “AI coding” (black window [1] keeps its name).
+- **Added — “N개가 남았어요” (“N left”) with [마저 설치하기] (“Install the rest”)** when something is missing, and a 3-step first use on the final screen (AI app → log in → example sentence).
+- **Fixed — update results** are reported as updated / not updated counts and the on-screen wording matches what is really updated. The `install-log` file is appended to instead of overwritten. npm and Claude Code install failures are now counted as failures. Items that could not be checked are reported separately.
+- **Fixed — administrator check.** [5] · [6] · [D] chosen directly in the black window now detect administrator rights.
+</details>
+
+<details>
+<summary><b>v1.9.2 (2026-12-25)</b></summary>
 
 - **Fixed — the guide line on the final screen disappearing and an empty file named `Windows` appearing.**
 - **Fixed — no log file when the folder name contains `&` · `^`.** In a folder whose name contains `!`, the kit now explains and stops.
@@ -984,45 +956,14 @@ Click each line to open it.
 
 ## 15. File / document locations
 
-All documents are in the **project's top-level folder**.
-
-```text
-(project top-level folder)
-├─ dev-one-click-setting-kit.bat   ← the program (this is all you need; the installer window is inside)
-├─ README.md / README.en.md        ← guides (Korean / English)
-├─ README_EN.md                    ← note for the old address (moved to README.en.md)
-├─ CHANGELOG.md                    ← change history by version
-├─ LICENSE · NOTICE                ← license and copyright notice
-├─ THIRD_PARTY_NOTICES.md          ← licenses of external drawings (Lucide/Feather)
-├─ .gitattributes · .gitignore     ← repository settings (do not delete .gitattributes, §13)
-├─ docs/
-│  ├─ images/                      ← screen pictures used by the guides
-│  └─ archive/                     ← old guides kept for reference (not updated)
-├─ tools/
-│  ├─ check-winget-ids.ps1         ← check tool for maintainers (looks up only, installs nothing)
-│  └─ dashboard/                   ← installer window source (for the kit's makers)
-└─ PRD/                            ← early planning documents (may differ from the implementation)
-```
-
-**`tools/dashboard/` — installer window source (for the kit's makers)**
-
-| File | What it is | Where it goes inside the `.bat` |
-|------|------|:----------------------:|
-| `dashboard.html` | The installer window screen | `::HT:` lines |
-| `dash_server.ps1` | The small screen server that runs only inside your PC (`127.0.0.1`) | `::DB:` lines |
-| `icon_mark.svg` | The original icon drawing | - |
-| `icon16.png` \~ `icon256.png` | The drawing above, drawn at sizes 16 · 32 · 48 · 64 · 256 | - |
-| `make_ico.py` | Makes `devkit.ico` · `devkit_ico.b64` from the five PNGs | - |
-| `devkit.ico` · `devkit_ico.b64` | The icon file and its text form (base64) | `::IC:` lines |
-| `embed.py` | Puts the sources above back at the very end of the `.bat` | - |
-| `README.md` | Description of this folder | - |
+You only need **one file**, `dev-one-click-setting-kit.bat` (the installer window is inside it). The folder layout of the repository is in [docs/DEVELOPER.en.md](./docs/DEVELOPER.en.md#files-and-documents).
 
 **Files · folders the kit creates while running**
 
 | Name | Location | When it appears | OK to delete? |
 |------|------|------------|------------|
 | `install-report-DATE.txt` (summary) | Same folder as the `.bat` | When an install finishes | Yes |
-| `install-log-DATE.txt` (detail) | Same folder as the `.bat` | When the kit runs from the black-window menu · the installer window's install/check · the 8 tiles | Yes |
+| `install-log-DATE.txt` (detail) | Same folder as the `.bat` | When the kit runs from the black-window menu · the installer window's install/check · the tiles and buttons that open a black window | Yes |
 | `devkit-dash-RANDOMNUMBER` (folder) | `%TEMP%` | When the installer window opens | Deleted automatically when you close the window |
 | `kit-scoop-RANDOMCHARS` (folder) | `%TEMP%` | While scoop is being installed | Deleted automatically when it finishes |
 | `devkit_intro_seen` | `%LOCALAPPDATA%` | After you see the black window's first-run notice | Yes (if you delete it, the first-run notice shows again) |
@@ -1031,148 +972,20 @@ All documents are in the **project's top-level folder**.
 | `scoop.broken-DATE-TIME` (folder) | Next to the scoop folder (usually `%USERPROFILE%`) | Only when, during a scoop install, there was a `scoop` folder left from an earlier install that had stopped | The kit does not delete it. Delete it yourself if you don't need it |
 | `develop\flutter` (folder) | `%USERPROFILE%` | Flutter install | Delete it with [7] Remove |
 
-> - The date is **8 digits, year-month-day**, like `20261210`. **If you run the kit again on the same day, that day's files are written anew** (the earlier content is erased). `install-log` is rewritten every time the kit runs again (including the installer window's **[잘 깔렸는지 확인]** (“Check that it installed properly”) · the 8 tiles), and `install-report` is rewritten when an install finishes again. If you want to keep them, **copy them under a different name**.
+> - The date is **8 digits, year-month-day**, like `20261210`. `install-log` is **appended to** on the same day (v1.9.2 and earlier write it anew). `install-report` is rewritten when an install finishes again, so if you want to keep it, **copy it under a different name**.
 > - The result files are listed in `.gitignore`, so they are not uploaded to the repository.
 
 ---
 
 ## 16. Workflow
 
-**Installer window (default) flow**
-
-```
-Double-click
-  → Black window: "대시보드 창을 여는 중입니다" ("Opening the dashboard window")
-  → (ready within about 30 seconds) installer window opens · black window closes
-       └ (could not get ready) "대시보드를 열지 못해 예전 방식[검은 창]으로 엽니다" ("Could not open the dashboard, so opening the old way [black window]") → black-window flow below
-  → ① Choose: Easiest recommended install / 4 level cards / 8 tiles (→ the matching black-window function)
-  → ② Confirm: list to install · what to do with programs already there (leave as is / update to latest) · warnings (admin · space · internet · winget)
-  → ③ Install: the same .bat runs in a hidden window (--gui-run) → progress bar · status per program
-  → ④ Done: result numbers · fix what failed (retry · get it directly · copy help-request text) · what to do next
-  → Close the window → screen server · temporary folder cleaned up automatically
-```
-
-**Black-window menu flow**
-
-```
-Run with --classic / the installer window does not open
-  → First-run welcome notice (first time only)
-  → Choose a number/letter in the main menu
-  → [Pre-check] Windows version · winget · whether you have administrator rights · package-list update · internet · disk · detect existing installs
-  → Install tools (dependency order: Git → Python·Node → pnpm·Bun → Java → Flutter …)
-      · Without administrator rights, the 10 tools that show a Windows permission prompt (UAC) are skipped
-      · If already present: choose skip/upgrade
-      · On failure: one automatic retry after 5 seconds → if it still fails, shown as [실패] ("failed") ([8] Direct download guide)
-  → Automatic setup after install (Git line endings, pip upgrade, Claude Code CLI for level installs, etc.)
-  → Save 2 reports + print PATH check
-  → "새 터미널을 열어 시작하세요" ("Open a new terminal to start") notice → back to the main menu
-```
-
-**Mobile ([M]) flow**
-
-```
-M → 1 Mobile basic / 2 Basic+scrcpy / 3 Pick items / 4 Guide only
-  → [Pre-check] disk about 10GB · virtualization (information only, does not block the install)
-  → Install in this order: Git → Flutter → Android Studio (needs administrator rights) → adb → (scrcpy)
-  → After-install to-do guide (done by you): first Android Studio launch → accept licenses → flutter doctor → USB debugging on the phone
-```
-
-**Diagram: how one program is handled**
-
-For each program the kit checks in this order. It does not reinstall what is there, and skips installs that would show a permission prompt because you are not running as administrator. If you chose “remove” and the program is not there, it is skipped too.
-
-```mermaid
-flowchart TD
-    S["Check one program"] --> Q1{"Already installed?"}
-    Q1 -->|"Yes"| K["Do what you chose: leave, upgrade or remove"]
-    Q1 -->|"No, and you are installing"| Q2{"Needs administrator rights you do not have?"}
-    Q2 -->|"Yes"| N["Skip it and say why"]
-    Q2 -->|"No"| I["Install with winget"]
-    I --> Q3{"Installed?"}
-    Q3 -->|"Yes"| OK["Record as done"]
-    Q3 -->|"No"| R["Try once more after 5 seconds"]
-    R --> Q4{"Installed?"}
-    Q4 -->|"Yes"| OK
-    Q4 -->|"No"| X["Record as failed"]
-```
-
-| Situation | Result |
-|---|---|
-| Already there | Leave, upgrade or remove, as you chose |
-| Not there + you chose “remove” | Skipped |
-| Not there + needs administrator rights you lack | Skipped, with the reason |
-| Not there | Install with winget → on failure try once more after 5 seconds → if still failing, `[실패]` (“failed”) |
+Flow charts showing the order in which the installer window and the black window work are in [docs/DEVELOPER.en.md](./docs/DEVELOPER.en.md#workflow).
 
 ---
 
 ## 17. Architecture
 
-**What is inside the single file**
-
-```
-dev-one-click-setting-kit.bat   (one file · Korean Windows character set CP949 · line endings CRLF)
-├─ Batch command part ..... black-window menu · pre-check · install · report (install engine)
-├─ ::PS: lines ............ [D]'s arrow-key selection screen (PowerShell)
-├─ ::PG: lines ............ PostgreSQL password entry · install (PowerShell)
-├─ ::SC: lines ............ scoop install runner (PowerShell)
-├─ ::DB: lines ............ the installer window's screen server (PowerShell)
-├─ ::HT: lines ............ the installer window screen (HTML · CSS · JavaScript)
-└─ ::IC: lines ............ shortcut icon drawing (.ico turned into text)
-```
-
-- Lines that start with `::` are **lines that do not run** in a batch file. When needed, the kit picks out only those lines, then runs them with PowerShell or sends them out as the screen. It **does not create separate files for them.**
-- The installer window screen (`::HT:`) is converted and stored **using only English characters (ASCII)** (Korean is written in a form like `&#x...;`, and the browser shows it as Korean again). This is because cmd has a problem: if there is a very long line containing Korean (over 512 bytes), finding `goto` names stops working (confirmed by actual testing).
-
-**Connections at run time**
-
-The diagram shows the parts inside your PC and the official sources on the internet.
-
-```mermaid
-flowchart TB
-    subgraph PC["My PC"]
-        USER["You"]
-        WIN["Installer window (Edge or Chrome)"]
-        SRV["Screen server (127.0.0.1)"]
-        ENG["Install engine (.bat file)"]
-        LOG["Install record files"]
-    end
-    subgraph NET["Official sources on the internet"]
-        WG["winget repository"]
-        NPM["npm registry"]
-        FL["Official Flutter repository"]
-        SC["Official scoop installer"]
-    end
-    USER -->|"clicks buttons"| WIN
-    USER -->|"types numbers in the black window"| ENG
-    WIN <--> SRV
-    SRV --> ENG
-    ENG --> LOG
-    ENG --> WG
-    ENG --> NPM
-    ENG --> FL
-    ENG --> SC
-```
-
-| Connection | Meaning |
-|---|---|
-| You → installer window ↔ screen server | Buttons are received by a server inside your PC (key and Host checked) |
-| Screen server → install engine | Install/check run hidden with `--gui-run`; tiles and full menu run visibly with `--menu` |
-| You → install engine | In the black window you type numbers yourself |
-| Install engine → internet | winget · npm · Flutter repository · scoop installer |
-| Install engine → record files | `install-report` · `install-log` |
-| Reopen as administrator | The screen server opens the `.bat` again with administrator rights and closes the current window |
-
-**Structure of the install engine (batch part)**
-
-- Menu → `:PRE_CHECK` (pre-check) → `:INSTALL` / `:NPM_INSTALL` (install · retry) → `:POST_*` (setup after install) → `:MAKE_REPORTS` (reports) → `:PATH_CHECK` (verification).
-- **Administrator checks**: `:IS_ELEVATED` (whether the window has elevated rights) · `:IS_ADMIN_TOOL` (whether it is one of the 10 tools that show a Windows permission prompt).
-- **2 exception install paths**: **scoop**, which is not in winget (`:INSTALL_SCOOP` → `:SCOOP_RUN` → the `::SC:` runner), and **Flutter** (`:INSTALL_FLUTTER`, git from the official repository). If they fail, the kit honestly shows `[실패]` (“failed”).
-- **Installer window link**: `:DASH_TRY` (starts the installer window · falls back to the black window on failure) · `:GUI_RUN` (the no-questions run that the installer window calls).
-- **Mobile menu**: `:DO_MOBILE` (choice) → pre-check → `:INSTALL_MOBILE` → `:POST_MOBILE` (guide). It is a **separate flow that does not mix with** levels [1]\~[4].
-- **Input handling**: every input box clears its value right before the question, so **pressing only Enter never repeats the previous choice**. Numbers in [5]·[M]-3·[7] are used **only after they are checked** (special characters and out-of-range numbers are rejected).
-- **winget result check**: `0` means success. A non-zero code also counts as success if the program is found installed or the code means “restart to finish”; C++ build tools are judged with the Visual Studio check tool.
-- **Portability**: it is based on `%~dp0`, so it works even if you change the file's location or name (but the Desktop shortcut has to be made again).
-- **Encoding**: CP949 (for Korean Windows). On English Windows, the black-window menu text may look garbled (known limitation — [§20](#20-troubleshooting)).
+The file layout and how the screen server works are in [docs/DEVELOPER.en.md](./docs/DEVELOPER.en.md#architecture).
 
 ---
 
@@ -1215,7 +1028,7 @@ In words: you press start → the window sends the request with a key to the ser
 - **Only inside your PC**: the screen server opens only on the address `127.0.0.1` (it cannot be reached from outside the same PC). The port number is picked at random between 20000 and 60000.
 - **A new key every run**: a freshly made random key (16 bytes = 32 hexadecimal digits) is added to the window address every time. If the key is different, or the address's Host is not `127.0.0.1:PORT`, the request is **refused (403)**.
 - **Content Security Policy (CSP)**: only scripts inside the screen that carry a freshly made value (nonce) can run, and the screen **does not load fonts · images · scripts from the outside internet** (`default-src 'none'`). The screen is not saved (cached).
-- **Does only fixed jobs**: the main requests the screen server accepts are **6 install types** (`1` `2` `3` `4` `easy` `check`), **8 black-window openers** (`5` `6` `7` `8` `V` `S` `M` `D`) plus the full menu, **open** (`https://` addresses · install record folder · most recent report · VS Code), **reopen with administrator rights**, and **make shortcut**. Any other value is refused, and **there is no path for running arbitrary commands.**
+- **Does only fixed jobs**: the main requests the screen server accepts are **6 install types** (`1` `2` `3` `4` `easy` `check`), **8 black-window openers** (`5` `6` `7` `8` `V` `S` `M` `D`) plus the full menu, **open** (`https://` addresses · install record folder · most recent report · VS Code), **reopen with administrator rights** (only the level to continue and the upgrade choice are passed along; anything else is dropped), and **make shortcut**. Any other value is refused, and **there is no path for running arbitrary commands.**
 - **Separate from your usual browser**: the installer window uses a **temporary browser settings folder** just for the kit, so it does not mix with your usual browser's history · cookies · logins. The folder is deleted when you close the window.
 - **Hidden PowerShell**: the screen server runs without a window, using `-ExecutionPolicy Bypass` (applies to this run only — it does not change the PC's execution policy setting). Because of this approach, **antivirus software may show a warning** (Windows Defender on the PC used for testing did not block it, but other antivirus programs could not be checked). If it is blocked, use the black-window menu with `--classic`.
 
@@ -1259,7 +1072,7 @@ In words: you press start → the window sends the request with a key to the ser
 - **Open a new terminal after installing.** Windows that were already open are still in the before-install state and cannot find the commands.
 - **Do not close the window during installation.** In the black window, if a download is cut off midway, only that tool fails (if you run it again, what is already done is skipped). If you close the installer window, the install keeps going where you cannot see it, so **do not open it again until it finishes** (the same install could run twice at the same time).
 - **Running it many times is safe.** For anything already installed, the default is “건너뜀” (“Skip”) — in the installer window, “그대로 두기” (“Leave as is”).
-- **Installing without administrator rights leaves out 10 tools.** In particular, **if Node.js is left out**, Claude Code CLI · npm tools are not installed either. If the result shows “관리자 권한이 필요해서 건너뜀” (“Skipped because administrator rights are needed”), reopen with administrator rights and do the same install.
+- **Installing without administrator rights leaves out 10 tools.** In particular, **if Node.js is left out**, Claude Code CLI · npm tools are not installed either. If the result shows “관리자 권한이 필요해서 건너뜀” (“Skipped because administrator rights are needed”), press **[마저 설치하기]** (“Install the rest”) or reopen with administrator rights and do the same install.
 - **On work · school PCs**, winget · PowerShell may be blocked by security policy → the black window may open instead of the installer window, or the install may fail. Use `[8] 직접 다운로드` (“Direct download”), and if that still does not work, ask your IT staff (it is a permissions problem that the user cannot solve).
 - **Antivirus may block the `.bat` or the hidden PowerShell.** After confirming that the file came from the official repository, add it to the allow list, or use the black-window menu with `--classic`.
 - **Log · report files** are created next to the `.bat` with date-based names, and **if you run it again on the same day, that day's file is written anew** ([§15](#15-file--document-locations)). You can delete them if you do not need them.
@@ -1270,7 +1083,7 @@ In words: you press start → the window sends the request with a key to the ser
 - **If you move the `.bat` file**, you need to make the Desktop shortcut again ([§6](#6-how-to-install)).
 - **On English (non-Korean) Windows**, the black-window menu text may look garbled (known limitation).
 
-- **[7] remove-all also deletes programs you installed yourself.** Read the warning on screen before you start.
+- **[7] remove-all also deletes programs you installed yourself.** If the list contains something you were already using, do not type `삭제` — cancel.
 
 ---
 
@@ -1294,8 +1107,8 @@ In words: you press start → the window sends the request with a key to the ser
 
 | Symptom | Cause (possible) | What to do |
 |------|-------------|------|
-| **“관리자 권한 필요 · 건너뜀”** (“Administrator rights needed · skipped”), and `[관리자 권한 필요]` (“administrator rights needed”) in the report | You ran it without administrator rights, so the 10 tools that would show a Windows permission prompt (UAC) were skipped (normal behavior) | In the installer window, **[관리자 권한으로 다시 열기]** (“Reopen with administrator rights”), or right-click the file → **“Run as administrator”** (“관리자 권한으로 실행”), then do **the same install** again → only the skipped ones are installed |
-| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (files of v1.9.0 or older skip it without any notice on screen) | ① Install a level [1]\~[4] ② Reopen with administrator rights and do the same level install |
+| **“관리자 권한 필요 · 건너뜀”** (“Administrator rights needed · skipped”), and `[관리자 권한 필요]` (“administrator rights needed”) in the report | You ran it without administrator rights, so the 10 tools that would show a Windows permission prompt (UAC) were skipped (normal behavior) | Press **[마저 설치하기]** (“Install the rest”) on the final screen, or right-click the file → **“Run as administrator”** (“관리자 권한으로 실행”), then do **the same install** again → only the skipped ones are installed |
+| The `claude` command is not found in a new terminal | ① The Easiest recommended install does not install Claude Code CLI ② Without administrator rights, Node.js was skipped, so there is no npm (files of v1.9.0 or older skip it without any notice on screen) | ① Install AI coding (black window [1]) or higher ② Reopen with administrator rights and do the same level install |
 | In Advanced · All-in-one, only Railway CLI shows `[실패]` (“failed”) | There is no Node.js (npm) (it was run without administrator rights), or an internet problem | Run it again with administrator rights, or check your internet and run it again |
 | scoop `[실패]` (“failed”) — **“설치 파일을 인터넷에서 받지 못했습니다.”** (“Could not download the install file from the internet.”) | The internet connection · a security program blocks access to `get.scoop.sh` | Check your internet · security program, then run it again |
 | scoop `[실패]` (“failed”) — **“scoop 설치 파일이 설치 없이 끝났습니다.”** (“The scoop install file ended without installing.”) | The official installer stopped on its own | The `[scoop]` lines in the `install-log` file contain the reason the installer left. Official guide: https://scoop.sh |
@@ -1305,10 +1118,10 @@ In words: you press start → the window sends the request with a key to the ser
 | A `scoop.broken-DATE-TIME` folder appears in your user folder | The kit moved the leftovers of an earlier stopped scoop install there **instead of deleting them** | Once the new scoop works well, you do not need this folder. You may delete it yourself |
 | Only Python 3 or PHP shows `[실패]` (“failed”) | An old file (v1.8.0 or older) uses names (`Python.Python.3`, `PHP.PHP`) that no longer exist in the winget repository | Get the latest file with **Option A (ZIP)** in [§5](#5-how-to-download) and run it again. If you are in a hurry, in **[V]**, **pick** `1` (3.13) **yourself** for Python, and for PHP use **[8] 직접 다운로드** (“Direct download”) |
 | After the install finishes, 2 lines of `연산자 빠짐` (“Missing operator”) appear and the elapsed time shows `0분 0초` (“0 min 0 sec”) | An error in the formula that calculates the elapsed time (v1.8.0 or older) | **You can ignore it.** It does not affect whether installs are judged a success or failure. **It is fixed from v1.8.1**, so if you see this, your file is old — get the latest file from [§5](#5-how-to-download) ([§14](#14-changelog-summary)) |
-| The top of the report says `실패: 0개` (“Failed: 0”), but the list below has a `[실패]` (“failed”) line | Failures of tools installed with npm (Railway CLI, etc.) are not counted in the top number — a known issue | **The `[실패]` lines in the list below are accurate.** Fix the cause, then run the kit again (tools that already succeeded are skipped) |
+| The top of the report says `실패: 0개` (“Failed: 0”), but the list below has a `[실패]` (“failed”) line | Known issue up to v1.9.2: npm tool failures are not counted in the top number (fixed in v1.9.3) | **The `[실패]` lines in the list below are accurate.** Fix the cause, then run the kit again (tools that already succeeded are skipped) |
 | PHP finished installing, but `php -v` does not work in a new terminal | PHP 8.4 is installed as a compressed file (zip), so registering the command may be late or may not happen (not confirmed with a real install) | Open a new terminal again and check → if it does not work, see the status with **[9] 설치 확인** (“Check install”), and if it still does not work, install it with **[8] 직접 다운로드** (“Direct download”) |
-| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In files of v1.9.0 or older, [3] in the level menu tries to install first (fixed in v1.9.1) | To remove, use main menu **[7] 제거** (“Remove”) (the **“제거”** (“Remove”) tile in the installer window) |
-| You ran it again on the same day and the `install-log` contents disappeared | On the same day the file name is the same, so the file is written anew (normal behavior) | Copy any record you want to keep under a different name |
+| In a level install you chose “[3] 제거” (“Remove”), but it installed instead | In files of v1.9.0 or older, [3] in the level menu tries to install first (fixed in v1.9.1) | To remove, use main menu **[7] 제거** (“Remove”) (**[제거]** at the bottom of the installer window). From v1.9.3 there is no [3] Remove during an install |
+| You ran it again on the same day and the `install-log` contents disappeared | Up to v1.9.2 the file for the same day is written anew (v1.9.3 and later append) | Copy any record you want to keep under a different name |
 | An empty file named `Windows` appears and one guide line is missing on the last screen | A bug in v1.9.1 and older (fixed in v1.9.2) | You may delete that file |
 
 **Black window · installing in general**
@@ -1318,7 +1131,7 @@ In words: you press start → the window sends the request with a key to the ser
 | A blue warning window (SmartScreen) | A Windows protection feature | **[More info] → [Run anyway]** (on Korean Windows: **[추가 정보] → [실행]**) (normal) |
 | `winget을 찾을 수 없습니다` (“winget cannot be found”) / “winget(앱 설치 관리자)을 찾지 못했어요” (“Could not find winget (App Installer)”) | App Installer is missing | Install **“App Installer”** (“앱 설치 관리자”) from Microsoft Store, or https://aka.ms/getwinget. If you are in a hurry, **[8] 직접 다운로드** (“Direct download”) |
 | The window suddenly closes during installation | An error occurred | Check the **last line** of `install-log-DATE.txt` in the same folder |
-| Only one particular tool fails to install | A temporary network · policy · winget error | It retries automatically once. If it still fails, use **[다시 시도] · [직접 받기]** (“Try again” · “Download directly”) in the installer window, or **[8] 직접 다운로드** (“Direct download”) |
+| Only one particular tool fails to install | A temporary network · policy · winget error | It retries automatically once. If it still fails, use **[마저 설치하기] · [직접 받기]** (“Install the rest” · “Download directly”) in the installer window, or **[8] 직접 다운로드** (“Direct download”) |
 | Only Flutter fails to install | No Git · network · a folder already exists at the install location | Do what the reason on screen says (install Git / rename the folder), then run it again. If it still fails, **[8] 직접 다운로드** (“Direct download”) |
 | `flutter doctor` shows Android warnings/errors | Android Studio has not been launched yet · licenses not accepted · SDK location | Follow the order in **[M] → [4]**: run Android Studio once → `flutter doctor --android-licenses` → if needed, `flutter config --android-sdk` |
 | In [D], the arrows do not move or the screen looks strange | On some PCs the arrow screen does not suit the type of console | You can also **press a number and then Enter** (it sometimes switches to number mode by itself). If it stays strange, set the environment variable `KIT_NO_ARROW=1` |
@@ -1326,9 +1139,9 @@ In words: you press start → the window sends the request with a key to the ser
 | `cargo build` with Rust fails (`link.exe` not found) | The C++ build tools are missing | Install them from **[D] → 데스크톱 앱 개발** (“Desktop app development”) (administrator rights needed · the PC may need a restart after installing) |
 | After installing, `[확인실패]` (“verification failed”) or "실제로 확인하지 못했습니다" (“could not actually confirm”) appears | It is right after installing, so it is not in the list yet, or it was really not installed | Open **a new terminal** and check again with [9] 설치 확인 (“Check install”). If it keeps showing X, check `install-log-DATE.txt` and use [8] 직접 다운로드 (“Direct download”) |
 | You forgot the PostgreSQL password | It requires editing a settings file, which is hard for beginners | If it is only for practice, delete PostgreSQL in Windows Settings → Apps, then install it again with [D] |
-| A notice like `1부터 30 사이의 숫자만…` (“only numbers from 1 to 30”) | You typed something other than numbers and commas, or a number out of range | Type like `1,3,6` ([5] 1\~30, “pick” in [M] 1\~5, [7] single 1\~28) |
+| A notice like `1부터 30 사이의 숫자만…` (“only numbers from 1 to 30”) | You typed something other than numbers and commas, or a number out of range | Type like `1,3,6` ([5] 1\~30, “pick” in [M] 1\~5, [7] single 1\~36) |
 | An `adb server version doesn't match` message | adb is in two places (installed by the kit + built into Android Studio) with different versions | Type `adb kill-server`, then try again |
-| It does not install even as administrator | Antivirus blocks the `.bat` | Add it to the antivirus allow list, or turn off real-time protection for a moment and try again |
+| It does not install even as administrator | Antivirus blocks the `.bat` or the install | **Do not turn off your antivirus or real-time protection.** Take a screenshot (including the antivirus notice), check that the file came from the official repository, and ask someone who knows computers or your IT staff for help. You can also get programs one by one from their official sites with **[8] 직접 다운로드** (“Direct download”) |
 | **The black-window menu text looks garbled** | **English (non-Korean) Windows** | It is normal on Korean Windows. On English Windows, this is a known limitation |
 | A low disk space warning | Not enough free space | Free up space and run again (thresholds in the [§3](#3-prerequisites) table) |
 
@@ -1348,7 +1161,7 @@ No. The installer window is **a screen that opens only inside your PC** (`127.0.
 Press **[검은 창 전체 메뉴 열기]** (“Open the full black-window menu”) at the very bottom of the installer window, or open the kit with `dev-one-click-setting-kit.bat --classic` from the start ([§8](#8-how-to-run)). Not a single item of the black-window menu has been left out.
 
 **Q. How do I update · remove · do a custom install in the installer window?**
-On the first screen, press one of the tiles under **“더 하고 싶은 일이 있나요?”** (“Anything else you want to do?”) — such as 업데이트 (“Update”) · 제거 (“Remove”) · 선택 설치 (“Custom install”) — and the black window opens and that feature starts right away.
+Press **[업데이트]** (“Update”) or **[제거]** (“Remove”) under **“관리”** (“Manage”) at the bottom of the first screen; for picking tools, open **“다른 방법으로 설치하기”** (“Other ways to install”) and press **[선택 설치]**. A black window opens and that feature starts right away.
 
 **Q. Can I run it again?**
 Yes. For anything already installed, the default is **건너뜀** (“Skip”) — in the installer window, “그대로 두기” (“Leave as is”) — so it is safe.
@@ -1360,7 +1173,7 @@ No. It runs and installs most things without administrator rights. However, the 
 It is a normal window where Windows asks for your permission. Just press **[Yes]** (“예”). This kit cannot press that window for you.
 
 **Q. Does the Easiest recommended install also install Claude Code?**
-No. The Easiest recommended install installs only the 5 basic tools and scoop. If you need **Claude Code CLI** for the terminal, install one of the levels [1]\~[4] (Node.js is needed, so running as administrator is recommended). The chat app **Claude Desktop** is downloaded from the official page with **[Claude Desktop 받기]** (“Get Claude Desktop”) on the final screen.
+No. The Easiest recommended install installs only the 5 basic tools and scoop. If you need **Claude Code CLI** for the terminal, install **AI coding** (black window [1]) or higher. Claude Code needs a paid plan (or API billing) (Node.js is needed, so running as administrator is recommended). The chat app **Claude Desktop** is downloaded from the official page with **[Claude 받기]** (“Get Claude”) on the final screen.
 
 **Q. Can I make an icon on the Desktop?**
 Yes. Press **[아이콘 만들기]** (“Make icon”) on the installer window's first screen, and a **“개발 환경 설치 도우미”** (“Dev Environment Setup Helper”) shortcut is created. Windows rules do not allow changing the look of the `.bat` file itself, so the picture is put on the shortcut.
@@ -1384,7 +1197,7 @@ Yes. Anything already there is handled as **건너뜀** (“skipped”). However
 No. Building iOS apps **needs a Mac**, so it cannot be done on Windows. This kit prepares things up to Android.
 
 **Q. How do I remove what I installed?**
-The installer window's **“제거”** (“Remove”) tile (= black window **[7]**) → one or all. **Remove-all also deletes the same programs you installed yourself**, and it does not remove scoop · Claude Code CLI · PostgreSQL · C++ build tools.
+The **[제거]** (“Remove”) button at the bottom of the installer window (= black window **[7]**) → one or all. You see the list and type `삭제` before anything is removed. **Remove-all also deletes the same programs you installed yourself**, and it does not remove scoop · Claude Code CLI · PostgreSQL · C++ build tools.
 
 **Q. Do I really need the internet?**
 Yes. winget downloads the tools from the internet.
