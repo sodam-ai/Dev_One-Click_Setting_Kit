@@ -64,3 +64,42 @@ SOFTWARE.
 키트에는 다른 회사의 프로그램이 **들어 있지 않습니다.** 공식 경로에서 내려받아 설치할 뿐이며, 각 프로그램은 자기 라이선스와 약관을 따릅니다. 목록과 조건은 [README.md](./README.md)의 라이선스 절에 있습니다.
 
 The kit **does not contain** other vendors' programs. It only downloads and installs them from official sources, and each one is under its own licence and terms. See the licence section of [README.en.md](./README.en.md).
+
+## 3. 보관용 옛 설명서의 Pandoc 기본 양식 / Pandoc default styling in the archived guides
+
+- **어디에 / Where:** `docs/archive/README.html`, `docs/archive/README_EN.html`
+- **무엇을 / What:** 두 파일은 Pandoc으로 만들어져 Pandoc의 기본 HTML 양식(화면 꾸밈 CSS)이 들어 있습니다. 키트 설치 파일에는 들어 있지 않습니다. / Both files were generated with Pandoc and contain its default HTML template styling (CSS). It is not part of the kit’s installer file.
+- **라이선스 / Licence:** Pandoc 템플릿은 GPL-2.0 이상 또는 BSD-3-Clause 중 선택할 수 있으며, 여기서는 BSD-3-Clause를 따릅니다. / Pandoc’s templates are dual-licensed (GPL-2.0-or-later or BSD-3-Clause); the BSD-3-Clause option is used here.
+- **출처 / Source:** https://github.com/jgm/pandoc/blob/main/COPYRIGHT
+
+```text
+Copyright (c) 2014--2024, John MacFarlane
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+    * Neither the name of John MacFarlane nor the names of other
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
