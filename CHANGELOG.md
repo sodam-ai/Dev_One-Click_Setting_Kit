@@ -4,9 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [v1.9.4] - 2026-12-28
 
-> 설명서만 보강했습니다. 설치 프로그램(`dev-one-click-setting-kit.bat`)은 v1.9.3 그대로입니다.
+> 설명서를 보강하고 설치 창 도움말의 빠진 안내를 채운 판입니다. 설치 · 제거 동작은 v1.9.3과 같습니다.
+
+### Fixed
+
+- 설치 창 도움말("나중에 지우고 싶어요")에, PostgreSQL은 `삭제` 입력 대신 번호로 확인한다는 예외를 적었습니다. 1을 고르면 프로그램이 바로 지워집니다(데이터는 남습니다).
 
 ### Documentation
 

@@ -30,7 +30,7 @@ In words: ① **[Download the setup file]** above → ② double-click the downl
 
 **License:** Apache License 2.0 · Copyright © 2026 SoDam AI Studio · **Commercial use allowed (with conditions)** — some installed programs cost money or are restricted at companies → [§22](#22-legal--copyright--license--commercial-use)
 
-**Document date:** 2026-12-28 · This guide describes **v1.9.3** ([§14](#14-changelog-summary)). **Do not use files of v1.9.2 or older; get v1.9.3 or later.** In v1.9.2 and older, a fake file in the same folder as the setup file could run instead of the real program, and tools are removed **without asking you to type `삭제` and without checking the result afterwards**.
+**Document date:** 2026-12-28 · This guide describes **v1.9.4** ([§14](#14-changelog-summary)). **Do not use files of v1.9.2 or older; get v1.9.3 or later.** In v1.9.2 and older, a fake file in the same folder as the setup file could run instead of the real program, and tools are removed **without asking you to type `삭제` and without checking the result afterwards**.
 
 ---
 
@@ -337,11 +337,11 @@ On the repository page, click the green `< > Code` button → **Download ZIP** �
 **Option B — Download from Releases (only versions that have the file attached)**
 On the right side of the repository page, **Releases** → the version you want → click and save `dev-one-click-setting-kit.bat` **only if it is** in the **Assets** list.
 
-> ⚠️ **What we checked (2026-12-28):** The latest Release is **v1.9.3**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.3 or later** (in v1.9.2 and older, a fake file in the same folder as the setup file could run). **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
+> ⚠️ **What we checked (2026-12-28):** The latest Release is **v1.9.4**, and it has the `.bat` file attached. This guide's installer window (dashboard) · automatic handling of administrator rights · the scoop install fix are included **from v1.9.0**, so when you use Option B, choose **v1.9.3 or later** (in v1.9.2 and older, a fake file in the same folder as the setup file could run). **Files of v1.8.1 or older do not have the installer window**; when you double-click them, the black-window menu opens right away. Also, **the v1.8.0 Release has no `.bat` file attached**, and the code at the v1.8.0 point still has the problem where installing Python 3 · PHP fails. If you get v1.7.1 or older with Option B, there is no [D] menu.
 
 > You only need one file (`.bat`). The other files are guides · development records · source files for the people who make the kit.
 >
-> **How to check that your file is the safe, new version:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.3`**, is **v1.9.3 or later**, it is the file we recommend now. If it is lower, download it again. The installer window exists from v1.9.0, but v1.9.2 and older have the security problem above. (A file with the installer window briefly shows **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) when double-clicked, and has lines starting with `::DB:` · `::HT:` near the very bottom in Notepad.)
+> **How to check that your file is the safe, new version:** right-click the `.bat` → open it with Notepad; if the version written **near the top, like `DEV-KIT.bat v1.9.4`**, is **v1.9.3 or later**, it is the file we recommend now. If it is lower, download it again. The installer window exists from v1.9.0, but v1.9.2 and older have the security problem above. (A file with the installer window briefly shows **“대시보드 창을 여는 중입니다”** (“Opening the dashboard window”) when double-clicked, and has lines starting with `::DB:` · `::HT:` near the very bottom in Notepad.)
 >
 > **Which version each feature arrived in:** the **[M] mobile menu** is in v1.7.0 or later; **number (1/2) choices · number validation · prevention of repeated Enter** are in v1.7.1 or later; **[D] Dev environments by field · Markdown viewer · arrow-key selection** are in v1.8.0 or later; **the Python 3 · PHP install fix and the elapsed-time display fix** are in v1.8.1 or later; and **the installer window · automatic handling of administrator rights · the scoop install fix · scoop included in the Easiest recommended install** are in **v1.9.0 or later**; and **the fixes for the npm step · “keep as is” · level [3] remove · the upgrade result display** are in **v1.9.1 or later**; and **the fixes for the final-screen guide · special-character folders · installer-window states · remove menu, plus the icon license notice** are in **v1.9.2 or later**; and **blocking fake files, the `삭제` confirmation before removing, no removal during installs and the false-success fixes** are in **v1.9.3 or later**.
 
@@ -844,7 +844,15 @@ When it succeeds, nothing is printed. Typing `git config --global user.name` alo
 Click each line to open it.
 
 <details open>
-<summary><b>v1.9.3 (2026-12-28) — current latest Release</b></summary>
+<summary><b>v1.9.4 (2026-12-28) — current latest Release</b></summary>
+
+- **Changed — the guides were expanded for first-time users.** Added a glossary, what each installed tool is for, your first 5 minutes after installing, and workflow · architecture diagrams; corrected statements that did not match the actual behavior, and the license · terms notes.
+- **Fixed — help text in the installer window:** “나중에 지우고 싶어요” (“I want to remove things later”) now says that PostgreSQL is confirmed by number instead of typing `삭제`.
+- **Installing and removing work the same as in v1.9.3.** The only changes in the `.bat` are that help sentence and the version line at the top.
+</details>
+
+<details>
+<summary><b>v1.9.3 (2026-12-28)</b></summary>
 
 - **Security — fake files in the same folder as the setup file no longer run (affects v1.9.2 and older).** A file such as `winget.bat` in your Downloads folder could run instead of the real program. The kit now works from the Windows system folder (seeing `System32` as the path in the black window is normal).
 - **Fixed — failures reported as success** (pip · Rust update, the PATH cleanup of Flutter, PostgreSQL data removal), **your own `scoop` folder being renamed**, and in the installer window: sideways scrolling on narrow screens, a wrong “winget missing” message and buttons that did nothing.
@@ -1421,7 +1429,7 @@ Yes. winget downloads the tools from the internet.
 No. It is **Windows only**.
 
 **Q. I downloaded it from Releases, but the installer window does not appear.**
-The installer window is included **from v1.9.0**. **If you got v1.8.1 or older, it has no installer window** (black-window menu only). Download it again from [§5](#5-how-to-download) with **the latest Release (v1.9.3 or later)** or **Option A (ZIP)**. (The v1.8.0 Release has no `.bat` file attached.) If you have v1.9.3 and still only see the black window, Edge · Chrome could not be opened or startup was slow, so it switched to the black-window menu automatically ([§10-1](#10-1-using-the-installer-window-dashboard)).
+The installer window is included **from v1.9.0**. **If you got v1.8.1 or older, it has no installer window** (black-window menu only). Download it again from [§5](#5-how-to-download) with **the latest Release (v1.9.3 or later)** or **Option A (ZIP)**. (The v1.8.0 Release has no `.bat` file attached.) If you have v1.9.3 or later and still only see the black window, Edge · Chrome could not be opened or startup was slow, so it switched to the black-window menu automatically ([§10-1](#10-1-using-the-installer-window-dashboard)).
 
 **Q. Which versions of Python and PHP are installed?**
 Python **3.13** and PHP **8.4**. Choose other Python versions (3.11/3.12) in **[V]**. For details, see [§4](#4-programs-installed-tool-list).
