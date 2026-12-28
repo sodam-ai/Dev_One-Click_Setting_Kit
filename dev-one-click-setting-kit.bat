@@ -596,6 +596,7 @@ if "!UPGRADE_MODE!"=="upgrade" goto NPM_UPGRADE
 echo         [건너뜀] %~1 [이미 설치됨]
 >> "%LOG_FILE%" echo   결과: 건너뜀 [이미 설치됨]
 >> "%REPORT_FILE%.tmp" echo   [건너뜀] %~1 [npm]
+set /a SKIP_COUNT+=1
 goto :eof
 
 :NPM_UPGRADE
@@ -610,6 +611,7 @@ if not "!errorlevel!"=="0" (
 echo         [업그레이드] %~1 [npm]
 >> "%LOG_FILE%" echo   결과: 업그레이드 [npm]
 >> "%REPORT_FILE%.tmp" echo   [업그레이드] %~1 [npm]
+set /a INSTALL_COUNT+=1
 goto :eof
 
 :NPM_ABSENT
@@ -618,6 +620,7 @@ if "!errorlevel!"=="0" (
     echo         [완료] %~1
     >> "%LOG_FILE%" echo   결과: 성공 [npm]
     >> "%REPORT_FILE%.tmp" echo   [설치] %~1 [npm]
+    set /a INSTALL_COUNT+=1
     goto :eof
 )
 
@@ -627,6 +630,7 @@ call npm install -g %~2 >nul 2>&1
 if "!errorlevel!"=="0" (
     echo         [완료] %~1 [재시도 성공]
     >> "%REPORT_FILE%.tmp" echo   [설치] %~1 [npm]
+    set /a INSTALL_COUNT+=1
     goto :eof
 )
 
@@ -824,10 +828,13 @@ call npm install -g @anthropic-ai/claude-code >nul 2>&1
 if not "!errorlevel!"=="0" (
     >> "%LOG_FILE%" echo POST: Claude Code CLI 설치 실패
     echo  [실패] Claude Code CLI 설치 실패 - 인터넷 확인 후 npm install -g @anthropic-ai/claude-code 로 재시도
+    >> "%REPORT_FILE%.tmp" echo   [실패] Claude Code CLI [npm]
     set /a FAIL_COUNT+=1
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI 설치 성공
+>> "%REPORT_FILE%.tmp" echo   [설치] Claude Code CLI [npm]
+set /a INSTALL_COUNT+=1
 echo  [완료] Claude Code CLI 설치 완료 - 새 터미널에서 claude --version
 goto :eof
 
@@ -837,25 +844,33 @@ call npm update -g @anthropic-ai/claude-code >nul 2>&1
 if not "!errorlevel!"=="0" (
     >> "%LOG_FILE%" echo POST: Claude Code CLI 업그레이드 실패
     echo  [실패] Claude Code CLI 업그레이드 실패 - 지금 버전은 그대로예요.
+    >> "%REPORT_FILE%.tmp" echo   [실패] Claude Code CLI [npm 업그레이드]
     set /a FAIL_COUNT+=1
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI 업그레이드
+>> "%REPORT_FILE%.tmp" echo   [업그레이드] Claude Code CLI [npm]
+set /a INSTALL_COUNT+=1
 echo  [업그레이드] Claude Code CLI
 goto :eof
 
 :POST_CLAUDE_HAVE
 >> "%LOG_FILE%" echo POST: Claude Code CLI 건너뜀 [이미 설치됨]
+>> "%REPORT_FILE%.tmp" echo   [건너뜀] Claude Code CLI [이미 설치됨]
+set /a SKIP_COUNT+=1
 echo  [건너뜀] Claude Code CLI [이미 설치됨]
 goto :eof
 
 :POST_CLAUDE_NONPM
 if not defined IS_ELEV (
     >> "%LOG_FILE%" echo POST: Claude Code CLI 건너뜀 [Node.js 없음, 관리자 권한 필요]
+    >> "%REPORT_FILE%.tmp" echo   [건너뜀] Claude Code CLI [Node.js 없음]
+    set /a SKIP_COUNT+=1
     echo  [건너뜀] Claude Code CLI [Node.js 가 없음 - Node.js 를 설치하려면 관리자 권한이 필요합니다]
     goto :eof
 )
 >> "%LOG_FILE%" echo POST: Claude Code CLI 설치 실패 [npm 없음]
+>> "%REPORT_FILE%.tmp" echo   [실패] Claude Code CLI [npm 없음]
 echo  [실패] Claude Code CLI - Node.js[npm] 를 찾지 못했어요. 창을 새로 열어 같은 설치를 한 번 더 해 주세요.
 set /a FAIL_COUNT+=1
 goto :eof
@@ -945,12 +960,12 @@ if not exist "%REPORT_FILE%.tmp" >> "%REPORT_FILE%.tmp" echo   (설치 항목 없음)
     echo ====================================================
     echo  바이브코딩 환경 키트 - 설치 리포트
     echo ====================================================
-    echo  PC 이름:    %COMPUTERNAME%
-    echo  설치 레벨:  %LEVEL_NAME%
-    echo  설치 날짜:  %DATE%
-    echo  시작 시각:  %START_TIME%
-    echo  완료 시각:  %END_TIME%
-    echo  성공: %INSTALL_COUNT%개  건너뜀: %SKIP_COUNT%개  실패: %FAIL_COUNT%개
+    echo  PC 이름:    !COMPUTERNAME!
+    echo  설치 레벨:  !LEVEL_NAME!
+    echo  설치 날짜:  !DATE!
+    echo  시작 시각:  !START_TIME!
+    echo  완료 시각:  !END_TIME!
+    echo  성공: !INSTALL_COUNT!개  건너뜀: !SKIP_COUNT!개  실패: !FAIL_COUNT!개
     echo ====================================================
     type "%REPORT_FILE%.tmp"
     echo ====================================================
@@ -1134,7 +1149,7 @@ set /p SEL="  번호 입력: "
 if "!SEL!"=="0" goto MAIN_MENU
 if "!SEL!"=="" set SEL=1,2,3,4,5
 :: 입력 검증: 1~30 숫자와 쉼표/공백만 허용 [특수문자가 for 문을 깨뜨려 멈추거나, 없는 번호로 가짜 완료가 뜨는 것 방지]
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:SEL -match '^[0-9, ]+$'); foreach($n in ($env:SEL -split '[, ]+')){ if($n -ne ''){ if([int]$n -lt 1 -or [int]$n -gt 30){ $ok = $false } } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:SEL -match '^[0-9, ]+$') -and ($env:SEL -match '[1-9]'); foreach($n in ($env:SEL -split '[, ]+')){ if($n -ne '' -and $n -notmatch '^([1-9]|[12][0-9]|30)$'){ $ok = $false } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
     echo.
     echo  [안내] 번호는 1부터 30 사이의 숫자만, 쉼표로 구분해서 입력하세요. 예: 1,3,6
@@ -1298,9 +1313,14 @@ goto DO_VERSION
 :VER_PYTHON
 echo.
 echo  [Python 버전] 안정 버전만 - 잘 모르면 그냥 Enter
-echo    [1] 3.13    [2] 3.12    [3] 3.11
+echo    [1] 3.13    [2] 3.12    [3] 3.11    [0] 뒤로
 set PV=
 set /p PV="  선택 (기본=최신 권장): "
+if "!PV!"=="0" goto DO_VERSION
+if not "!PV!"=="" if not "!PV!"=="1" if not "!PV!"=="2" if not "!PV!"=="3" (
+    echo  [안내] 목록에 있는 번호만 입력해 주세요.
+    goto VER_PYTHON
+)
 set VER_NAME=Python
 set VER_ID=Python.Python.3.13
 if "!PV!"=="1" set VER_ID=Python.Python.3.13
@@ -1311,9 +1331,14 @@ goto VER_INSTALL
 :VER_JAVA
 echo.
 echo  [Java(JDK) 버전] 전부 LTS - 잘 모르면 그냥 Enter
-echo    [1] 21(권장)    [2] 17    [3] 11    [4] 8
+echo    [1] 21(권장)    [2] 17    [3] 11    [4] 8    [0] 뒤로
 set JV=
 set /p JV="  선택 (기본=21 LTS): "
+if "!JV!"=="0" goto DO_VERSION
+if not "!JV!"=="" if not "!JV!"=="1" if not "!JV!"=="2" if not "!JV!"=="3" if not "!JV!"=="4" (
+    echo  [안내] 목록에 있는 번호만 입력해 주세요.
+    goto VER_JAVA
+)
 set VER_NAME=Java-JDK
 set VER_ID=EclipseAdoptium.Temurin.21.JDK
 if "!JV!"=="2" set VER_ID=EclipseAdoptium.Temurin.17.JDK
@@ -1324,9 +1349,14 @@ goto VER_INSTALL
 :VER_RUBY
 echo.
 echo  [Ruby 버전] 안정 버전 - 잘 모르면 그냥 Enter
-echo    [1] 3.3(권장)    [2] 3.2
+echo    [1] 3.3(권장)    [2] 3.2    [0] 뒤로
 set RV=
 set /p RV="  선택 (기본=3.3): "
+if "!RV!"=="0" goto DO_VERSION
+if not "!RV!"=="" if not "!RV!"=="1" if not "!RV!"=="2" (
+    echo  [안내] 목록에 있는 번호만 입력해 주세요.
+    goto VER_RUBY
+)
 set VER_NAME=Ruby
 set VER_ID=RubyInstallerTeam.RubyWithDevKit.3.3
 if "!RV!"=="2" set VER_ID=RubyInstallerTeam.RubyWithDevKit.3.2
@@ -1937,11 +1967,17 @@ if errorlevel 1 (
     goto :eof
 )
 set CHK_VER=
-for /f "tokens=*" %%v in ('%~2 --version 2^>nul') do if not defined CHK_VER set CHK_VER=%%v
+:: wt --version 은 버전을 창으로 띄워 닫을 때까지 멈추고, scoop --version 첫 줄은 버전이 아니라서 설치 여부만 표시
+if /i "%~2"=="wt" goto CHECK_ONE_SHOW
+if /i "%~2"=="scoop" goto CHECK_ONE_SHOW
+set CHK_ARG=--version
+if /i "%~2"=="go" set CHK_ARG=version
+for /f "tokens=*" %%v in ('%~2 !CHK_ARG! 2^>nul') do if not defined CHK_VER set CHK_VER=%%v
 if /i "%~2"=="python" if not defined CHK_VER (
     echo    [X] %~1
     goto :eof
 )
+:CHECK_ONE_SHOW
 if defined CHK_VER (
     echo    [O] %~1  !CHK_VER!
 ) else (
@@ -2156,7 +2192,7 @@ set MOB_SEL=
 set /p MOB_SEL="  번호: "
 if "!MOB_SEL!"=="" goto DO_MOBILE
 if "!MOB_SEL!"=="0" goto DO_MOBILE
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:MOB_SEL -match '^[0-9, ]+$'); foreach($n in ($env:MOB_SEL -split '[, ]+')){ if($n -ne ''){ if([int]$n -lt 1 -or [int]$n -gt 5){ $ok = $false } } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $ok = ($env:MOB_SEL -match '^[0-9, ]+$') -and ($env:MOB_SEL -match '[1-9]'); foreach($n in ($env:MOB_SEL -split '[, ]+')){ if($n -ne '' -and $n -notmatch '^[1-5]$'){ $ok = $false } }; if($ok){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
     echo.
     echo  [안내] 번호는 1부터 5 사이의 숫자만, 쉼표로 구분해서 입력하세요. 예: 2,3
@@ -2479,6 +2515,9 @@ if defined DEV_PG (
 
 set TOTAL=0
 for %%v in (GIT NODE VSCODE PNPM GH BUN RUST BUILD PY UV OLLAMA DOCKER PG) do if defined DEV_%%v set /a TOTAL+=1
+set LIST_N=!TOTAL!
+if defined DEV_VERCEL set /a LIST_N+=1
+if defined DEV_SUPA set /a LIST_N+=1
 if !TOTAL! EQU 0 (
     echo.
     echo  [안내] 설치할 도구가 없어서 처음 화면으로 돌아갑니다.
@@ -2487,7 +2526,7 @@ if !TOTAL! EQU 0 (
 )
 echo.
 echo  --------------------------------------------------
-echo  [!DEV_NAME! 설치 목록] !TOTAL!개
+echo  [!DEV_NAME! 설치 목록] !LIST_N!개
 if defined DEV_GIT echo    - Git
 if defined DEV_NODE echo    - Node.js LTS
 if defined DEV_PY echo    - Python 3
@@ -2526,7 +2565,7 @@ goto PRE_CHECK
 :INSTALL_DEV
 cls
 echo.
-echo  [!DEV_NAME! 설치] !TOTAL!개 도구를 설치합니다.
+echo  [!DEV_NAME! 설치] !LIST_N!개 도구를 설치합니다.
 echo.
 >> "%LOG_FILE%" echo === 분야별 설치 시작 [!DEV_NAME!]: %TIME% ===
 :: 의존성 순서: Git, Node.js, Python 계열, 편집기, 빌드 도구, Rust, Docker, DB, npm 도구
@@ -2559,6 +2598,7 @@ if errorlevel 1 (
     echo         [건너뜀] %~1 : npm 을 찾지 못했습니다. 새 터미널에서 메인 메뉴 [5] 로 설치하세요.
     >> "%LOG_FILE%" echo   %~1 npm 없음, 건너뜀
     >> "%REPORT_FILE%.tmp" echo   [건너뜀] %~1 [npm 없음]
+    set /a SKIP_COUNT+=1
     goto :eof
 )
 call :NPM_INSTALL %1 %2
