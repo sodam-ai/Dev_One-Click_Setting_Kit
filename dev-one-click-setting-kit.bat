@@ -1,7 +1,12 @@
 @echo off
-chcp 949 >nul
 setlocal disabledelayedexpansion
-set "KIT_HERE=%~dp0"
+set "KIT_SELF=%~f0"
+set "KIT_HOME=%~dp0"
+cd /d "%SystemRoot%\System32"
+chcp 949 >nul
+:: 위 cd 줄: 이 파일과 같은 폴더의 winget.bat 같은 가짜 파일이 대신 실행되지 않게, 관리자만 바꿀 수 있는 폴더에서 일함 [지우지 말 것]
+setlocal disabledelayedexpansion
+set "KIT_HERE=%KIT_HOME%"
 if "%KIT_HERE:!=%"=="%KIT_HERE%" goto FOLDER_OK
 echo.
 echo  [안내] 이 파일이 있는 폴더 이름에 느낌표[!]가 있어 실행할 수 없습니다.
@@ -79,11 +84,10 @@ setlocal enabledelayedexpansion
 for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd" 2^>nul') do set REPORT_DATE=%%d
 if not defined REPORT_DATE set REPORT_DATE=%DATE:~0,4%%DATE:~5,2%%DATE:~8,2%
 
-set "REPORT_FILE=%~dp0install-report-%REPORT_DATE%.txt"
-set "LOG_FILE=%~dp0install-log-%REPORT_DATE%.txt"
+set "REPORT_FILE=%KIT_HOME%install-report-%REPORT_DATE%.txt"
+set "LOG_FILE=%KIT_HOME%install-log-%REPORT_DATE%.txt"
 set START_TIME=%TIME%
 set UPGRADE_MODE=skip
-set "KIT_SELF=%~f0"
 set "KIT_GUI="
 set "GUI_RC="
 :: 인자 없이 열면 대시보드 화면을 먼저 시도합니다. 안 되면 아래 예전 검은 창 메뉴로 그대로 이어집니다.
@@ -795,8 +799,13 @@ where python >nul 2>&1
 if errorlevel 1 set "PIP_UPD="
 if defined PIP_UPD (
     python -m pip install --upgrade pip >nul 2>&1
-    >> "%LOG_FILE%" echo POST: pip upgrade 완료
-    echo  [자동] pip 업그레이드 완료
+    if errorlevel 1 (
+        >> "%LOG_FILE%" echo POST: pip upgrade 실패
+        echo  [안내] pip 업그레이드를 하지 못했습니다. 지금 버전은 그대로입니다.
+    ) else (
+        >> "%LOG_FILE%" echo POST: pip upgrade 완료
+        echo  [자동] pip 업그레이드 완료
+    )
 )
 
 :: npm 광고 메시지 제거 (초보자 혼란 방지)
@@ -923,8 +932,13 @@ where rustup >nul 2>&1
 if errorlevel 1 set "RUST_UPD="
 if defined RUST_UPD (
     rustup update stable >nul 2>&1
-    >> "%LOG_FILE%" echo POST: rustup update stable 완료
-    echo  [자동] Rust toolchain 업데이트 완료
+    if errorlevel 1 (
+        >> "%LOG_FILE%" echo POST: rustup update stable 실패
+        echo  [안내] Rust 업데이트를 하지 못했습니다. 지금 버전은 그대로입니다.
+    ) else (
+        >> "%LOG_FILE%" echo POST: rustup update stable 완료
+        echo  [자동] Rust toolchain 업데이트 완료
+    )
     echo.
 )
 
@@ -2129,8 +2143,15 @@ if exist "!FL_DIR!" (
     goto :eof
 )
 powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $b=$env:FL_BIN.TrimEnd('\'); $k=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment'); $p=[string]$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); $keep=@(); foreach($e in $p.Split(';')){ if($e.Trim() -ne '' -and [Environment]::ExpandEnvironmentVariables($e.Trim()).TrimEnd('\') -ine $b){ $keep+=$e } }; $k.SetValue('Path',($keep -join ';'),[Microsoft.Win32.RegistryValueKind]::ExpandString); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH','1','User'); [Environment]::SetEnvironmentVariable('KIT_PATH_REFRESH',$null,'User'); $k.Close() } catch { exit 1 }" >nul 2>&1
-echo    제거: Flutter [폴더 삭제 + 사용자 PATH 정리]
->> "%LOG_FILE%" echo   Flutter 제거 완료
+if errorlevel 1 (
+    echo  [안내] Flutter 폴더는 지웠지만 PATH 정리는 하지 못했습니다. 환경 변수 편집에서 아래 경로를 지워 주세요.
+    echo         !FL_BIN!
+    set "REM_FAIL=1"
+    >> "%LOG_FILE%" echo   Flutter 제거: PATH 정리 실패
+) else (
+    echo    제거: Flutter [폴더 삭제 + 사용자 PATH 정리]
+    >> "%LOG_FILE%" echo   Flutter 제거 완료
+)
 goto :eof
 
 :: ============================================================
@@ -3095,6 +3116,7 @@ if not exist "!PG_DATA!\PG_VERSION" (
 rmdir /s /q "!PG_DATA!"
 if exist "!PG_DATA!" (
     echo  [주의] 데이터 폴더를 완전히 지우지 못했습니다. 직접 삭제하세요: !PG_DATA!
+    set "REM_FAIL=1"
 ) else (
     echo  [완료] 데이터 폴더를 삭제했습니다.
 )
@@ -3209,6 +3231,8 @@ goto :eof
 ::SC:  $core = Join-Path $root 'apps\scoop\current\bin\scoop.ps1'
 ::SC:  if ((Test-Path -LiteralPath $root -PathType Container) -and (Get-ChildItem -LiteralPath $root -Force | Select-Object -First 1)) {
 ::SC:    if (Test-Path -LiteralPath $core) { Note ('kept: the folder already holds scoop but its shim is missing: ' + $root); return 11 }
+::SC:    $other = @(Get-ChildItem -LiteralPath $root -Force | Where-Object { @('apps','buckets','cache','persist','shims','modules','workspace') -notcontains $_.Name })
+::SC:    if ($other.Count -gt 0) { Note ('kept: the folder holds other files and was not touched: ' + $root); return 11 }
 ::SC:    $moved = $root + '.broken-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 ::SC:    try { Rename-Item -LiteralPath $root -NewName (Split-Path -Leaf $moved) } catch { Note ('could not move the leftover folder: ' + $_.Exception.Message); return 23 }
 ::SC:    Note ('moved a leftover folder from an earlier stopped install to: ' + $moved)
@@ -3883,7 +3907,7 @@ goto DASH_BACK
 ::HT:.item.admin .tg{background:var(--warnbg);color:var(--warn)}
 ::HT:.item.fail{background:#FFFAF9}
 ::HT:.item.fail .tg{background:var(--badbg);color:var(--bad)}
-::HT:.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+::HT:.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
 ::HT:.opt{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:var(--r2);padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 ::HT:.opt:hover{border-color:#B8C1DA}
 ::HT:.opt.sel{border-color:var(--pri);background:#F7F9FF;box-shadow:0 0 0 4px rgba(43,89,255,.1)}
@@ -3935,25 +3959,26 @@ goto DASH_BACK
 ::HT:.fix{background:#FFFAF9;border:1px solid var(--badln);border-radius:var(--r2);padding:20px 22px}
 ::HT:.fix h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:18px;color:var(--bad)}
 ::HT:.fix h3 .ic{width:22px;height:22px}
-::HT:.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+::HT:.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}
 ::HT:.fix .acts button{text-align:left;height:auto;padding:13px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:var(--r1)}
 ::HT:.fix .acts small{font-weight:400;color:var(--ink2);font-size:13.5px}
 ::HT:.group{background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:18px 22px 20px}
 ::HT:.group h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:17px}
 ::HT:.group h3 .gc{font-size:13.5px;font-weight:600;color:var(--ink3)}
-::HT:.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 22px}
-::HT:.res div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+::HT:.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px 22px}
+::HT:.res div{display:flex;gap:10px;align-items:baseline;font-size:15px;min-width:0}
+::HT:.res div>span:last-child{min-width:0;overflow-wrap:anywhere}
 ::HT:.res .o,.res .x{flex:none;min-width:54px;text-align:center;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px}
 ::HT:.res .o{background:var(--okbg);color:var(--ok)}
 ::HT:.res .x{background:#EEF1F9;color:var(--ink3)}
-::HT:.res small{color:var(--ink3);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+::HT:.res small{color:var(--ink3);font-size:13px}
 ::HT:details.faq{background:#fff;border-radius:var(--r1);box-shadow:var(--sh1);padding:0 20px}
 ::HT:details.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
 ::HT:details.faq summary::-webkit-details-marker{display:none}
 ::HT:details.faq summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
 ::HT:details.faq[open] summary::after{transform:rotate(-135deg)}
 ::HT:details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-height:1.7}
-::HT:.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
+::HT:.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
 ::HT:.gloss div{font-size:15px;color:var(--ink2)}
 ::HT:.gloss b{display:block;color:var(--ink)}
 ::HT:#s-confirm>.foot{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:18px 16px 20px;background:linear-gradient(to top,var(--bg) 64%,rgba(242,244,250,0))}
@@ -4283,6 +4308,7 @@ goto DASH_BACK
 ::HT:  return '<div class="item '+(cls||'')+'">'+tile(cls,name)+'<div class="tx"><div class="n">'+esc(name)+'</div><div class="d">'+esc(t.d)+'</div></div><span class="tg">'+tag+'</span></div>';
 ::HT:}
 ::HT:function openConfirm(k,upg){
+::HT:  if(!S.info){toast('\uc544\uc9c1 \uc900\ube44 \uc911\uc774\uc5d0\uc694. \uc7a0\uae50 \ub4a4\uc5d0 \ub2e4\uc2dc \ub20c\ub7ec \uc8fc\uc138\uc694.');return;}
 ::HT:  S.key=k;S.upg=(upg==='2')?'2':'1';
 ::HT:  steps('#st-confirm',1);
 ::HT:  fillConfirm();
@@ -4492,12 +4518,12 @@ goto DASH_BACK
 ::HT:  function fb(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('\ubcf5\uc0ac\ud588\uc5b4\uc694. \uce5c\uad6c\ub098 AI \ucc44\ud305\ucc3d\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.');}catch(e){toast('\ubcf5\uc0ac\ud558\uc9c0 \ubabb\ud588\uc5b4\uc694.');}document.body.removeChild(a);}
 ::HT:  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('\ubcf5\uc0ac\ud588\uc5b4\uc694. \uce5c\uad6c\ub098 AI \ucc44\ud305\ucc3d\uc5d0 \ubd99\uc5ec\ub123\uc73c\uc138\uc694.');},fb);}else{fb();}
 ::HT:}
-::HT:function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code\ub97c \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc2dc\uc791 \uba54\ub274\uc5d0\uc11c \uc5f4\uc5b4 \uc8fc\uc138\uc694.':(kind==='report'?'\uc544\uc9c1 \uc124\uce58 \uae30\ub85d \ud30c\uc77c\uc774 \uc5c6\uc5b4\uc694.':'\uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.'));}});}
+::HT:function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code\ub97c \ucc3e\uc9c0 \ubabb\ud588\uc5b4\uc694. \uc2dc\uc791 \uba54\ub274\uc5d0\uc11c \uc5f4\uc5b4 \uc8fc\uc138\uc694.':(kind==='report'?'\uc544\uc9c1 \uc124\uce58 \uae30\ub85d \ud30c\uc77c\uc774 \uc5c6\uc5b4\uc694.':'\uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.'));}}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});}
 ::HT:function elevate(plan){
 ::HT:  api('elevate',plan?{act:plan,upg:S.upg}:{}).then(function(r){
 ::HT:    if(r.err){toast('\uad00\ub9ac\uc790 \uad8c\ud55c \uc694\uccad\uc774 \ucde8\uc18c\ub410\uc5b4\uc694. \uadf8\ub300\ub85c \uc9c4\ud589\ud560 \uc218\ub3c4 \uc788\uc5b4\uc694.');}
 ::HT:    else{document.body.innerHTML='<main><h1>\uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5ec\ub294 \uc911\uc774\uc5d0\uc694</h1><p class="sub">\ud5c8\ub77d \ucc3d\uc774 \ub728\uba74 [\uc608]\ub97c \ub20c\ub7ec \uc8fc\uc138\uc694. \uc0c8 \ucc3d\uc774 \uc5f4\ub9ac\uba74 \uc774 \ucc3d\uc740 \ub2eb\ud600\uc694.'+(plan?' \uc0c8 \ucc3d\uc5d0\uc11c [\uc124\uce58 \uc2dc\uc791]\uc744 \ub20c\ub7ec \uc8fc\uc138\uc694.':'')+'</p></main>';}
-::HT:  });
+::HT:  }).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});
 ::HT:}
 ::HT:
 ::HT:document.addEventListener('click',function(e){
@@ -4527,9 +4553,9 @@ goto DASH_BACK
 ::HT:  else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
 ::HT:  else if(a==='stop'){
 ::HT:    if($('#r-stopask').hidden){$('#r-stopask').hidden=false;b.textContent='\ub124, \uadf8\ub9cc\ud560\uac8c\uc694';}
-::HT:    else{if(S.run){S.run.stopped=true;}api('stop',{});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
+::HT:    else{if(S.run){S.run.stopped=true;}api('stop',{}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});$('#r-stopask').hidden=true;b.textContent='\uadf8\ub9cc\ud558\uae30';}
 ::HT:  }
-::HT:  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.':(go?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc5c8\uc5b4\uc694. \uadf8 \ucc3d\uc5d0\uc11c \uc774\uc5b4\uc11c \ud558\uc138\uc694.':'\uac80\uc740 \ucc3d \uba54\ub274\ub97c \uc5f4\uc5c8\uc5b4\uc694.'));});}
+::HT:  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc9c0 \ubabb\ud588\uc5b4\uc694.':(go?'\uac80\uc740 \ucc3d\uc744 \uc5f4\uc5c8\uc5b4\uc694. \uadf8 \ucc3d\uc5d0\uc11c \uc774\uc5b4\uc11c \ud558\uc138\uc694.':'\uac80\uc740 \ucc3d \uba54\ub274\ub97c \uc5f4\uc5c8\uc5b4\uc694.'));}).catch(function(){toast('\uc5f0\uacb0\uc774 \ub04a\uacbc\uc5b4\uc694. \ucc3d\uc744 \ub2eb\uace0 \ub2e4\uc2dc \uc5f4\uc5b4 \uc8fc\uc138\uc694.');});}
 ::HT:  else if(a==='dir'){openApi('dir');}
 ::HT:  else if(a==='report'){openApi('report');}
 ::HT:  else if(a==='code'){openApi('code');}
@@ -4560,6 +4586,7 @@ goto DASH_BACK
 ::HT:  var g='';GLOSS.forEach(function(x){g+='<div><b>'+x[0]+'</b>'+x[1]+'</div>';});$('#gloss').innerHTML=g;
 ::HT:  renderKit();
 ::HT:  api('info').then(function(r){
+::HT:    if(r.err){show('fatal');return;}
 ::HT:    S.info=r;renderHome();show('home');
 ::HT:    if(r.resume&&LV[r.resume]&&!r.running){openConfirm(r.resume,r.resumeUpg);toast('\uad00\ub9ac\uc790 \uad8c\ud55c\uc73c\ub85c \ub2e4\uc2dc \uc5f4\uc5c8\uc5b4\uc694. [\uc124\uce58 \uc2dc\uc791]\uc744 \ub204\ub974\uba74 \ub0a8\uc740 \uac83\ub9cc \uc124\uce58\ub3fc\uc694.');}
 ::HT:    api('net').then(function(n){S.net=n.net;renderStatus();});

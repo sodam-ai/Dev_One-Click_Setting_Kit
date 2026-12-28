@@ -182,7 +182,7 @@ h3{letter-spacing:-.01em}
 .item.admin .tg{background:var(--warnbg);color:var(--warn)}
 .item.fail{background:#FFFAF9}
 .item.fail .tg{background:var(--badbg);color:var(--bad)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
 .opt{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:var(--r2);padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .opt:hover{border-color:#B8C1DA}
 .opt.sel{border-color:var(--pri);background:#F7F9FF;box-shadow:0 0 0 4px rgba(43,89,255,.1)}
@@ -234,25 +234,26 @@ h3{letter-spacing:-.01em}
 .fix{background:#FFFAF9;border:1px solid var(--badln);border-radius:var(--r2);padding:20px 22px}
 .fix h3{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:18px;color:var(--bad)}
 .fix h3 .ic{width:22px;height:22px}
-.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+.fix .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:14px}
 .fix .acts button{text-align:left;height:auto;padding:13px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:var(--r1)}
 .fix .acts small{font-weight:400;color:var(--ink2);font-size:13.5px}
 .group{background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:18px 22px 20px}
 .group h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:17px}
 .group h3 .gc{font-size:13.5px;font-weight:600;color:var(--ink3)}
-.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 22px}
-.res div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px 22px}
+.res div{display:flex;gap:10px;align-items:baseline;font-size:15px;min-width:0}
+.res div>span:last-child{min-width:0;overflow-wrap:anywhere}
 .res .o,.res .x{flex:none;min-width:54px;text-align:center;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px}
 .res .o{background:var(--okbg);color:var(--ok)}
 .res .x{background:#EEF1F9;color:var(--ink3)}
-.res small{color:var(--ink3);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res small{color:var(--ink3);font-size:13px}
 details.faq{background:#fff;border-radius:var(--r1);box-shadow:var(--sh1);padding:0 20px}
 details.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
 details.faq summary::-webkit-details-marker{display:none}
 details.faq summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
 details.faq[open] summary::after{transform:rotate(-135deg)}
 details.faq p{margin:0;padding:0 0 18px;color:var(--ink2);font-size:15px;line-height:1.7}
-.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px 28px;background:#fff;border-radius:var(--r2);box-shadow:var(--sh1);padding:20px 24px}
 .gloss div{font-size:15px;color:var(--ink2)}
 .gloss b{display:block;color:var(--ink)}
 #s-confirm>.foot{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:18px 16px 20px;background:linear-gradient(to top,var(--bg) 64%,rgba(242,244,250,0))}
@@ -582,6 +583,7 @@ function toolRow(name,tag,cls){
   return '<div class="item '+(cls||'')+'">'+tile(cls,name)+'<div class="tx"><div class="n">'+esc(name)+'</div><div class="d">'+esc(t.d)+'</div></div><span class="tg">'+tag+'</span></div>';
 }
 function openConfirm(k,upg){
+  if(!S.info){toast('아직 준비 중이에요. 잠깐 뒤에 다시 눌러 주세요.');return;}
   S.key=k;S.upg=(upg==='2')?'2':'1';
   steps('#st-confirm',1);
   fillConfirm();
@@ -791,12 +793,12 @@ function copyText(txt){
   function fb(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요. 친구나 AI 채팅창에 붙여넣으세요.');}catch(e){toast('복사하지 못했어요.');}document.body.removeChild(a);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('복사했어요. 친구나 AI 채팅창에 붙여넣으세요.');},fb);}else{fb();}
 }
-function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code를 찾지 못했어요. 시작 메뉴에서 열어 주세요.':(kind==='report'?'아직 설치 기록 파일이 없어요.':'열지 못했어요.'));}});}
+function openApi(kind,url){api('open',{kind:kind,url:url}).then(function(r){if(r.err){toast(kind==='code'?'VS Code를 찾지 못했어요. 시작 메뉴에서 열어 주세요.':(kind==='report'?'아직 설치 기록 파일이 없어요.':'열지 못했어요.'));}}).catch(function(){toast('연결이 끊겼어요. 창을 닫고 다시 열어 주세요.');});}
 function elevate(plan){
   api('elevate',plan?{act:plan,upg:S.upg}:{}).then(function(r){
     if(r.err){toast('관리자 권한 요청이 취소됐어요. 그대로 진행할 수도 있어요.');}
     else{document.body.innerHTML='<main><h1>관리자 권한으로 다시 여는 중이에요</h1><p class="sub">허락 창이 뜨면 [예]를 눌러 주세요. 새 창이 열리면 이 창은 닫혀요.'+(plan?' 새 창에서 [설치 시작]을 눌러 주세요.':'')+'</p></main>';}
-  });
+  }).catch(function(){toast('연결이 끊겼어요. 창을 닫고 다시 열어 주세요.');});
 }
 
 document.addEventListener('click',function(e){
@@ -826,9 +828,9 @@ document.addEventListener('click',function(e){
   else if(a==='logtoggle'){var lg=$('#r-log');lg.hidden=!lg.hidden;if(!lg.hidden){lg.scrollTop=lg.scrollHeight;}}
   else if(a==='stop'){
     if($('#r-stopask').hidden){$('#r-stopask').hidden=false;b.textContent='네, 그만할게요';}
-    else{if(S.run){S.run.stopped=true;}api('stop',{});$('#r-stopask').hidden=true;b.textContent='그만하기';}
+    else{if(S.run){S.run.stopped=true;}api('stop',{}).catch(function(){toast('연결이 끊겼어요. 창을 닫고 다시 열어 주세요.');});$('#r-stopask').hidden=true;b.textContent='그만하기';}
   }
-  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'검은 창을 열지 못했어요.':(go?'검은 창을 열었어요. 그 창에서 이어서 하세요.':'검은 창 메뉴를 열었어요.'));});}
+  else if(a==='menu'){var go=b.getAttribute('data-go')||'';api('menu',go?{go:go}:{}).then(function(r){toast(r&&r.err?'검은 창을 열지 못했어요.':(go?'검은 창을 열었어요. 그 창에서 이어서 하세요.':'검은 창 메뉴를 열었어요.'));}).catch(function(){toast('연결이 끊겼어요. 창을 닫고 다시 열어 주세요.');});}
   else if(a==='dir'){openApi('dir');}
   else if(a==='report'){openApi('report');}
   else if(a==='code'){openApi('code');}
@@ -859,6 +861,7 @@ function boot(){
   var g='';GLOSS.forEach(function(x){g+='<div><b>'+x[0]+'</b>'+x[1]+'</div>';});$('#gloss').innerHTML=g;
   renderKit();
   api('info').then(function(r){
+    if(r.err){show('fatal');return;}
     S.info=r;renderHome();show('home');
     if(r.resume&&LV[r.resume]&&!r.running){openConfirm(r.resume,r.resumeUpg);toast('관리자 권한으로 다시 열었어요. [설치 시작]을 누르면 남은 것만 설치돼요.');}
     api('net').then(function(n){S.net=n.net;renderStatus();});
